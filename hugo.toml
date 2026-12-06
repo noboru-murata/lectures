@@ -1,0 +1,19 @@
+# lectures の Hugo の設定．頁はテーマ oxq-pages (ox-quarto/hugo/themes) が static/<公開 ID>/meta.yml から作る．
+# 組み方: このフォルダで hugo (Homebrew の hugo v0.168 以降)．docs/ に書き出し，GitHub Pages は main の /docs．
+# 取り決めは PUBLISHING.md．static/<公開 ID>/ は各講義の make publish だけが書く (手で直さない)．
+baseURL = "https://noboru-murata.github.io/lectures/"
+locale = "ja"
+title = "講義資料"
+theme = "oxq-pages"
+themesDir = "../ox-quarto/hugo/themes"
+publishDir = "docs"
+disablePathToLower = true
+disableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]
+
+[params]
+description = "村田 昇の講義のスライド・ハンドアウト・実習の資料"
+footer = "資料は CC BY-NC 4.0，コードは MIT (README)．"
+empty = "まだ講義はない．"
+
+[markup.goldmark.renderer]
+unsafe = true
