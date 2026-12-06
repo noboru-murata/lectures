@@ -52,6 +52,9 @@ lectures/
 | 記事の頁 | `…/lectures/<公開 ID>/<名前>/` (手で書いた頁) |
 | 資料 | `…/lectures/<公開 ID>/slides/lectureNN.html` など (static/ の並びのまま) |
 
+- 講義の頁・回の頁・記事の頁は同じ形: 上に講義の題 (下に講義の色の帯)，左に「概要・第N講 (題)・記事」の並び，右に中身
+  (今の講義のサイトのテーマ docter の形．2026-12-06 ユーザー)．狭い画面では左の並びが上に回の札として並ぶ．一覧の頁は講義を色の印つきで並べる．
+- 講義の色 (meta.yml の color) は今の講義のサイトの色を引き継ぐ: 確率・統計 #4d4398，信号処理 #f8b862，統計データ解析I #8c0324．
 - 公開 ID は英小文字・数字・ハイフンで，一度決めたら変えない．今の講義: `probability-statistics`，`signal-processing`，
   `statistical-data-analysis1` (今の公開のリポジトリ名にそろえた．2026-12-06)．
 - 旧サイト (noboru-murata/<公開 ID>，hugo) から lectures への転送の頁は講義側で用意する (旧の `page/lectureNN/` → `…/<公開 ID>/lectureNN/`)．
@@ -70,6 +73,7 @@ lectures/
 title: 統計データ解析I
 subtitle: R による統計データの解析
 kind: course                  # course (講義) / book (講義の書籍)．一覧の見出しを分ける
+color: "#8c0324"              # 講義の色 (頁の上の帯，左の並びの選んだ回，リンク，一覧の印)．講義ごとに違う色にする
 term: 2026 年度 春学期         # 任意．一覧に出す
 lang: ja
 authors:
