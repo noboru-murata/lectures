@@ -54,7 +54,9 @@ lectures/
 
 - 講義の頁・回の頁・記事の頁は同じ形: 上に講義の題 (下に講義の色の帯)，左に「概要・第N講 (題)・記事」の並び，右に中身
   (今の講義のサイトのテーマ docter の形．2026-12-06 ユーザー)．狭い画面では左の並びが上に回の札として並ぶ．一覧の頁は講義を色の印つきで並べる．
-- 講義の色 (meta.yml の color) は今の講義のサイトの色を引き継ぐ: 確率・統計 #4d4398，信号処理 #f8b862，統計データ解析I #8c0324．
+- 講義の色 (meta.yml の color) は今の講義のサイトの色を引き継ぐ: 確率・統計 #4d4398，信号処理 #f8b862 (文字は color_text #8a5200)，統計データ解析I #8c0324．
+- どの講義の左の並びにも出す**共通の記事** (スライドの使い方など) は lectures の `content/guide/<名前>.md` に 1 つだけ置く (`hugo.toml` の `guide`)．
+  頁は `…/lectures/guide/<名前>/`．講義ごとの記事は講義側から写す (6)．
 - 公開 ID は英小文字・数字・ハイフンで，一度決めたら変えない．今の講義: `probability-statistics`，`signal-processing`，
   `statistical-data-analysis1` (今の公開のリポジトリ名にそろえた．2026-12-06)．
 - 旧サイト (noboru-murata/<公開 ID>，hugo) から lectures への転送の頁は講義側で用意する (旧の `page/lectureNN/` → `…/<公開 ID>/lectureNN/`)．
@@ -73,7 +75,8 @@ lectures/
 title: 統計データ解析I
 subtitle: R による統計データの解析
 kind: course                  # course (講義) / book (講義の書籍)．一覧の見出しを分ける
-color: "#8c0324"              # 講義の色 (頁の上の帯，左の並びの選んだ回，リンク，一覧の印)．講義ごとに違う色にする
+color: "#8c0324"              # 講義の色 (頁の上の帯，左の並びの選んだ回の印，一覧の印)．講義ごとに違う色にする
+# color_text: "#8a5200"       # 明るい color のとき，文字 (リンク・資料の札) 用の濃い色 (白地とのコントラスト 4.5 以上)．無ければ color を暗くした色
 term: 2026 年度 春学期         # 任意．一覧に出す
 lang: ja
 authors:
@@ -103,6 +106,8 @@ sessions:                     # 回の並び
 ```
 
 - 回の頁には，items の最初の `kind: slides` の html を埋め込む．
+- **講義全体の資料**で講義の作業 (course/，code/) が作らないもの (講義ノートの PDF，スクリプトの zip など) は，講義側の `publish/files/` に
+  公開側と同じ並び (`publish/files/pdfs/note1.pdf` → `pdfs/note1.pdf`) で置く (2026-12-06)．
 - `kind` は talks の種類 (`slides` `handout` `report` `report-pdf` `demo` `video` `code`) に `data` `org` `practice` `answer` を足したもの (頁の既定の名前に使う)．
 - 公開側の `meta.yml` は `id`・`updated` を足したもの (手で書かない)．
 - 手で書いた頁 (`content/<公開 ID>/_index.md`，`content/<公開 ID>/lectureNN.md`) があれば，その題と本文を使い，ほかは meta.yml から引く．
@@ -110,11 +115,18 @@ sessions:                     # 回の並び
 ## 5. 公開してよいもの
 
 - talks と同じ種類 (html，PDF，画像，js，css，json，svg など) に加えて，**R のコード (.R)，Quarto (.qmd)，org の原本 (.org)，データ (.zip，.csv)**．
+- org の原本は頁からはリンクせず (items に書かない)，`org/lectureNN.org` に置くだけにする (リポジトリを見に行った人が読めるように．2026-12-06 ユーザー)．
+- **`publish.figures_cleared: true` でない講義は公開しない** (make publish が止まる．talks と同じ)．他人の図・音，出典のあるデータ (e-Stat・気象庁など) の
+  扱いを確かめてから講義側で true にする．出典は資料の中に書く．
 - スライドは**配付版** (`_dist/lectureNN.html`，1 本の html) を出す．教室版 (chalkboard・演習の解答つき．`<meta name="oxq-deck" content="live">`) は出さない．
 - 学生の氏名・成績・提出物，商標のロゴ (校章など)，実在の顔写真は出さない．
 - 発表者ノートは既定で出さない (`publish.notes: false`)．
 
 ## 6. 公開の手順 (準備中)
+
+- 講義ごとの記事 (講義の進め方，R の導入など) は講義側の `publish/content.org` (ox-hugo) から `publish/content/<名前>.md` に書き出し，
+  `make publish` が `content/<公開 ID>/` に写す (案．lectures の `content/` も手では直さない．共通の記事 `content/guide/` だけはここで書く)．
+  今のサイトの「講義資料」の頁は，講義の頁の「資料」(meta.yml の items) で代える．
 
 1. 講義側で `make publish` (publish.mk が `static/<公開 ID>/` に写し，検査する)．
 2. lectures で `hugo` (docs/ を組み直す)．
