@@ -1,0 +1,2 @@
+# 公開前の検査 (check.py) にこのサイトで足す種類 (PUBLISHING.md の 5)．publish.mk が --config で渡す
+allow_ext: [".R", ".qmd", ".org", ".zip", ".csv"]

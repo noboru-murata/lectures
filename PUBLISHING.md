@@ -6,7 +6,7 @@
 講義の原本 (org・R・データ) は各講義のフォルダ (`~/Desktop/claude/lecture_notes/<講義>/`) にある．
 
 この文書は，公開側 (lectures)・講義側 (各講義のフォルダ)・ox-quarto の三者の取り決めである．講演の talks/PUBLISHING.md にならう．
-決定: 2026-12-06 (ユーザー)．**準備中**: 講義側の `make publish` (publish.mk の講義への対応) と検査 (check) はこれから作る．
+決定: 2026-12-06 (ユーザー)．講義側の `make publish` と検査は 2026-12-07 から使える (6)．
 
 ## 0. 場所
 
@@ -122,15 +122,29 @@ sessions:                     # 回の並び
 - 学生の氏名・成績・提出物，商標のロゴ (校章など)，実在の顔写真は出さない．
 - 発表者ノートは既定で出さない (`publish.notes: false`)．
 
-## 6. 公開の手順 (準備中)
+## 6. 公開の手順
 
-- 講義ごとの記事 (講義の進め方，R の導入など) は講義側の `publish/content.org` (ox-hugo) から `publish/content/<名前>.md` に書き出し，
-  `make publish` が `content/<公開 ID>/` に写す (案．lectures の `content/` も手では直さない．共通の記事 `content/guide/` だけはここで書く)．
-  今のサイトの「講義資料」の頁は，講義の頁の「資料」(meta.yml の items) で代える．
+講義側の `course/Makefile` に次を足す (`include _quarto/mk/export.mk` の後．2026-12-07)．公開する資料の並びは meta.yml から作る．
 
-1. 講義側で `make publish` (publish.mk が `static/<公開 ID>/` に写し，検査する)．
-2. lectures で `hugo` (docs/ を組み直す)．
-3. `git diff` を見て commit．push はユーザー．
+```make
+PUB_ID    := statistical-data-analysis1
+PUB_ROOT  := $(OXQ)/../lectures
+# 公開側のパスの元: publish/files/<パス> → slides は _dist/ (配付版)，pdfs は course/，code は course/ と ../code/．--org で各回の org と preamble.R を org/ に
+PUB_FILES := $(shell $(PYTHON) $(OXQ_BIN)/oxq-lecture-files.py ../publish/meta.yml --map slides=_dist --map pdfs=. --map code=.:../code --org .)
+include _quarto/mk/publish.mk
+```
+
+1. 講義側の `course/` で `make publish`．
+   - 足りないもの (配付版のスライド，PDF，R) は make が作る．meta.yml に書いた資料の元が無ければ止まる．
+   - 仮置き場 (`_publish/`) に集めて検査し (`check.yml` の種類を足した talks の check.py．`figures_cleared: true` でなければ止まる)，
+     `static/<公開 ID>/` に写す (`rsync --delete`)．
+   - 講義ごとの記事: `publish/content/*.md` があれば `content/<公開 ID>/` に写す．講義側の `publish/content.org` (ox-hugo) に
+     `#+HUGO_BASE_DIR: .` と `#+HUGO_SECTION: ./` を書けば `publish/content/` に書き出される．`_index.md` は講義の頁の題と紹介 (概要) を上書きする．
+   - 最後に lectures で `hugo` (docs/ を組み直す)．`HUGO=…` で実行ファイルを指せる．
+2. lectures で `git diff` を見て commit．push はユーザー．
+3. 確かめるだけなら `make publish-check` (仮置き場に集めて検査)，`make publish-diff` (変わる所を表示)．`make publish-edition` は無い (止まる)．
+
+- 今のサイトの「講義資料」の頁は，講義の頁の「資料」(meta.yml の items) で代える．共通の記事 (`content/guide/`) だけは lectures で直接書く．
 
 ## 7. ライセンス
 
