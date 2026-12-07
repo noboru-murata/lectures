@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>9&nbsp; 推定 – 統計データ解析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./part2_chap05.html" rel="next">
+<link href="./part2_chap03.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part2_chap01.html">確率と統計</a></li><li class="breadcrumb-item"><a href="./part2_chap04.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">統計データ解析</a> 
+        <div class="sidebar-tools-main">
+    <a href="./statistical_data_analysis.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">表紙</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">R言語の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Rの基本的な操作</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ベクトル・行列の演算と関数</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データの加工・整理と入出力</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">データのプロット</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">モンテカルロ法</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率と統計</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap04.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">検定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">分散分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">多変量解析</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">単回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">時系列解析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#sec-point-estimation" id="toc-sec-point-estimation" class="nav-link active" data-scroll-target="#sec-point-estimation"><span class="header-section-number">9.1</span> 点推定</a></li>
+  <li><a href="#最尤法" id="toc-最尤法" class="nav-link" data-scroll-target="#最尤法"><span class="header-section-number">9.2</span> 最尤法</a></li>
+  <li><a href="#区間推定" id="toc-区間推定" class="nav-link" data-scroll-target="#区間推定"><span class="header-section-number">9.3</span> 区間推定</a></li>
+  <li><a href="#正規母集団の区間推定" id="toc-正規母集団の区間推定" class="nav-link" data-scroll-target="#正規母集団の区間推定"><span class="header-section-number">9.4</span> 正規母集団の区間推定</a>
+  <ul class="collapse">
+  <li><a href="#sec-test-mean" id="toc-sec-test-mean" class="nav-link" data-scroll-target="#sec-test-mean"><span class="header-section-number">9.4.1</span> 分散既知における平均の区間推定</a></li>
+  <li><a href="#sec-est-int-t" id="toc-sec-est-int-t" class="nav-link" data-scroll-target="#sec-est-int-t"><span class="header-section-number">9.4.2</span> 分散未知における平均の区間推定</a></li>
+  <li><a href="#sec-est-int-chisq" id="toc-sec-est-int-chisq" class="nav-link" data-scroll-target="#sec-est-int-chisq"><span class="header-section-number">9.4.3</span> 分散の区間推定</a></li>
+  </ul></li>
+  <li><a href="#漸近正規性による区間推定" id="toc-漸近正規性による区間推定" class="nav-link" data-scroll-target="#漸近正規性による区間推定"><span class="header-section-number">9.5</span> 漸近正規性による区間推定</a>
+  <ul class="collapse">
+  <li><a href="#平均の信頼区間" id="toc-平均の信頼区間" class="nav-link" data-scroll-target="#平均の信頼区間"><span class="header-section-number">9.5.1</span> 平均の信頼区間</a></li>
+  <li><a href="#最尤法による区間推定" id="toc-最尤法による区間推定" class="nav-link" data-scroll-target="#最尤法による区間推定"><span class="header-section-number">9.5.2</span> 最尤法による区間推定</a></li>
+  </ul></li>
+  <li><a href="#補遺" id="toc-補遺" class="nav-link" data-scroll-target="#補遺"><span class="header-section-number">9.6</span> 補遺</a>
+  <ul class="collapse">
+  <li><a href="#参考文献" id="toc-参考文献" class="nav-link" data-scroll-target="#参考文献"><span class="header-section-number">9.6.1</span> 参考文献</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part2_chap01.html">確率と統計</a></li><li class="breadcrumb-item"><a href="./part2_chap04.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-part2-chap04" class="quarto-section-identifier"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>分析対象の観測データに基づいて統計解析を行う際，統計学では観測データをある確率変数の実現値の集合と考えてモデル化する．このとき，確率変数の従う分布のもつなんらかの特性量(平均や分散など)を評価したり，分布そのものを決定することが統計解析の目標の1つとなるが，この作業を一般に<strong>推定</strong>と呼ぶ．本章の目的は，統計学で広く利用されている代表的な推定方法を説明することである.</p>
+<p>以下本章では，観測データが独立同分布な確率変数列<span class="math inline">\(X_{1},X_{2},\dotsc,X_{n}\)</span>がモデル化されている状況を考える．この場合，<span class="math inline">\(X_{1},\dotsc,X_{n}\)</span>が従う共通の分布<span class="math inline">\(\mathcal{L}\)</span>に関する推定を行うことが目標となるが，この分布としてすべての分布を考察対象とすると，対象とする範囲が広くなりすぎて，サンプル数<span class="math inline">\(n\)</span>が十分大きくない限り応用上意味のある結論を導き出すことが困難になる．そのため，以下では確率分布<span class="math inline">\(\mathcal{L}\)</span>を特徴づけるなんらかのパラメータ<span class="math inline">\(\theta\)</span>，例えば<span class="math inline">\(\mathcal{L}\)</span>の平均，分散，歪度，尖度などを考察対象とする．</p>
+<section id="sec-point-estimation" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="sec-point-estimation"><span class="header-section-number">9.1</span> 点推定</h2>
+<p><span class="math inline">\(\mathcal{L}\)</span>に含まれるあるパラメータ<span class="math inline">\(\theta\)</span>を<span class="math inline">\(X_{1},\dotsc,X_{n}\)</span>のある関数<span class="math display">\[\begin{equation*}
+\hat{\theta}=\hat{\theta}(X_{1},\dots,X_{n})
+\end{equation*}\]</span>で推定することを，<strong>点推定</strong>と呼ぶ．このとき，<span class="math inline">\(\hat{\theta}\)</span>は<span class="math inline">\(\theta\)</span>の<strong>推定量</strong>と呼ばれる．点推定については，すでに前章で記述統計量との関連で議論した．そこでみたように，多くの記述統計量は，適当なモデル化の下で分布の性質を記述するなんらかのパラメータの推定量とみなせる．例えば，<span class="math inline">\(\mathcal{L}\)</span>の平均<span class="math inline">\(\mu\)</span>を標本平均<span class="math inline">\(\bar{X}=\frac{1}{n}\sum_{i=1}^{n}X_{i}\)</span>によって推定することが点推定であり，<span class="math inline">\(\bar{X}\)</span>は<span class="math inline">\(\mu\)</span>の推定量となる．</p>
+<p>一般に，1つのパラメータに対して推定量は無数に存在するため，使うべき推定量を決定するためには推定量の良さを評価する基準が必要である．前章で議論したように，そのような基準として代表的なものに，<strong>不偏性</strong>と<strong>一致性</strong>がある: <span class="math inline">\(\hat{\theta}\)</span>が<span class="math inline">\(\theta\)</span>の不偏推定量であるとは，<span class="math inline">\(\hat{\theta}\)</span>の平均が<span class="math inline">\(\theta\)</span>，すなわち<span class="math display">\[\begin{equation*}
+\mathbb{E}[\hat{\theta}]=\theta
+\end{equation*}\]</span>が成り立つことをいい，<span class="math inline">\(\hat{\theta}\)</span>が<span class="math inline">\(\theta\)</span>の(強)一致推定量であるとは，<span class="math inline">\(n\to\infty\)</span>のとき<span class="math inline">\(\hat{\theta}\)</span>が<span class="math inline">\(\theta\)</span>に収束する確率が1であることをいう．</p>
+<p>シンプルな状況では，1つのパラメータに対して複数の不偏推定量が存在する場合も起こりうる．例えば，<span class="math inline">\(\mathcal{L}\)</span>の平均<span class="math inline">\(\mu\)</span>の不偏推定量としては，標本平均<span class="math inline">\(\bar{X}\)</span>以外にも，例えば<span class="math inline">\(X_{1}\)</span>(1番目の観測データそのもの)が考えられる．より“自然な”推定量の例を挙げると，<span class="math inline">\(\mathcal{L}\)</span>が直線<span class="math inline">\(x=\mu\)</span>に関して線対称な密度をもつ連続分布であったならば，<span class="math inline">\(X_{1},\dotsc,X_{n}\)</span>のメディアンも<span class="math inline">\(\mu\)</span>の不偏推定量である．このような場合，不偏推定量の中から使うべきものを決定するための基準を設ける必要がある．自然な基準として，推定値のばらつき(分散)が最も小さいものを選ぶという基準が考えられる．すなわち，パラメータ<span class="math inline">\(\theta\)</span>の不偏推定量<span class="math inline">\(\hat{\theta}\)</span>の中で，任意の不偏推定量<span class="math inline">\(\hat{\theta}'\)</span>に対して<span class="math display">\[\begin{equation*}
+\operatorname{Var}[\hat{\theta}]\le\operatorname{Var}[\hat{\theta}']
+\end{equation*}\]</span>を満たすようなものを選ぶということである．このような推定量<span class="math inline">\(\hat{\theta}\)</span>を<strong>一様最小分散不偏推定量</strong>と呼ぶ．一様最小分散不偏推定量を見出す方法の1つとして，次の結果が利用できる: <span class="math inline">\(\mathcal{L}\)</span>は1つの(1次元)パラメータ<span class="math inline">\(\theta\)</span>を含む連続分布であるとし，その確率密度関数<span class="math inline">\(f_\theta(x)\)</span>は<span class="math inline">\(\theta\)</span>に関して偏微分可能であるとする．このとき，緩やかな仮定の下で，<span class="math inline">\(\theta\)</span>の任意の不偏推定量<span class="math inline">\(\hat{\theta}\)</span>に対して以下の不等式が成り立つ: <span id="eq-cr-bound"><span class="math display">\[
+\operatorname{Var}[\hat{\theta}]\ge\frac{1}{nI(\theta)}.
+\tag{9.1}\]</span></span> ただし<span class="math display">\[\begin{equation*}
+I(\theta)
+=\int_{-\infty}^{\infty}\left(\frac{\partial}{\partial\theta}
+\log f_\theta(x)\right)^{2}f_{\theta}(x)dx
+\end{equation*}\]</span>である．不等式<a href="#eq-cr-bound" class="quarto-xref"><span>9.1</span></a>は<strong>Cramér-Raoの不等式</strong>と呼ばれ，その下界<span class="math inline">\(1/(nI(\theta))\)</span>は<strong>Cramér-Rao下界</strong>と呼ばれる．また，<span class="math inline">\(I(\theta)\)</span>は<strong>Fisher情報量</strong>と呼ばれる．Cramér-Raoの不等式より，もし<span class="math inline">\(\theta\)</span>の不偏推定量<span class="math inline">\(\hat{\theta}\)</span>で分散がCramér-Rao下界<span class="math inline">\(1/(nI(\theta))\)</span>に一致するものが存在すれば，それは一様最小分散不偏推定量となる．</p>
+<div id="exm-part2-chap04-1" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 9.1 (正規分布の平均の推定)</strong></span> <span class="math inline">\(\mathcal{L}\)</span>が平均<span class="math inline">\(\mu\)</span>，分散<span class="math inline">\(\sigma^2\)</span>の正規分布でモデル化されているとする．このとき，平均パラメータ<span class="math inline">\(\mu\)</span>に関するFisher情報量は<span class="math display">\[\begin{equation*}
+I(\mu)
+=\frac{1}{\sqrt{2\pi\sigma^2}}\int_{-\infty}^\infty
+\frac{(x-\mu)^2}{\sigma^4}e^{-\frac{(x-\mu)^2}{2\sigma^2}}dx
+=\frac{1}{\sigma^2}
+\end{equation*}\]</span>となるから，Cramér-Rao下界は<span class="math inline">\(\sigma^2/n\)</span>となる．従って，標本平均<span class="math inline">\(\bar{X}\)</span>の分散はCramér-Rao下界に一致するので，<span class="math inline">\(\bar{X}\)</span>は<span class="math inline">\(\mu\)</span>の一様最小分散不偏推定量である.</p>
+</div>
+<p><strong>Rscript</strong> <code>est-umvue.r</code></p>
+<p>標本平均が一様最小分散不偏推定量であることの確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>) <span class="co"># 乱数のシード値を指定</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="dv">10</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="dv">5</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>平均値の推定を行う関数(標本平均，x1，メディアン)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>mean.est <span class="ot">&lt;-</span> <span class="cf">function</span>(n, mu, sigma){</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n, <span class="at">mean=</span>mu, <span class="at">sd=</span>sigma)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">xbar=</span><span class="fu">mean</span>(x), <span class="at">x1=</span>x[<span class="dv">1</span>], <span class="at">med=</span><span class="fu">median</span>(x)))</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Monte-Carlo実験</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10</span> <span class="co"># サンプル数</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">30000</span> <span class="co"># 実験回数</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>mu.hats <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>( <span class="co"># mc行 x 3種の推定量</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">replicate</span>(mc, <span class="fu">mean.est</span>(n, mu, sigma))</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(mu.hats) <span class="co"># 実験結果の表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>       xbar        x1       med
+1 10.373128  7.197622  9.600827
+2 11.043110 16.120409 11.901463
+3  7.877206  4.660881  6.615174
+4 11.610223 12.132321 12.450955
+5  9.956422  6.526465  8.472995
+6 11.108430 11.266593 10.849490</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(mu.hats,<span class="dv">2</span>,mean) <span class="co"># 推定値の平均 (colMeans(mu.hats)も可)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    xbar       x1      med 
+10.00933 10.01986 10.01210 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(mu.hats,<span class="dv">2</span>,var)  <span class="co"># 推定値の分散</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    xbar        x1       med 
+2.502021 25.157491  3.457196 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>sigma<span class="sc">^</span><span class="dv">2</span><span class="sc">/</span>n             <span class="co"># Cramer-Rao下界</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 2.5</code></pre>
+</section>
+<section id="最尤法" class="level2 page-columns page-full" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="最尤法"><span class="header-section-number">9.2</span> 最尤法</h2>
+<p>興味あるパラメータが，平均や分散といった記述統計量と自然に関連づけられるパラメータではない場合，推定量の構成が自明ではないことがある．このような場合でも，確率分布<span class="math inline">\(\mathcal{L}\)</span>に対するモデルがいくつかのパラメータ<span class="math inline">\(\theta_1,\theta_2,\dotsc,\theta_p\)</span>を除いて特定されている状況であれば，一般的に適用可能な<span class="math inline">\(\theta_1,\theta_2,\dotsc,\theta_p\)</span>の推定量の構成方法がいくつか知られている．ここでは代表的な方法として最尤法を説明する．</p>
+<p>まず<span class="math inline">\(\mathcal{L}\)</span>が離散分布の場合を考え，その確率関数を<span class="math inline">\(f_{\boldsymbol{\theta}}(x)\)</span>と書くことにする(確率関数のパラメータ<span class="math inline">\(\boldsymbol{\theta}:=(\theta_1,\dots,\theta_p)\)</span>への依存を明示するために添え字<span class="math inline">\(\boldsymbol{\theta}\)</span>をつけている)．このとき，パラメータ<span class="math inline">\(\boldsymbol{\theta}\)</span>を一つ定めれば，観測値として<span class="math inline">\(X_1=x_1,X_2=x_2,\dots,X_n=x_n\)</span>が得られる理論上の確率を<span class="math display">\[\begin{equation*}
+\prod_{i=1}^nf_{\boldsymbol{\theta}}(x_i)
+=f_{\boldsymbol{\theta}}(x_1)\cdot f_{\boldsymbol{\theta}}(x_2)\cdots f_{\boldsymbol{\theta}}(x_n)
+\end{equation*}\]</span>で求めることができる．実際に得られている観測データは<span class="math inline">\(X_1,X_2,\dots,X_n\)</span>であるから，パラメータ<span class="math inline">\(\boldsymbol{\theta}\)</span>に対してそのような観測データが得られる理論上の確率は, <span class="math display">\[\begin{equation*}
+L(\boldsymbol{\theta}):=\prod_{i=1}^nf_{\boldsymbol{\theta}}(X_i)
+\end{equation*}\]</span> で与えられる．<span class="math inline">\(L(\boldsymbol{\theta})\)</span>は観測データ<span class="math inline">\(X_1,X_2,\dots,X_n\)</span>が現れるのにパラメータ<span class="math inline">\(\boldsymbol{\theta}\)</span>の値がどの程度尤もらしいか測る尺度と解釈でき，<span class="math inline">\(\boldsymbol{\theta}\)</span>の<strong>尤度</strong>と呼ばれる．<span class="math inline">\(L(\boldsymbol{\theta})\)</span>を<span class="math inline">\(\boldsymbol{\theta}\)</span>の関数とみなしたものを<strong>尤度関数</strong>と呼ぶ．<strong>最尤法</strong>は観測データに対して「最も尤もらしい」パラメータを<span class="math inline">\(\boldsymbol{\theta}\)</span>の推定量として採用する方法である．すなわち，尤度関数<span class="math inline">\(L(\boldsymbol{\theta})\)</span>を最大化するパラメータ値<span class="math inline">\(\hat{\boldsymbol{\theta}}\)</span>を<span class="math inline">\(\boldsymbol{\theta}\)</span>の推定量とする: <span class="math display">\[\begin{equation*}
+L(\hat{\boldsymbol{\theta}})
+=\max_{\boldsymbol{\theta}\in\Theta}L(\boldsymbol{\theta}).
+\end{equation*}\]</span> ここで，<span class="math inline">\(\Theta\)</span>は尤度関数の定義域である．上の式は以下のようにも書かれる: <span class="math display">\[\begin{equation*}
+\hat{\boldsymbol{\theta}}
+=\arg\max_{\boldsymbol{\theta}\in\Theta}L(\boldsymbol{\theta}).
+\end{equation*}\]</span> <span class="math inline">\(\hat{\boldsymbol{\theta}}\)</span>は<strong>最尤推定量</strong>と呼ばれる．</p>
+<p>なお，尤度関数は積の形をしていて扱いにくいので，和の形に直すために対数を取ることが多い: <span class="math display">\[\begin{equation*}
+\ell(\boldsymbol{\theta})
+\coloneqq\log L(\boldsymbol{\theta})
+=\sum_{i=1}^n\log f_{\boldsymbol{\theta}}(X_i).
+\end{equation*}\]</span> 対数関数は狭義増加であるから，<span class="math inline">\(\ell(\boldsymbol{\theta})\)</span>の最大化と<span class="math inline">\(L(\boldsymbol{\theta})\)</span>の最大化は同義である．<span class="math inline">\(\ell(\boldsymbol{\theta})\)</span>は<strong>対数尤度関数</strong>と呼ばれる．</p>
+<div id="exm-poisson-mle" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 9.2 (Poisson分布の最尤推定)</strong></span> <span class="math inline">\(\mathcal{L}\)</span>がパラメータ<span class="math inline">\(\lambda&gt;0\)</span>のPoisson分布としてモデル化されている場合を考える．このとき，未知パラメータは<span class="math inline">\(\lambda\)</span>であり，対数尤度関数は<span class="math display">\[\begin{equation*}
+\ell(\lambda)=\sum_{i=1}^n\log\frac{\lambda^{X_i}}{X_i!}e^{-\lambda}
+=\sum_{i=1}^n(X_i\log\lambda-\log X_i!)-n\lambda
+\end{equation*}\]</span>で与えられる．いま，少なくとも1つの<span class="math inline">\(i\)</span>について<span class="math inline">\(X_i&gt;0\)</span>であると仮定する．このとき，<span class="math inline">\(\ell(\lambda)\)</span>を微分すると, <span class="math display">\[\begin{equation*}
+\ell'(\lambda)=\frac{1}{\lambda}\sum_{i=1}^nX_i-n,\quad
+\ell''(\lambda)=-\frac{1}{\lambda^2}\sum_{i=1}^nX_i&lt;0
+\end{equation*}\]</span> を得る．従って方程式<span class="math inline">\(\ell'(\lambda)=0\)</span>の解が<span class="math inline">\(\ell(\lambda)\)</span>を最大化するから，<span class="math inline">\(\hat{\lambda}=\frac{1}{n}\sum_{i=1}^nX_i\)</span>が<span class="math inline">\(\lambda\)</span>の最尤推定量である．</p>
+</div>
+<p><span class="math inline">\(\mathcal{L}\)</span>が連続分布の場合は，確率関数の代わりに確率密度関数を用いて尤度を計算する．</p>
+<div id="exm-exp-mle" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 9.3 (指数分布の最尤推定)</strong></span> <span class="math inline">\(\mathcal{L}\)</span>がパラメータ<span class="math inline">\(\lambda&gt;0\)</span>の指数分布としてモデル化されている場合を考える．このとき，未知パラメータは<span class="math inline">\(\lambda\)</span>であり，対数尤度関数は<span class="math display">\[\begin{equation*}
+\ell(\lambda)=\sum_{i=1}^n\log\lambda e^{-\lambda X_i}
+=n\log\lambda-\lambda\sum_{i=1}^nX_i
+\end{equation*}\]</span>で与えられる．<span class="math inline">\(\ell(\lambda)\)</span>を微分すると, <span class="math display">\[\begin{equation*}
+\ell'(\lambda)=\frac{n}{\lambda}-\sum_{i=1}^nX_i,\quad
+\ell''(\lambda)=-\frac{n}{\lambda^2}&lt;0
+\end{equation*}\]</span> を得る．従って方程式<span class="math inline">\(\ell'(\lambda)=0\)</span>の解が<span class="math inline">\(\ell(\lambda)\)</span>を最大化するから，<span class="math inline">\(\hat{\lambda}=(\frac{1}{n}\sum_{i=1}^nX_i)^{-1}\)</span>が<span class="math inline">\(\lambda\)</span>の最尤推定量である．</p>
+</div>
+<div id="exm-gamma-mle" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 9.4 (ガンマ分布の最尤推定)</strong></span> <span class="math inline">\(\mathcal{L}\)</span>がパラメータ<span class="math inline">\(\nu,\alpha&gt;0\)</span>のガンマ分布としてモデル化されている場合を考える．このとき，未知パラメータは<span class="math inline">\(\nu,\alpha\)</span>であり，対数尤度関数は<span class="math display">\[\begin{align*}
+\ell(\nu,\alpha)
+&amp;=\sum_{i=1}^n\log\frac{\alpha^\nu}{\Gamma(\nu)}X_i^{\nu{-}1}e^{-\alpha X_i}\\
+&amp;=n\nu\log\alpha-n\log\Gamma(\nu)+\sum_{i=1}^n\{(\nu{-}1)\log X_i-\alpha X_i\}
+\end{align*}\]</span>で与えられる．<span class="math inline">\(\ell(\nu,\alpha)\)</span>を最大化するような<span class="math inline">\(\nu,\alpha\)</span>は解析的には求まらないため，実際の計算では数値的に求めることになる(以下の実行例を参照)．数値計算の際に対数尤度関数の勾配(偏導関数からなるベクトル) があると便利なので計算しておく: <span class="math display">\[\begin{align*}
+\frac{\partial\ell}{\partial\nu}(\nu,\alpha)
+&amp;=n\log\alpha-n\psi(\nu)+\sum_{i=1}^n\log X_i,
+&amp;\frac{\partial\ell}{\partial\alpha}(\nu,\alpha)
+&amp;=\frac{n\nu}{\alpha}-\sum_{i=1}^nX_i
+\end{align*}\]</span> ここに，<span class="math inline">\(\psi(\nu)=\frac{d}{d\nu}\log\Gamma(\nu)\)</span>であり，ディガンマ関数と呼ばれる(Rでは関数<code>digamma()</code>で計算できる).</p>
+</div>
+<p>広い範囲の確率分布に対して，最尤推定量は一致性を持つことが知られている．</p>
+<div id="fig-est-mle" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-est-mle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap04-p1.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap04-p2.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap04-p3.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap04-p4.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap04-p5.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap04-p6.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap04-p7.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">実データの例</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig quarto-uncaptioned margin-caption" id="fig-est-mle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;9.1
+</figcaption>
+</figure>
+</div>
+<p>[10pt]{最尤推定量の計算の例．}</p>
+<p><strong>Rscript</strong> <code>est-mle.r</code> (図<a href="#fig-est-mle" class="quarto-xref"><span>9.1</span></a> 参照)</p>
+<p>ガンマ分布の最尤推定</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stats4) <span class="co"># 関数mleを利用するため</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>観測データから最尤推定量を計算する関数の作成</p>
+<p>x: 観測データ, nu0: nuの初期値, alpha0: alphaの初期値</p>
+<p>数値的最適化のためには尤度関数を最初に評価する初期値が必要</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>mle.gamma <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">nu0=</span><span class="dv">1</span>, <span class="at">alpha0=</span><span class="dv">1</span>, <span class="at">verbose=</span><span class="cn">FALSE</span>){ </span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(x)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>負の対数尤度関数を定義 (最小化を考えるため)</p>
+<p>suppressWarningsで定義域外で評価された際の警告を表示させない</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>ll <span class="ot">&lt;-</span> <span class="cf">function</span>(nu, alpha) </span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">suppressWarnings</span>(<span class="sc">-</span><span class="fu">sum</span>(<span class="fu">dgamma</span>(x, nu, alpha, <span class="at">log=</span><span class="cn">TRUE</span>)))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>最尤推定</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>  est <span class="ot">&lt;-</span> <span class="fu">mle</span>(<span class="at">minuslogl=</span>ll, <span class="co"># 負の対数尤度関数</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">start=</span><span class="fu">list</span>(<span class="at">nu=</span>nu0, <span class="at">alpha=</span>alpha0), <span class="co"># 初期値</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>             <span class="at">method=</span><span class="st">"BFGS"</span>, <span class="at">nobs=</span>n) <span class="co"># 最適化方法は選択可能</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(verbose) { </span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(est) <span class="co"># verbose=TRUEならmleの結果を全て返す</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>      <span class="fu">return</span>(<span class="fu">coef</span>(est)) <span class="co"># 推定値のみ返す</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>シミュレーションによる一致性の検証</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>) <span class="co"># 乱数のシード値の指定</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>nu <span class="ot">&lt;-</span> <span class="dv">5</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="dv">2</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="co"># データ数</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rgamma</span>(n, <span class="at">shape=</span>nu, <span class="at">rate=</span>alpha) </span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">mle.gamma</span>(x)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>      nu    alpha 
+6.486969 2.730202 </code></pre>
+<p>複数回行なった場合のヒストグラムの描画</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># 各実験の繰り返し回数</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(n <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">100</span>, <span class="dv">1000</span>)){ <span class="co"># データ数を変えて実験</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Monte-Carlo実験</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>theta <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">t</span>( <span class="co"># 推定値のdata.frame</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">replicate</span>(mc, <span class="fu">mle.gamma</span>(<span class="fu">rgamma</span>(n, nu, alpha)))</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>結果をヒストグラムで表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>    <span class="fu">hist</span>(theta<span class="sc">$</span>nu, <span class="at">breaks=</span><span class="dv">20</span>, <span class="at">col=</span><span class="st">"lightblue"</span>, <span class="at">border=</span><span class="st">"lightblue"</span>,</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">xlim=</span><span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">20</span>), <span class="at">main=</span><span class="fu">paste0</span>(<span class="st">"n="</span>,n), <span class="at">xlab=</span><span class="fu">expression</span>(nu))</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">abline</span>(<span class="at">h=</span><span class="dv">0</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">lty=</span><span class="st">"dotted"</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">abline</span>(<span class="at">v=</span>nu, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">lty=</span><span class="st">"dotted"</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">hist</span>(theta<span class="sc">$</span>alpha, <span class="at">breaks=</span><span class="dv">20</span>, <span class="at">col=</span><span class="st">"lightgreen"</span>, <span class="at">border=</span><span class="st">"lightgreen"</span>,</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">xlim=</span><span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">10</span>), <span class="at">main=</span><span class="fu">paste0</span>(<span class="st">"n="</span>,n), <span class="at">xlab=</span><span class="fu">expression</span>(alpha))</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">abline</span>(<span class="at">h=</span><span class="dv">0</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">lty=</span><span class="st">"dotted"</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">abline</span>(<span class="at">v=</span>alpha, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">lty=</span><span class="st">"dotted"</span>)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>実データへの適用</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>kikou <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"kikou2016.csv"</span>, <span class="at">fileEncoding=</span><span class="st">"sjis"</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> kikou<span class="sc">$</span>風速 <span class="co"># 風速のデータにガンマ分布をあてはめてみる</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">family=</span><span class="st">"HiraginoSans-W4"</span>) <span class="co"># 日本語フォントの指定</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(x, <span class="at">freq=</span><span class="cn">FALSE</span>, <span class="at">breaks=</span><span class="dv">20</span>, <span class="at">col=</span><span class="st">"gray"</span>, <span class="co"># ヒストグラム(確率値)の描画</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"風速のヒストグラム"</span>, <span class="at">xlab=</span><span class="st">"風速 [m/s]"</span>, <span class="at">ylab=</span><span class="st">"確率"</span>) </span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>(theta <span class="ot">&lt;-</span> <span class="fu">mle.gamma</span>(x)) <span class="co"># 最尤推定</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>      nu    alpha 
+12.23397  4.39242 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">dgamma</span>(x, theta[<span class="dv">1</span>], theta[<span class="dv">2</span>]), <span class="co"># あてはめたガンマ分布の密度関数</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>      <span class="at">add=</span><span class="cn">TRUE</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>パッケージ<code>stats4</code>はRに標準で含まれているが，これを使わないで最尤推定を行う関数を作成するには以下のようにすれば良い．</p>
+<p><strong>Rscript</strong> <code>est-mle-optim.r</code></p>
+<p>optimを用いた最尤推定量の関数</p>
+<p>mleのかわりにoptimを用いると細かな最適化の設定が行える</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>mle.gamma <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">nu0=</span><span class="dv">1</span>, <span class="at">alpha0=</span><span class="dv">1</span>){ </span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    n <span class="ot">&lt;-</span> <span class="fu">length</span>(x) <span class="co"># データ数 (尤度関数で用いる)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>対数尤度関数のマイナスを計算する関数(optimは最小化を行うため)</p>
+<p>suppressWarningsで定義域外で評価された際の警告を表示させない</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>f <span class="ot">&lt;-</span> <span class="cf">function</span>(theta) <span class="co"># theta=(nu,alpha)</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">suppressWarnings</span>(<span class="sc">-</span><span class="fu">sum</span>(<span class="fu">log</span>(<span class="fu">dgamma</span>(x, theta[<span class="dv">1</span>], theta[<span class="dv">2</span>]))))</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="do">## fの勾配(偏微分からなるベクトル)を計算する関数</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>指定しなくても大丈夫だが, 指定した方が計算が速いことが多い</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>gr <span class="ot">&lt;-</span> <span class="cf">function</span>(theta){ <span class="co"># theta=(nu,alpha)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>nuに関する偏微分</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>gr.nu <span class="ot">&lt;-</span> <span class="sc">-</span>n<span class="sc">*</span><span class="fu">log</span>(theta[<span class="dv">2</span>])<span class="sc">+</span>n<span class="sc">*</span><span class="fu">digamma</span>(theta[<span class="dv">1</span>])<span class="sc">-</span><span class="fu">sum</span>(<span class="fu">log</span>(x))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>alphaに関する偏微分</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>    gr.alpha <span class="ot">&lt;-</span> <span class="sc">-</span>n<span class="sc">*</span>theta[<span class="dv">1</span>]<span class="sc">/</span>theta[<span class="dv">2</span>]<span class="sc">+</span><span class="fu">sum</span>(x) </span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">c</span>(gr.nu, gr.alpha))</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>関数fの最小化</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>    opt <span class="ot">&lt;-</span> <span class="fu">optim</span>(<span class="fu">c</span>(nu0, alpha0), <span class="co"># パラメータの初期値</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">fn=</span>f, <span class="at">gr=</span>gr,    <span class="co"># 関数fnとその勾配gr</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">method=</span><span class="st">"BFGS"</span>)  <span class="co"># BFGSは準Newton法の一つ</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    theta <span class="ot">&lt;-</span> opt<span class="sc">$</span>par <span class="co"># 推定値</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">names</span>(theta) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"nu"</span>,<span class="st">"alpha"</span>) </span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(theta) </span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="exr-part2-chap04-1" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 9.1</strong></span> 最尤法について調べてみよう．</p>
+<ol type="1">
+<li>確率分布<span class="math inline">\(\mathcal{L}\)</span>が成功確率<span class="math inline">\(p\)</span>の幾何分布でモデル化される場合の，パラメータ<span class="math inline">\(p\)</span>に対する最尤推定量を求めよ.</li>
+<li>確率分布<span class="math inline">\(\mathcal{L}\)</span>が平均<span class="math inline">\(\mu\)</span>，分散<span class="math inline">\(\sigma^2\)</span>の正規分布でモデル化される場合の，パラメータ<span class="math inline">\(\mu,\sigma^2\)</span>に対する最尤推定量を求めよ.</li>
+</ol>
+</div>
+</section>
+<section id="区間推定" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="区間推定"><span class="header-section-number">9.3</span> 区間推定</h2>
+<p>未知パラメータ<span class="math inline">\(\theta\)</span>を推定量<span class="math inline">\(\hat{\theta}\)</span>で点推定した場合，通常推定値は真のパラメータ値とは異なるため，推定誤差が必ず存在する．そのため，推定結果の定量的な評価には，推定誤差の評価が重要となる．統計学では，ある値<span class="math inline">\(\alpha\in(0,1)\)</span>を固定したとき，<span class="math display">\[\begin{equation*}
+\mathrm{Pr}(l\le\hat{\theta}-\theta\le u)
+\ge 1{-}\alpha
+\end{equation*}\]</span>が成り立つような<span class="math inline">\(l,u\)</span>を観測データから推定することで推定誤差の評価を試みる．上の式の意味するところは，「誤差<span class="math inline">\(\hat{\theta}-\theta\)</span>が区間<span class="math inline">\([l,u]\)</span>の外側にある確率が<span class="math inline">\(\alpha\)</span>以下」ということである．上の式を変形すると，<span class="math display">\[\begin{equation*}
+\mathrm{Pr}(\hat{\theta}-u\le\theta\le \hat{\theta}-l)
+\ge 1{-}\alpha
+\end{equation*}\]</span>となる．従って，ここで行っているのは，パラメータ<span class="math inline">\(\theta\)</span>が含まれているような確率が<span class="math inline">\(1{-}\alpha\)</span>以上となるような区間<span class="math inline">\([\hat{\theta}-u,\hat{\theta}-l]\)</span>を推定することだと言い換えられる．このように，未知パラメータが含まれている確率があらかじめ決められたある値以上となるような区間を推定することを<strong>区間推定</strong>と呼ぶ．</p>
+<p>より一般には，未知パラメータ<span class="math inline">\(\theta\)</span>とある値<span class="math inline">\(\alpha\in(0,1)\)</span>に対して, <span class="math display">\[\begin{equation*}
+\mathrm{Pr}(L\le\theta\le U)\ge1{-}\alpha
+\end{equation*}\]</span> が成り立つような確率変数<span class="math inline">\(L,U\)</span>を観測データから求めることになる．このとき，区間<span class="math inline">\([L,U]\)</span>を<span class="math inline">\(100(1{-}\alpha)\)</span>% <strong>信頼区間</strong>，<span class="math inline">\(L\)</span>を<span class="math inline">\(100(1{-}\alpha)\)</span>% <strong>下側信頼限界</strong>，<span class="math inline">\(U\)</span>を<span class="math inline">\(100(1{-}\alpha)\)</span>% <strong>上側信頼限界</strong>，<span class="math inline">\(1{-}\alpha\)</span>を<strong>信頼係数</strong>とそれぞれ呼ぶ．慣習として<span class="math inline">\(\alpha=0.01,0.05,0.1\)</span>とすることが多い．</p>
+<p>信頼区間は幅が狭いほど真のパラメータが取りうる値の範囲を限定することになるため，推定精度が良いといえる．一方で，信頼区間<span class="math inline">\([L,U]\)</span>の幅が狭いほど確率<span class="math inline">\(\mathrm{Pr}(L\le\theta\le U)\)</span>は小さくなるため，最も推定精度の良い<span class="math inline">\(100(1{-}\alpha)\)</span>%信頼区間<span class="math inline">\([L,U]\)</span>は, <span class="math display">\[\begin{equation*}
+\mathrm{Pr}(L\le\theta\le U)=1{-}\alpha
+\end{equation*}\]</span> を満たす．そのため，実行可能である限り，<span class="math inline">\(100(1{-}\alpha)\)</span>%信頼区間<span class="math inline">\([L,U]\)</span>の構成では上の式を満たすように<span class="math inline">\(L,U\)</span>を決定する．</p>
+</section>
+<section id="正規母集団の区間推定" class="level2 page-columns page-full" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="正規母集団の区間推定"><span class="header-section-number">9.4</span> 正規母集団の区間推定</h2>
+<p>この節では，<span class="math inline">\(X_i\)</span>の従う分布が平均<span class="math inline">\(\mu\)</span>，分散<span class="math inline">\(\sigma^2\)</span>の正規分布の場合に，<span class="math inline">\(\mu\)</span>および分散<span class="math inline">\(\sigma^2\)</span>の区間推定をする方法を説明する.</p>
+<section id="sec-test-mean" class="level3 page-columns page-full" data-number="9.4.1">
+<h3 data-number="9.4.1" class="anchored" data-anchor-id="sec-test-mean"><span class="header-section-number">9.4.1</span> 分散既知における平均の区間推定</h3>
+<p>はじめに，分散<span class="math inline">\(\sigma^2\)</span>がすでにわかっている場合に平均<span class="math inline">\(\mu\)</span>の区間推定をする方法を説明する．これには次の結果を用いる:</p>
+<div id="prp-normal-sum" class="proposition theorem">
+<p><span class="theorem-title"><strong>命題 9.1</strong></span> <span class="math inline">\(Z_1,Z_2,\dotsc,Z_k\)</span>を独立な確率変数列とし，各<span class="math inline">\(i=1,2,\dotsc,k\)</span>に対して<span class="math inline">\(Z_i\)</span>は平均<span class="math inline">\(\mu_i\)</span>，分散<span class="math inline">\(\sigma_i^2\)</span>の正規分布に従うとする．このとき，<span class="math inline">\(a_0\)</span>を実数，<span class="math inline">\(a_1,\dotsc,a_k\)</span>を<span class="math inline">\(k\)</span>個の0でない実数とすると，<span class="math inline">\(a_0+\sum_{i=1}^ka_iZ_i\)</span>は平均<span class="math inline">\(a_0+\sum_{i=1}^ka_i\mu_i\)</span>，分散<span class="math inline">\(\sum_{i=1}^ka_i^2\sigma_i^2\)</span>の正規分布に従う．</p>
+</div>
+<p>上の命題を<span class="math display">\[\begin{equation*}
+k=n,~\mu_i=\mu,~\sigma_i^2=\sigma^2,~a_0=0,~a_i=1/n\quad(i=1,\dots,n)
+\end{equation*}\]</span>として適用すると，標本平均<span class="math inline">\(\bar{X}=\frac{1}{n}\sum_{i=1}^nX_i\)</span>は平均<span class="math inline">\(\mu\)</span>，分散<span class="math inline">\(\sigma^2/n\)</span>の正規分布に従うことがわかる．再び命題<a href="#prp-normal-sum" class="quarto-xref"><span>9.1</span></a>を<span class="math inline">\(k=1\)</span>，<span class="math inline">\(\mu_1=\mu\)</span>，<span class="math inline">\(\sigma_1^2=\sigma^2/n\)</span>，<span class="math inline">\(a_0=-\sqrt{n}\mu/\sigma\)</span>，<span class="math inline">\(a_1=\sqrt{n}/\sigma\)</span>として適用すると，確率変数<span class="math display">\[\begin{equation*}
+\frac{\sqrt{n}(\bar{X}-\mu)}{\sigma}
+\end{equation*}\]</span>が標準正規分布に従うことがわかる．従って，<span class="math inline">\(\alpha\in(0,1)\)</span>を定めたとき，<span class="math inline">\(z_{1{-}\alpha/2}\)</span>を標準正規分布の<span class="math inline">\(1{-}\alpha/2\)</span>分位点とすれば, <span class="math display">\[\begin{equation*}
+\mathrm{Pr}\left(-z_{1{-}\alpha/2}\le\frac{\sqrt{n}(\bar{X}-\mu)}{\sigma}
+\le z_{1{-}\alpha/2}\right)=1{-}\alpha
+\end{equation*}\]</span> が成り立つことがわかる．実際，<span class="math inline">\(\phi\)</span>を標準正規分布の確率密度関数とすると，<span class="math display">\[\begin{align*}
+\mathrm{Pr}\left(-z_{1{-}\alpha/2}\le\frac{\sqrt{n}(\bar{X}-\mu)}{\sigma} \le z_{1{-}\alpha/2}\right)
+&amp;=\int_{-z_{1{-}\alpha/2}}^{z_{1{-}\alpha/2}}\phi(x)dx\\
+&amp;=\int_{-\infty}^{z_{1{-}\alpha/2}}\phi(x)dx
+-\int_{-\infty}^{-z_{1{-}\alpha/2}}\phi(x)dx
+\end{align*}\]</span>となるが，ここで定義より<span class="math display">\[\begin{equation*}
+\int_{-\infty}^{z_{1{-}\alpha/2}}\phi(x)dx=1{-}\alpha/2
+\end{equation*}\]</span>であり，また<span class="math display">\[\begin{align*}
+\int_{-\infty}^{-z_{1{-}\alpha/2}}\phi(x)dx
+&amp;=-\int_{\infty}^{z_{1{-}\alpha/2}}\phi(-y)dy&amp;&amp;(y=-x\text{と置換})\\
+&amp;=\int_{z_{1{-}\alpha/2}}^\infty\phi(y)dy&amp;&amp;(\phi\text{は偶関数})\\
+&amp;=\int_{-\infty}^\infty\phi(y)dy-\int_{-\infty}^{z_{1{-}\alpha/2}}\phi(y)dy\\
+&amp;=1-(1{-}\alpha/2)
+=\alpha/2
+\end{align*}\]</span>(全確率<span class="math inline">\(\int_{-\infty}^\infty\phi(y)dy=1\)</span>に注意)であるから，<span class="math display">\[\begin{align*}
+&amp;\mathrm{Pr}(-z_{1{-}\alpha/2}\le\frac{\sqrt{n}(\bar{X}-\mu)}{\sigma} \le z_{1{-}\alpha/2})
+=1{-}\alpha/2-\alpha/2
+=1{-}\alpha
+\end{align*}\]</span>となる．カッコ内を<span class="math inline">\(\mu\)</span>について解くと，<span class="math display">\[\begin{equation*}
+\mathrm{Pr}(\bar{X}-z_{1{-}\alpha/2}\cdot\sigma/\sqrt{n}
+\le\mu\le\bar{X}+z_{1{-}\alpha/2}\cdot\sigma/\sqrt{n})
+=1{-}\alpha
+\end{equation*}\]</span>が得られるので，<span class="math inline">\(\sigma\)</span>が既知であれば，区間<span class="math display">\[\begin{equation*}
+[\bar{X}-z_{1{-}\alpha/2}\cdot\sigma/\sqrt{n},
+\bar{X}+z_{1{-}\alpha/2}\cdot\sigma/\sqrt{n}]
+\end{equation*}\]</span>が平均<span class="math inline">\(\mu\)</span>の100<span class="math inline">\((1{-}\alpha)\)</span>%信頼区間を与える.</p>
+<div id="fig-est-ci-mean" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-est-ci-mean-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap04-p8.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">統計量のヒストグラム</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap04-p9.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">信頼区間の例</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-est-ci-mean-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;9.2: 分散既知における平均の区間推定の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>est-ci-mean.r</code> (図<a href="#fig-est-ci-mean" class="quarto-xref"><span>9.2</span></a> 参照)</p>
+<p>分散既知における平均の区間推定</p>
+<p>正規標本から標本平均と平均の100(1-alpha)%信頼区間の上端・下端を</p>
+<p>計算する関数の作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>myest <span class="ot">&lt;-</span> <span class="cf">function</span>(x, sigma, <span class="at">alpha=</span><span class="fl">0.05</span>){</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    n <span class="ot">&lt;-</span> <span class="fu">length</span>(x)  <span class="co"># データ数</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    xbar <span class="ot">&lt;-</span> <span class="fu">mean</span>(x) <span class="co"># 標本平均</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    ui <span class="ot">&lt;-</span> xbar <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="dv">1</span><span class="sc">-</span>alpha<span class="sc">/</span><span class="dv">2</span>)<span class="sc">*</span>sigma<span class="sc">/</span><span class="fu">sqrt</span>(n) <span class="co"># 上側信頼限界</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    li <span class="ot">&lt;-</span> xbar <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="dv">1</span><span class="sc">-</span>alpha<span class="sc">/</span><span class="dv">2</span>)<span class="sc">*</span>sigma<span class="sc">/</span><span class="fu">sqrt</span>(n) <span class="co"># 下側信頼限界</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">xbar=</span>xbar, <span class="at">ui=</span>ui, <span class="at">li=</span>li))</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Monte-Carlo実験</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">111</span>) <span class="co"># 乱数のシード値の指定</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="dv">10</span>    <span class="co"># 平均</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="dv">5</span>  <span class="co"># 標準偏差</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10</span>     <span class="co"># データ数</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">10000</span> <span class="co"># シミュレーション回数</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">replicate</span>(mc, <span class="fu">myest</span>(<span class="fu">rnorm</span>(n, <span class="at">mean=</span>mu, <span class="at">sd=</span>sigma),sigma))</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a><span class="do">## sqrt(n)*(xbar-mu)/sigmaが標準正規分布に従うことの確認</span></span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(result<span class="sc">$</span>xbar<span class="sc">-</span>mu)<span class="sc">/</span>sigma, <span class="at">freq=</span><span class="cn">FALSE</span>, </span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>     <span class="at">col=</span><span class="st">"lightblue"</span>, <span class="at">xlab=</span><span class="fu">expression</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">bar</span>(X)<span class="sc">-</span>mu)<span class="sc">/</span>sigma),</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">"Histogram of "</span>, <span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">bar</span>(X)<span class="sc">-</span>mu)<span class="sc">/</span>sigma)))</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(dnorm, <span class="at">add=</span><span class="cn">TRUE</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>真の平均muが95%信頼区間に含まれている割合が約95%であることの確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result,<span class="fu">sum</span>((mu<span class="sc">&lt;=</span>ui <span class="sc">&amp;</span> mu<span class="sc">&gt;=</span>li)))<span class="sc">/</span>mc</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.9502</code></pre>
+<p>はじめの20個の信頼区間の可視化 (plotrixパッケージを利用)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span>(<span class="sc">!</span><span class="fu">require</span>(plotrix)) { <span class="co"># パッケージの読み込み</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">install.packages</span>(<span class="st">"plotrix"</span>) </span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">library</span>(plotrix)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result, <span class="co"># 信頼区間と標本平均の図示</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>     <span class="fu">plotCI</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, xbar[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>], <span class="at">ui=</span>ui[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>], <span class="at">li=</span>li[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>],</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">pch=</span><span class="dv">4</span>, <span class="at">axes=</span><span class="cn">FALSE</span>, <span class="at">xlab=</span><span class="st">""</span>, <span class="at">ylab=</span><span class="fu">expression</span>(mu), <span class="at">lwd=</span><span class="dv">2</span>)) </span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>) <span class="co"># x軸の追加</span></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>) <span class="co"># y軸の追加</span></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span>mu, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lty=</span><span class="st">"dashed"</span>, <span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># 真の平均の図示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="sec-est-int-t" class="level3 page-columns page-full" data-number="9.4.2">
+<h3 data-number="9.4.2" class="anchored" data-anchor-id="sec-est-int-t"><span class="header-section-number">9.4.2</span> 分散未知における平均の区間推定</h3>
+<p>分散<span class="math inline">\(\sigma^2\)</span>が既知であることは稀である．<span class="math inline">\(\sigma^2\)</span>が未知の場合，不偏分散<span class="math inline">\(s^2=\frac{1}{n{-}1}\sum_{i=1}^n(X_i-\bar{X})^2\)</span>で代用するのが自然な考えである．<span class="math inline">\(s^2\)</span>の分布については次の結果が知られている(<span class="math inline">\(n\ge2\)</span>とする):</p>
+<div id="prp-svar" class="proposition theorem">
+<p><span class="theorem-title"><strong>命題 9.2</strong></span> <span class="math inline">\(X_1,X_2,\dots,X_n\)</span>は独立同分布な確率変数列で，平均<span class="math inline">\(\mu\)</span>，分散<span class="math inline">\(\sigma^2\)</span>の正規分布に従うとする．このとき，<span class="math inline">\(\bar{X}\)</span>と<span class="math inline">\(s^2\)</span>は独立であり，確率変数<span class="math inline">\((n{-}1)s^2/\sigma^2\)</span>は自由度<span class="math inline">\(n{-}1\)</span>の<span class="math inline">\(\chi^2\)</span>分布に従う.</p>
+</div>
+<p>上の命題と<span class="math inline">\(\sqrt{n}(\bar{X}-\mu)/\sigma\)</span>が標準正規分布に従うことから，確率変数<span class="math display">\[\begin{equation*}
+\frac{\sqrt{n}(\bar{X}-\mu)}{s}
+\left(=\frac{\sqrt{n}(\bar{X}-\mu)/\sigma}{\sqrt{\frac{(n{-}1)s^2}{\sigma^2}\Big/(n{-}1)}}\right)
+\end{equation*}\]</span>は自由度<span class="math inline">\(n{-}1\)</span>の<span class="math inline">\(t\)</span>分布に従うことがわかる(<a href="part2_chap02.html#sec-dist-t" class="quarto-xref"><span> 7.3.5</span></a>節参照)．従って，<span class="math inline">\(\alpha\in(0,1)\)</span>を定めたとき，<span class="math inline">\(t_{1{-}\alpha/2}(n{-}1)\)</span>を自由度<span class="math inline">\(n{-}1\)</span>の<span class="math inline">\(t\)</span>分布の<span class="math inline">\(1{-}\alpha/2\)</span>分位点とすれば，上と同様の議論によって，<span class="math display">\[\begin{equation*}
+\mathrm{Pr}\left(-t_{1{-}\alpha/2}(n{-}1)
+\le\frac{\sqrt{n}(\bar{X}-\mu)}{s}\le t_{1{-}\alpha/2}(n{-}1)\right)
+=1{-}\alpha
+\end{equation*}\]</span>が成り立つことがわかる．カッコ内を<span class="math inline">\(\mu\)</span>について解くことで，<span class="math display">\[\begin{equation*}
+[\bar{X}-t_{1{-}\alpha/2}(n{-}1)\cdot s/\sqrt{n},
+\bar{X}+t_{1{-}\alpha/2}(n{-}1)\cdot s/\sqrt{n}]
+\end{equation*}\]</span>が平均<span class="math inline">\(\mu\)</span>の100<span class="math inline">\((1{-}\alpha)\)</span>%信頼区間を与えることがわかる.</p>
+<div id="fig-est-ci-mean-unkonwn" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-est-ci-mean-unkonwn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap04-p10.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">統計量のヒストグラム</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap04-p11.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">信頼区間の例</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-est-ci-mean-unkonwn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;9.3: 分散未知における平均の区間推定の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>est-ci-mean-unkonwn.r</code> (図<a href="#fig-est-ci-mean-unkonwn" class="quarto-xref"><span>9.3</span></a> 参照)</p>
+<p>分散未知における平均の区間推定</p>
+<p>正規標本から標本平均・標準偏差と平均の100(1-alpha)%信頼区間の</p>
+<p>上端・下端を計算する関数の作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>myest <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">alpha=</span><span class="fl">0.05</span>){</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>    n <span class="ot">&lt;-</span> <span class="fu">length</span>(x)  <span class="co"># データ数</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    xbar <span class="ot">&lt;-</span> <span class="fu">mean</span>(x) <span class="co"># 標本平均</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    s <span class="ot">&lt;-</span> <span class="fu">sd</span>(x)      <span class="co"># 標本標準偏差(不偏分散の平方根)</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>    ui <span class="ot">&lt;-</span> xbar <span class="sc">+</span> <span class="fu">qt</span>(<span class="dv">1</span><span class="sc">-</span>alpha<span class="sc">/</span><span class="dv">2</span>, <span class="at">df=</span>n<span class="dv">-1</span>)<span class="sc">*</span>s<span class="sc">/</span><span class="fu">sqrt</span>(n) <span class="co"># 上側信頼限界</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    li <span class="ot">&lt;-</span> xbar <span class="sc">-</span> <span class="fu">qt</span>(<span class="dv">1</span><span class="sc">-</span>alpha<span class="sc">/</span><span class="dv">2</span>, <span class="at">df=</span>n<span class="dv">-1</span>)<span class="sc">*</span>s<span class="sc">/</span><span class="fu">sqrt</span>(n) <span class="co"># 下側信頼限界</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">xbar=</span>xbar, <span class="at">s=</span>s, <span class="at">ui=</span>ui, <span class="at">li=</span>li))</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Monte-Carlo実験</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">111</span>) <span class="co"># 乱数のシード値の設定</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="dv">10</span>    <span class="co"># 平均</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="dv">5</span>  <span class="co"># 標準偏差</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10</span>     <span class="co"># データ数</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">10000</span> <span class="co"># シミュレーション回数</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">replicate</span>(mc, <span class="fu">myest</span>(<span class="fu">rnorm</span>(n, <span class="at">mean=</span>mu, <span class="at">sd=</span>sigma)))</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a><span class="do">## sqrt(n)*(xbar-mu)/sが自由度n-1のt分布に従うことの確認</span></span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(result<span class="sc">$</span>xbar<span class="sc">-</span>mu)<span class="sc">/</span>result<span class="sc">$</span>s, <span class="at">freq=</span><span class="cn">FALSE</span>, </span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>     <span class="at">col=</span><span class="st">"lightblue"</span>, <span class="at">breaks=</span><span class="dv">20</span>, </span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="fu">expression</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">bar</span>(X)<span class="sc">-</span>mu)<span class="sc">/</span>s),</span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">"Histogram of "</span>, <span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">bar</span>(X)<span class="sc">-</span>mu)<span class="sc">/</span>s)))</span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">dt</span>(x, <span class="at">df=</span><span class="dv">9</span>), <span class="at">add=</span><span class="cn">TRUE</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>真の平均muが95%信頼区間に含まれている割合が約95%であることの確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result,<span class="fu">sum</span>((mu<span class="sc">&lt;=</span>ui <span class="sc">&amp;</span> mu<span class="sc">&gt;=</span>li)))<span class="sc">/</span>mc</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.95</code></pre>
+<p>はじめの20個の信頼区間の可視化</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plotrix)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result, <span class="co"># 信頼区間と標本平均の図示</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>     <span class="fu">plotCI</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, xbar[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>], <span class="at">ui=</span>ui[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>], <span class="at">li=</span>li[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>],</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">pch=</span><span class="dv">4</span>, <span class="at">axes=</span><span class="cn">FALSE</span>, <span class="at">xlab=</span><span class="st">""</span>, <span class="at">ylab=</span><span class="fu">expression</span>(mu), <span class="at">lwd=</span><span class="dv">2</span>)) </span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>) <span class="co"># x軸の追加</span></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>) <span class="co"># y軸の追加</span></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span>mu, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lty=</span><span class="st">"dashed"</span>, <span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># 真の平均の図示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="sec-est-int-chisq" class="level3 page-columns page-full" data-number="9.4.3">
+<h3 data-number="9.4.3" class="anchored" data-anchor-id="sec-est-int-chisq"><span class="header-section-number">9.4.3</span> 分散の区間推定</h3>
+<p>分散<span class="math inline">\(\sigma^2\)</span>の区間推定には命題<a href="#prp-svar" class="quarto-xref"><span>9.2</span></a>を利用する．すなわち，<span class="math inline">\((n{-}1)s^2/\sigma^2\)</span>が自由度<span class="math inline">\(n{-}1\)</span>の<span class="math inline">\(\chi^2\)</span>分布に従うので，<span class="math inline">\(\chi^2_{\alpha/2}(n{-}1)\)</span>，<span class="math inline">\(\chi^2_{1{-}\alpha/2}(n{-}1)\)</span>をそれぞれ自由度<span class="math inline">\(n{-}1\)</span>の<span class="math inline">\(\chi^2\)</span>分布の<span class="math inline">\(\alpha/2, 1{-}\alpha/2\)</span>分位点とすれば，<span id="eq-svar-chisq"><span class="math display">\[
+\mathrm{Pr}(\chi^2_{\alpha/2}(n{-}1)\le(n{-}1)s^2/\sigma^2
+\le\chi^2_{1{-}\alpha/2}(n{-}1))
+=1{-}\alpha
+\tag{9.2}\]</span></span> が成り立つ．実際，自由度<span class="math inline">\(n{-}1\)</span>の<span class="math inline">\(\chi^2\)</span>分布の確率密度関数を<span class="math inline">\(f\)</span>とすれば, <span class="math display">\[\begin{align*}
+&amp;\mathrm{Pr}(\chi^2_{\alpha/2}(n{-}1)\le(n{-}1)s^2/\sigma^2\le \chi^2_{1{-}\alpha/2}(n{-}1))
+=\int_{\chi^2_{\alpha/2}(n{-}1)}^{\chi^2_{1{-}\alpha/2}(n{-}1)}f(x)dx\\
+&amp;=\int_{-\infty}^{\chi^2_{1{-}\alpha/2}(n{-}1)}f(x)dx-\int_{-\infty}^{\chi^2_{\alpha/2}(n{-}1)}f(x)dx
+=1{-}\alpha/2-\alpha/2
+=1{-}\alpha
+\end{align*}\]</span> となる．<a href="#eq-svar-chisq" class="quarto-xref"><span>9.2</span></a>の左辺のカッコ内を<span class="math inline">\(\sigma^2\)</span>について解くと，<span class="math display">\[\begin{equation*}
+\mathrm{Pr}\left((n{-}1)s^2/\chi^2_{1{-}\alpha/2}(n{-}1)
+\le\sigma^2\le(n{-}1)s^2/\chi^2_{\alpha/2}(n{-}1)\right)
+=1{-}\alpha
+\end{equation*}\]</span>が得られるので，<span class="math display">\[\begin{equation*}
+\left[(n{-}1)s^2/\chi^2_{1{-}\alpha/2}(n{-}1),
+(n{-}1)s^2/\chi^2_{\alpha/2}(n{-}1)\right]
+\end{equation*}\]</span>が<span class="math inline">\(\sigma^2\)</span>の100<span class="math inline">\((1{-}\alpha)\)</span>%信頼区間を与える．</p>
+<div id="fig-est-ci-var" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-est-ci-var-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap04-p12.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">統計量のヒストグラム</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap04-p13.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">信頼区間の例</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-est-ci-var-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;9.4: 分散の区間推定の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>est-ci-var.r</code> (図<a href="#fig-est-ci-var" class="quarto-xref"><span>9.4</span></a> 参照)</p>
+<p>分散の区間推定</p>
+<p>正規標本から不偏分散と分散の100(1-alpha)%信頼区間の</p>
+<p>上端・下端を計算する関数の作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>myest <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">alpha=</span><span class="fl">0.05</span>){</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>    n <span class="ot">&lt;-</span> <span class="fu">length</span>(x)</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>    s2 <span class="ot">&lt;-</span> <span class="fu">var</span>(x) <span class="co"># 不偏分散</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>    ui <span class="ot">&lt;-</span> (n<span class="dv">-1</span>) <span class="sc">*</span> s2<span class="sc">/</span><span class="fu">qchisq</span>(alpha<span class="sc">/</span><span class="dv">2</span>, <span class="at">df=</span>n <span class="sc">-</span> <span class="dv">1</span>) <span class="co"># 上側信頼限界</span></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>    li <span class="ot">&lt;-</span> (n<span class="dv">-1</span>) <span class="sc">*</span> s2<span class="sc">/</span><span class="fu">qchisq</span>(<span class="dv">1</span><span class="sc">-</span>alpha<span class="sc">/</span><span class="dv">2</span>, <span class="at">df=</span>n <span class="sc">-</span> <span class="dv">1</span>) <span class="co"># 下側信頼限界</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">s2=</span>s2, <span class="at">ui=</span>ui, <span class="at">li=</span>li))</span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Monte-Carlo実験</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">111</span>) <span class="co"># 乱数のシード値の設定</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="dv">10</span>    <span class="co"># 平均</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>sigma <span class="ot">&lt;-</span> <span class="dv">5</span>  <span class="co"># 標準偏差</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10</span>     <span class="co"># データ数</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">10000</span> <span class="co"># シミュレーション回数</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">replicate</span>(mc, <span class="fu">myest</span>(<span class="fu">rnorm</span>(n, <span class="at">mean=</span>mu, <span class="at">sd=</span>sigma)))</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>(n-1)*s<sup>2/sigma</sup>2が自由度n-1のカイ二乗分布に従うことの確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>((n<span class="dv">-1</span>)<span class="sc">*</span>result<span class="sc">$</span>s2<span class="sc">/</span>sigma<span class="sc">^</span><span class="dv">2</span>, <span class="at">freq=</span><span class="cn">FALSE</span>, <span class="at">col=</span><span class="st">"lightblue"</span>, </span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">breaks=</span><span class="dv">20</span>, <span class="at">xlab=</span><span class="fu">expression</span>((n<span class="dv">-1</span>)<span class="sc">*</span>s<span class="sc">^</span><span class="dv">2</span><span class="sc">/</span>sigma<span class="sc">^</span><span class="dv">2</span>),</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">"Histogram of "</span>, (n<span class="dv">-1</span>)<span class="sc">*</span>s<span class="sc">^</span><span class="dv">2</span><span class="sc">/</span>sigma<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">dchisq</span>(x, <span class="at">df=</span><span class="dv">9</span>), <span class="at">add=</span><span class="cn">TRUE</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>真の分散sigma^2が95%信頼区間に含まれている割合が約95%であることの確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result,<span class="fu">sum</span>((sigma<span class="sc">^</span><span class="dv">2</span><span class="sc">&lt;=</span>ui <span class="sc">&amp;</span> sigma<span class="sc">^</span><span class="dv">2</span><span class="sc">&gt;=</span>li)))<span class="sc">/</span>mc</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.9528</code></pre>
+<p>はじめの20個の信頼区間の可視化</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plotrix)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result, <span class="co"># 信頼区間と不偏分散の図示</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>     <span class="fu">plotCI</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, s2[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>], <span class="at">ui=</span>ui[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>], <span class="at">li=</span>li[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>],</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">pch=</span><span class="dv">4</span>, <span class="at">axes=</span><span class="cn">FALSE</span>, <span class="at">xlab=</span><span class="st">""</span>, <span class="at">ylab=</span><span class="fu">expression</span>(sigma<span class="sc">^</span><span class="dv">2</span>), <span class="at">lwd=</span><span class="dv">2</span>)) </span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>) <span class="co"># x軸の追加</span></span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>) <span class="co"># y軸の追加</span></span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span>sigma<span class="sc">^</span><span class="dv">2</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lty=</span><span class="st">"dashed"</span>, <span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># 真の分散の図示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="漸近正規性による区間推定" class="level2 page-columns page-full" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="漸近正規性による区間推定"><span class="header-section-number">9.5</span> 漸近正規性による区間推定</h2>
+<p>前節のように信頼区間を正確に計算できることは稀である．しかし, 未知パラメータ<span class="math inline">\(\theta\)</span>のある推定量<span class="math inline">\(\hat{\theta}\)</span>について, 推定誤差<span class="math inline">\(\hat{\theta}-\theta\)</span>の分布がある正規分布で近似できる状況はしばしばある．このような推定量の性質を<strong>漸近正規性</strong>と呼ぶ．漸近正規性をもつ推定量がある場合，推定誤差がある区間に含まれる確率を近似的に求めることができるから，近似的に正しい信頼区間を構成することが可能となる．この節ではそのような方法の具体例を説明する.</p>
+<section id="平均の信頼区間" class="level3 page-columns page-full" data-number="9.5.1">
+<h3 data-number="9.5.1" class="anchored" data-anchor-id="平均の信頼区間"><span class="header-section-number">9.5.1</span> 平均の信頼区間</h3>
+<p>以前の章で確認したように，確率分布<span class="math inline">\(\mathcal{L}\)</span>が2次のモーメントを持てば，中心極限定理より，<span class="math inline">\(\mathcal{L}\)</span>の平均<span class="math inline">\(\mu\)</span>の推定量である標本平均<span class="math inline">\(\bar{X}=\frac{1}{n}\sum_{i=1}^nX_i\)</span>は漸近正規性をもつ．より正確に述べると，<span class="math inline">\(\mathcal{L}\)</span>の標準偏差を<span class="math inline">\(\sigma\)</span>とすれば，任意の<span class="math inline">\(a\le b\)</span>に対して, <span id="eq-ci-clt"><span class="math display">\[
+\mathrm{Pr}\left(a\le\frac{\sqrt{n}(\bar{X}-\mu)}{\sigma}
+\le b\right)\to\int_a^b\phi(x)dx
+\quad(n\to\infty)
+\tag{9.3}\]</span></span> が成り立つ．ただし<span class="math inline">\(\phi\)</span>は標準正規分布の確率密度関数である．従って，<span class="math inline">\(\alpha\in(0,1)\)</span>を定めたとき，<span class="math inline">\(z_{1{-}\alpha/2}\)</span>を標準正規分布の<span class="math inline">\(1{-}\alpha/2\)</span>分位点とすれば，<span class="math display">\[\begin{equation*}
+\mathrm{Pr}\left(-z_{1{-}\alpha/2}\le\frac{\sqrt{n}(\bar{X}-\mu)}{\sigma}
+\le z_{1{-}\alpha/2}\right)\to1{-}\alpha
+\quad(n\to\infty)
+\end{equation*}\]</span>が成り立つ．カッコ内を<span class="math inline">\(\mu\)</span>について解くと，<span class="math display">\[\begin{equation*}
+\mathrm{Pr}\left(\bar{X}-z_{1{-}\alpha/2}\cdot\sigma/\sqrt{n}\le\mu
+\le\bar{X}+z_{1{-}\alpha/2}\cdot\sigma/\sqrt{n}\right)\to1{-}\alpha
+\quad(n\to\infty)
+\end{equation*}\]</span>が得られるので，<span class="math inline">\(\sigma\)</span>が既知であれば，<span class="math display">\[\begin{equation*}
+[\bar{X}-z_{1{-}\alpha/2}\cdot\sigma/\sqrt{n},
+\bar{X}+z_{1{-}\alpha/2}\cdot\sigma/\sqrt{n}]
+\end{equation*}\]</span>はサンプル数<span class="math inline">\(n\)</span>が十分大きい場合に近似的に正しい平均<span class="math inline">\(\mu\)</span>の100<span class="math inline">\((1{-}\alpha)\)</span>%信頼区間を与える．通常は<span class="math inline">\(\sigma\)</span>は未知であるが，近似<a href="#eq-ci-clt" class="quarto-xref"><span>9.3</span></a>は<span class="math inline">\(\sigma\)</span>をその一致推定量<span class="math inline">\(\hat{\sigma}\)</span>で置き換えてもそのまま成立することが知られている．従って，上の式で<span class="math inline">\(\sigma\)</span>を<span class="math inline">\(\hat{\sigma}\)</span>で置き換えたもの<span class="math display">\[\begin{equation*}
+[\bar{X}-z_{1{-}\alpha/2}\cdot\hat{\sigma}/\sqrt{n},
+\bar{X}+z_{1{-}\alpha/2}\cdot\hat{\sigma}/\sqrt{n}]
+\end{equation*}\]</span>も，サンプル数<span class="math inline">\(n\)</span>が十分大きい場合に近似的に正しい平均<span class="math inline">\(\mu\)</span>の100<span class="math inline">\((1{-}\alpha)\)</span>%信頼区間を与える．<span class="math inline">\(\hat{\sigma}\)</span>としては例えば不偏分散の平方根<span class="math display">\[\begin{equation*}
+\hat{\sigma}=\sqrt{\frac{1}{n{-}1}\sum_{i=1}^n(X_i-\bar{X})^2}
+\end{equation*}\]</span>を使うことができる．</p>
+<div id="fig-est-ci-mean-asymp" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-est-ci-mean-asymp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap04-p14.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">統計量のヒストグラム</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap04-p15.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">信頼区間の例</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-est-ci-mean-asymp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;9.5: 漸近正規性による平均の区間推定の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>est-ci-mean-asymp.r</code> (図<a href="#fig-est-ci-mean-asymp" class="quarto-xref"><span>9.5</span></a> 参照)</p>
+<p>一様分布の平均の信頼区間</p>
+<p>(0,1)上の一様乱数から標本平均・標準偏差と平均の100(1-alpha)%信頼区間の</p>
+<p>上端・下端を計算する関数の作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>myest <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">alpha=</span><span class="fl">0.05</span>){</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>    n <span class="ot">&lt;-</span> <span class="fu">length</span>(x)</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>    xbar <span class="ot">&lt;-</span> <span class="fu">mean</span>(x) <span class="co"># 標本平均</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>    s <span class="ot">&lt;-</span> <span class="fu">sd</span>(x) <span class="co"># 標準偏差(不偏分散の平方根)</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>    ui <span class="ot">&lt;-</span> xbar <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="dv">1</span><span class="sc">-</span>alpha<span class="sc">/</span><span class="dv">2</span>)<span class="sc">*</span>s<span class="sc">/</span><span class="fu">sqrt</span>(n) <span class="co"># 上側信頼限界</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>    li <span class="ot">&lt;-</span> xbar <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="dv">1</span><span class="sc">-</span>alpha<span class="sc">/</span><span class="dv">2</span>)<span class="sc">*</span>s<span class="sc">/</span><span class="fu">sqrt</span>(n) <span class="co"># 下側信頼限界</span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">xbar=</span>xbar, <span class="at">s=</span>s, <span class="at">ui=</span>ui, <span class="at">li=</span>li))</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Monte-Carlo実験</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">111</span>) <span class="co"># 乱数のシード値の設定</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">100</span>      <span class="co"># データ数</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">10000</span>   <span class="co"># シミュレーション回数</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">replicate</span>(mc, <span class="fu">myest</span>(<span class="fu">runif</span>(n)))</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a><span class="do">## sqrt(n)*(xbar-mu)/sの分布が標準正規分布で近似できることの確認</span></span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="co"># 真の平均</span></span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(result<span class="sc">$</span>xbar<span class="sc">-</span>mu)<span class="sc">/</span>result<span class="sc">$</span>s, <span class="at">freq=</span><span class="cn">FALSE</span>, </span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>     <span class="at">col=</span><span class="st">"lightblue"</span>, <span class="at">breaks=</span><span class="dv">20</span>, </span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="fu">expression</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">bar</span>(X)<span class="sc">-</span>mu)<span class="sc">/</span>s),</span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">"Histogram of "</span>, <span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">bar</span>(X)<span class="sc">-</span>mu)<span class="sc">/</span>s)))</span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(dnorm, <span class="at">add=</span><span class="cn">TRUE</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>真の平均muが95%信頼区間に含まれている割合が約95%であることの確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result,<span class="fu">sum</span>((mu<span class="sc">&lt;=</span>ui <span class="sc">&amp;</span> mu<span class="sc">&gt;=</span>li)))<span class="sc">/</span>mc</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.9484</code></pre>
+<p>はじめの20個の信頼区間の可視化</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plotrix)</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result, <span class="co"># 信頼区間と標本平均の図示</span></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>     <span class="fu">plotCI</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, xbar[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>], <span class="at">ui=</span>ui[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>], <span class="at">li=</span>li[<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>],</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">pch=</span><span class="dv">4</span>, <span class="at">axes=</span><span class="cn">FALSE</span>, <span class="at">xlab=</span><span class="st">""</span>, <span class="at">ylab=</span><span class="fu">expression</span>(mu), <span class="at">lwd=</span><span class="dv">2</span>)) </span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>) <span class="co"># x軸の追加</span></span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>) <span class="co"># y軸の追加</span></span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span>mu, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lty=</span><span class="st">"dashed"</span>, <span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># 真の平均の図示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="最尤法による区間推定" class="level3 page-columns page-full" data-number="9.5.2">
+<h3 data-number="9.5.2" class="anchored" data-anchor-id="最尤法による区間推定"><span class="header-section-number">9.5.2</span> 最尤法による区間推定</h3>
+<p>広い範囲の確率分布に対して，最尤推定量は漸近正規性をもつことが知られている．より正確に述べるために, 確率分布<span class="math inline">\(\mathcal{L}\)</span>は<span class="math inline">\(p\)</span>個の未知パラメータ<span class="math inline">\(\boldsymbol{\theta}:=(\theta_1,\dots,\theta_p)\)</span>を含む確率分布でモデル化されているとして，その対数尤度関数を<span class="math inline">\(\ell(\boldsymbol{\theta})\)</span>，最尤推定量を<span class="math inline">\(\hat{\boldsymbol{\theta}}\)</span>とする．また，<span class="math inline">\(\ell(\boldsymbol{\theta})\)</span>は<span class="math inline">\(C^2\)</span>級(2階微分可能)であると仮定し，<span class="math inline">\(p\)</span>次正方行列<span class="math inline">\(I(\boldsymbol{\theta})\)</span>を<span class="math display">\[\begin{equation*}
+I(\boldsymbol{\theta})
+=\left(\frac{1}{n}
+E\left[\left(\frac{\partial\ell}{\partial\theta_i}(\boldsymbol{\theta})\right)
+\left(\frac{\partial\ell}{\partial\theta_j}(\boldsymbol{\theta})\right)\right]
+\right)_{1\le i,j\le p}
+\end{equation*}\]</span>で定義する(期待値は定義できると仮定する)．さらに，真のパラメータ値を<span class="math inline">\(\boldsymbol{\theta}^*=(\theta_1^*,\dots,\theta_p^*)\)</span>とし，<span class="math inline">\(I(\boldsymbol{\theta}^*)\)</span>は正則であると仮定する．このとき，緩やかな仮定の下で，各<span class="math inline">\(j=1,\dots,p\)</span>について，<span class="math inline">\(v_j\)</span>を行列<span class="math inline">\(I(\boldsymbol{\theta}^*)^{-1}\)</span>の第<span class="math inline">\(j\)</span>対角成分とすると，推定誤差<span class="math inline">\(\hat{\theta}_j-\theta_j^*\)</span>の分布は平均0，分散<span class="math inline">\(v_j/n\)</span>の正規分布で近似できることが知られている．より正確には，任意の<span class="math inline">\(a\le b\)</span>に対して，<span id="eq-mle-clt"><span class="math display">\[
+\mathrm{Pr}\left(a\le\frac{\sqrt{n}(\hat{\theta}_j-\theta_j^*)}{\sqrt{v_j}}
+\le b\right)\to\int_a^b\phi(x)dx
+\quad(n\to\infty)
+\tag{9.4}\]</span></span> が成り立つ．従って，上と同様の議論によって，<span class="math display">\[\begin{equation*}
+[\hat{\theta}_j-z_{1{-}\alpha/2}\cdot v_j/\sqrt{n},
+\hat{\theta}_j+z_{1{-}\alpha/2}\cdot v_j/\sqrt{n}]
+\end{equation*}\]</span>はサンプル数<span class="math inline">\(n\)</span>が十分大きい場合に近似的に正しいパラメータ<span class="math inline">\(\theta_j\)</span>の100<span class="math inline">\((1{-}\alpha)\)</span>%信頼区間を与える．一般には<span class="math inline">\(v_j\)</span>は未知パラメータ<span class="math inline">\(\boldsymbol{\theta}^*\)</span>に依存するため，<span class="math inline">\(I(\hat{\boldsymbol{\theta}})^{-1}\)</span>の第<span class="math inline">\(j\)</span>対角成分で置き換える．この場合でも近似式<a href="#eq-mle-clt" class="quarto-xref"><span>9.4</span></a>は成り立つため，上の議論は引き続き正当化される．</p>
+<p>行列<span class="math inline">\(I(\boldsymbol{\theta}^*)\)</span>は<strong>Fisher情報行列</strong>と呼ばれる．特に<span class="math inline">\(p=1\)</span>の場合は<a href="#sec-point-estimation" class="quarto-xref"><span> 9.1</span></a>節で述べたFisher情報量と同じものとなる．多くの場合に次の等式が成り立つ: <span class="math display">\[\begin{equation*}
+I(\boldsymbol{\theta}^*)
+=\left(-\frac{1}{n}
+E\left[\frac{\partial^2\ell}{\partial\theta_i\partial\theta_j}
+(\boldsymbol{\theta}^*)\right]\right)_{1\le i,j\le p}.
+\end{equation*}\]</span> このことから，<span class="math inline">\(I(\boldsymbol{\theta}^*)\)</span>を解析的に求めるのが困難な場合，<span class="math display">\[\begin{equation*}
+\left(-\frac{1}{n}
+\frac{\partial^2\ell}{\partial\theta_i\partial\theta_j}
+(\boldsymbol{\theta}^*)\right)_{1\le i,j\le p}
+\end{equation*}\]</span>で代用することが多い．これは，上の行列の各成分は独立同分布な確率変数の平均で表されるため，適当な仮定の下で大数の強法則より<span class="math inline">\(I(\boldsymbol{\theta}^*)\)</span>の一致推定量となるからである．関数<code>optim()</code>で対数尤度関数のマイナスを最小化する場合，オプション<code>hessian</code>を<code>TRUE</code>に指定することで，上の行列に<span class="math inline">\(n\)</span>をかけたものを数値計算した値を計算するようにできる(詳細は<code>help(optim)</code>を参照すること)．</p>
+<div id="exm-part2-chap04-5" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 9.5 (Poisson分布のFisher情報量)</strong></span> 例<a href="#exm-poisson-mle" class="quarto-xref"><span>9.2</span></a>より，パラメータ<span class="math inline">\(\lambda\)</span>のPoisson分布のFisher情報量は<span class="math inline">\(I(\lambda)=\lambda^{-1}\)</span>で与えられる．</p>
+</div>
+<div id="exm-part2-chap04-6" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 9.6 (指数分布のFisher情報量)</strong></span> 例<a href="#exm-exp-mle" class="quarto-xref"><span>9.3</span></a>より，パラメータ<span class="math inline">\(\lambda\)</span>の指数分布のFisher情報量は<span class="math inline">\(I(\lambda)=\lambda^{-2}\)</span>で与えられる．</p>
+</div>
+<div id="exm-part2-chap04-7" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 9.7 (ガンマ分布のFisher情報行列)</strong></span> 例<a href="#exm-gamma-mle" class="quarto-xref"><span>9.4</span></a>より，パラメータ<span class="math inline">\(\nu,\alpha\)</span>のガンマ分布のFisher情報行列は<span class="math display">\[\begin{equation*}
+I(\nu,\alpha)
+=
+\begin{pmatrix}
+\psi'(\nu) &amp; -\alpha^{-1} \\
+-\alpha^{-1} &amp; \nu\alpha^{-2}
+\end{pmatrix}
+\end{equation*}\]</span>で与えられる．ここで，ディガンマ関数の導関数<span class="math inline">\(\psi'(\nu)\)</span>はトリガンマ関数と呼ばれ，Rでは関数<code>trigamma()</code>で計算できる．Fisher情報行列の逆行列は，<span class="math display">\[\begin{equation*}
+I(\nu,\alpha)^{-1}
+=\frac{1}{\nu\psi'(\nu){-}1}
+\begin{pmatrix}
+\nu &amp; \alpha \\
+\alpha &amp; \alpha^2\psi'(\nu)
+\end{pmatrix}
+\end{equation*}\]</span>となる．</p>
+</div>
+<div id="fig-est-ci-mle" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-est-ci-mle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap04-p16.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap04-p17.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap04-p18.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap04-p19.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-est-ci-mle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;9.6: 最尤推定による区間推定の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>est-ci-mle.r</code> (図<a href="#fig-est-ci-mle" class="quarto-xref"><span>9.6</span></a> 参照)</p>
+<p>最尤法によるガンマ分布のパラメーターの区間推定</p>
+<p>ガンマ乱数から標本平均・標準偏差と平均の100(1-conf)%信頼区間の</p>
+<p>上端・下端を計算する関数の作成</p>
+<p>以下注意: ガンマ関数のパラメータalphaと区別して信頼係数はconfを使用</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stats4) <span class="co"># 関数mleを利用するため</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>mle.gamma <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">nu0=</span><span class="dv">1</span>, <span class="at">alpha0=</span><span class="dv">1</span>){ <span class="co"># 最尤推定で用いた定義を簡略化</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(x)</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  ll <span class="ot">&lt;-</span> <span class="cf">function</span>(nu, alpha) </span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">suppressWarnings</span>(<span class="sc">-</span><span class="fu">sum</span>(<span class="fu">dgamma</span>(x, nu, alpha, <span class="at">log=</span><span class="cn">TRUE</span>)))</span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>  est <span class="ot">&lt;-</span> <span class="fu">mle</span>(<span class="at">minuslogl=</span>ll, <span class="co"># 負の対数尤度関数</span></span>
+<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>             <span class="at">start=</span><span class="fu">list</span>(<span class="at">nu=</span>nu0, <span class="at">alpha=</span>alpha0), <span class="co"># 初期値</span></span>
+<span id="cb50-8"><a href="#cb50-8" aria-hidden="true" tabindex="-1"></a>             <span class="at">method=</span><span class="st">"BFGS"</span>, <span class="at">nobs=</span>n) </span>
+<span id="cb50-9"><a href="#cb50-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">coef</span>(est))</span>
+<span id="cb50-10"><a href="#cb50-10" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb50-11"><a href="#cb50-11" aria-hidden="true" tabindex="-1"></a>ci.gamma <span class="ot">&lt;-</span> <span class="cf">function</span>(theta, n, <span class="at">conf=</span><span class="fl">0.05</span>){ <span class="co"># theta=(nu, alpha)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>nuの最尤推定量の漸近分散</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>v1hat <span class="ot">&lt;-</span> theta[<span class="dv">1</span>]<span class="sc">/</span>(theta[<span class="dv">1</span>]<span class="sc">*</span><span class="fu">trigamma</span>(theta[<span class="dv">1</span>])<span class="sc">-</span><span class="dv">1</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>alphaの最尤推定量の漸近分散</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>    v2hat <span class="ot">&lt;-</span> theta[<span class="dv">2</span>]<span class="sc">^</span><span class="dv">2</span><span class="sc">*</span><span class="fu">trigamma</span>(theta[<span class="dv">1</span>])<span class="sc">/</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>        (theta[<span class="dv">1</span>]<span class="sc">*</span><span class="fu">trigamma</span>(theta[<span class="dv">1</span>])<span class="sc">-</span><span class="dv">1</span>) </span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>    ui1 <span class="ot">&lt;-</span> theta[<span class="dv">1</span>] <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="dv">1</span><span class="sc">-</span>conf<span class="sc">/</span><span class="dv">2</span>)<span class="sc">*</span><span class="fu">sqrt</span>(v1hat<span class="sc">/</span>n) <span class="co"># nuの上側信頼限界</span></span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>    li1 <span class="ot">&lt;-</span> theta[<span class="dv">1</span>] <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="dv">1</span><span class="sc">-</span>conf<span class="sc">/</span><span class="dv">2</span>)<span class="sc">*</span><span class="fu">sqrt</span>(v1hat<span class="sc">/</span>n) <span class="co"># nuの下側信頼限界</span></span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>    ui2 <span class="ot">&lt;-</span> theta[<span class="dv">2</span>] <span class="sc">+</span> <span class="fu">qnorm</span>(<span class="dv">1</span><span class="sc">-</span>conf<span class="sc">/</span><span class="dv">2</span>)<span class="sc">*</span><span class="fu">sqrt</span>(v2hat<span class="sc">/</span>n) <span class="co"># alphaの上側信頼限界</span></span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>    li2 <span class="ot">&lt;-</span> theta[<span class="dv">2</span>] <span class="sc">-</span> <span class="fu">qnorm</span>(<span class="dv">1</span><span class="sc">-</span>conf<span class="sc">/</span><span class="dv">2</span>)<span class="sc">*</span><span class="fu">sqrt</span>(v2hat<span class="sc">/</span>n) <span class="co"># alphaの下側信頼限界</span></span>
+<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">c</span>(<span class="at">hat=</span>theta[<span class="dv">1</span>], <span class="at">hat=</span>theta[<span class="dv">2</span>], <span class="at">v=</span>v1hat, <span class="at">v=</span>v2hat,</span>
+<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a>             <span class="at">ui=</span>ui1, <span class="at">li=</span>li1, <span class="at">ui=</span>ui2, <span class="at">li=</span>li2))</span>
+<span id="cb52-9"><a href="#cb52-9" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span>
+<span id="cb52-10"><a href="#cb52-10" aria-hidden="true" tabindex="-1"></a>myest <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">conf=</span><span class="fl">0.05</span>){</span>
+<span id="cb52-11"><a href="#cb52-11" aria-hidden="true" tabindex="-1"></a>    theta <span class="ot">&lt;-</span> <span class="fu">mle.gamma</span>(x) <span class="co"># 最尤推定量</span></span>
+<span id="cb52-12"><a href="#cb52-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">ci.gamma</span>(theta,<span class="fu">length</span>(x),conf))</span>
+<span id="cb52-13"><a href="#cb52-13" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Monte-Carlo実験</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>) <span class="co"># 乱数のシード値の設定</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>nu <span class="ot">&lt;-</span> <span class="dv">5</span></span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="dv">2</span></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">500</span>   <span class="co"># データ数</span></span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># シミュレーション回数</span></span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(</span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">replicate</span>(mc, <span class="fu">myest</span>(<span class="fu">rgamma</span>(n, <span class="at">shape=</span>nu, <span class="at">rate=</span>alpha))) </span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>漸近正規性の確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(result<span class="sc">$</span>hat.nu<span class="sc">-</span>nu)<span class="sc">/</span><span class="fu">sqrt</span>(result<span class="sc">$</span>v.nu), <span class="at">freq=</span><span class="cn">FALSE</span>, </span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">col=</span><span class="st">"lightblue"</span>, <span class="at">breaks=</span><span class="dv">20</span>, </span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="fu">expression</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">hat</span>(nu)<span class="sc">-</span>nu)<span class="sc">/</span><span class="fu">sqrt</span>(v[nu])),</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">"Histogram of "</span>,</span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>                           <span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">hat</span>(nu)<span class="sc">-</span>nu)<span class="sc">/</span><span class="fu">sqrt</span>(v[nu]))))</span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(dnorm, <span class="at">add=</span><span class="cn">TRUE</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(result<span class="sc">$</span>hat.alpha<span class="sc">-</span>alpha)<span class="sc">/</span><span class="fu">sqrt</span>(result<span class="sc">$</span>v.alpha), <span class="at">freq=</span><span class="cn">FALSE</span>, </span>
+<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>     <span class="at">col=</span><span class="st">"lightgreen"</span>, <span class="at">breaks=</span><span class="dv">20</span>, </span>
+<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="fu">expression</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">hat</span>(alpha)<span class="sc">-</span>alpha)<span class="sc">/</span><span class="fu">sqrt</span>(v[alpha])),</span>
+<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="fu">expression</span>(<span class="fu">paste</span>(<span class="st">"Histogram of "</span>,</span>
+<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a>                           <span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">hat</span>(alpha)<span class="sc">-</span>alpha)<span class="sc">/</span><span class="fu">sqrt</span>(v[alpha]))))</span>
+<span id="cb54-12"><a href="#cb54-12" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(dnorm, <span class="at">add=</span><span class="cn">TRUE</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>真のパラメーターが95%信頼区間に含まれている割合が約95%であることの確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result, <span class="fu">sum</span>((nu<span class="sc">&lt;=</span>ui.nu <span class="sc">&amp;</span> nu<span class="sc">&gt;=</span>li.nu)))<span class="sc">/</span>mc</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.956</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result, <span class="fu">sum</span>((alpha<span class="sc">&lt;=</span>ui.alpha <span class="sc">&amp;</span> alpha<span class="sc">&gt;=</span>li.alpha)))<span class="sc">/</span>mc</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.954</code></pre>
+<p>はじめの10個の信頼区間の可視化</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plotrix)</span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result, <span class="co"># 信頼区間と最尤推定値の図示</span></span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>     <span class="fu">plotCI</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, hat.nu[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>], <span class="at">ui=</span>ui.nu[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>], <span class="at">li=</span>li.nu[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>],</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">pch=</span><span class="dv">4</span>, <span class="at">axes=</span><span class="cn">FALSE</span>, <span class="at">xlab=</span><span class="st">""</span>, <span class="at">ylab=</span><span class="fu">expression</span>(nu), <span class="at">lwd=</span><span class="dv">2</span>)) </span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="co"># x軸の追加</span></span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>) <span class="co"># y軸の追加</span></span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span>nu, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lty=</span><span class="st">"dashed"</span>, <span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># 真のパラメータの図示</span></span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(result, <span class="co"># 信頼区間と最尤推定値の図示</span></span>
+<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a>     <span class="fu">plotCI</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, hat.alpha[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>], <span class="at">ui=</span>ui.alpha[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>], <span class="at">li=</span>li.alpha[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>],</span>
+<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">pch=</span><span class="dv">4</span>, <span class="at">axes=</span><span class="cn">FALSE</span>, <span class="at">xlab=</span><span class="st">""</span>, <span class="at">ylab=</span><span class="fu">expression</span>(alpha), <span class="at">lwd=</span><span class="dv">2</span>)) </span>
+<span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>) <span class="co"># x軸の追加</span></span>
+<span id="cb59-12"><a href="#cb59-12" aria-hidden="true" tabindex="-1"></a><span class="fu">axis</span>(<span class="dv">2</span>) <span class="co"># y軸の追加</span></span>
+<span id="cb59-13"><a href="#cb59-13" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span>alpha, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lty=</span><span class="st">"dashed"</span>, <span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># 真のパラメータの図示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>実データへの適用</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>kikou <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"kikou2016.csv"</span>, <span class="at">fileEncoding=</span><span class="st">"sjis"</span>)</span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> kikou<span class="sc">$</span>風速 <span class="co"># 風速のデータにガンマ分布をあてはめてみる</span></span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>(theta <span class="ot">&lt;-</span> <span class="fu">mle.gamma</span>(x)) <span class="co"># 最尤推定</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>      nu    alpha 
+12.23397  4.39242 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>ci <span class="ot">&lt;-</span> <span class="fu">ci.gamma</span>(theta,<span class="fu">length</span>(x),<span class="at">conf=</span><span class="fl">0.05</span>)</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(ci[<span class="st">"li.nu"</span>], ci[<span class="st">"ui.nu"</span>])       <span class="co"># nuの95%信頼区間</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>   li.nu    ui.nu 
+10.48509 13.98285 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(ci[<span class="st">"li.alpha"</span>], ci[<span class="st">"ui.alpha"</span>]) <span class="co"># alphaの95%信頼区間</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>li.alpha ui.alpha 
+3.751466 5.033374 </code></pre>
+<div id="exr-part2-chap04-2" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 9.2</strong></span> 最尤推定量の漸近正規性について調べてみよう．</p>
+<ol type="1">
+<li>上の実行例において, 最尤推定量の漸近分散を関数<code>optim()</code>のオプション<code>hessian</code>を<code>TRUE</code>と指定して計算する方法について調べてみよ.</li>
+<li>Poisson分布や指数分布の場合の最尤推定量の漸近正規性について, シミュレーションで確認せよ．</li>
+</ol>
+</div>
+</section>
+</section>
+<section id="補遺" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="補遺"><span class="header-section-number">9.6</span> 補遺</h2>
+<section id="参考文献" class="level3" data-number="9.6.1">
+<h3 data-number="9.6.1" class="anchored" data-anchor-id="参考文献"><span class="header-section-number">9.6.1</span> 参考文献</h3>
+<ul>
+<li>東京大学教養学部統計学教室 (1991)．統計学入門．東京大学出版会．</li>
+<li>吉田朋広 (2006)．数理統計学．朝倉書店．</li>
+</ul>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./part2_chap03.html" class="pagination-link" aria-label="記述統計量とデータの集約">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./part2_chap05.html" class="pagination-link" aria-label="検定">
+        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">検定</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

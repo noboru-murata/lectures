@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>16&nbsp; 判別分析 – 統計データ解析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./part3_chap05.html" rel="next">
+<link href="./part3_chap03.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part3_chap01.html">多変量解析</a></li><li class="breadcrumb-item"><a href="./part3_chap04.html"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">統計データ解析</a> 
+        <div class="sidebar-tools-main">
+    <a href="./statistical_data_analysis.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">表紙</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">R言語の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Rの基本的な操作</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ベクトル・行列の演算と関数</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データの加工・整理と入出力</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">データのプロット</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">モンテカルロ法</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率と統計</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">検定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">分散分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">多変量解析</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">単回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap04.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">時系列解析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#目的" id="toc-目的" class="nav-link active" data-scroll-target="#目的"><span class="header-section-number">16.1</span> 目的</a></li>
+  <li><a href="#ベイズの公式" id="toc-ベイズの公式" class="nav-link" data-scroll-target="#ベイズの公式"><span class="header-section-number">16.2</span> ベイズの公式</a></li>
+  <li><a href="#線形判別分析" id="toc-線形判別分析" class="nav-link" data-scroll-target="#線形判別分析"><span class="header-section-number">16.3</span> 線形判別分析</a>
+  <ul class="collapse">
+  <li><a href="#rでの実行" id="toc-rでの実行" class="nav-link" data-scroll-target="#rでの実行"><span class="header-section-number">16.3.1</span> Rでの実行</a></li>
+  </ul></li>
+  <li><a href="#次判別分析" id="toc-次判別分析" class="nav-link" data-scroll-target="#次判別分析"><span class="header-section-number">16.4</span> 2次判別分析</a>
+  <ul class="collapse">
+  <li><a href="#rでの実行-1" id="toc-rでの実行-1" class="nav-link" data-scroll-target="#rでの実行-1"><span class="header-section-number">16.4.1</span> Rでの実行</a></li>
+  </ul></li>
+  <li><a href="#補遺" id="toc-補遺" class="nav-link" data-scroll-target="#補遺"><span class="header-section-number">16.5</span> 補遺</a>
+  <ul class="collapse">
+  <li><a href="#参考文献" id="toc-参考文献" class="nav-link" data-scroll-target="#参考文献"><span class="header-section-number">16.5.1</span> 参考文献</a></li>
+  <li><a href="#sec-bayes-proof" id="toc-sec-bayes-proof" class="nav-link" data-scroll-target="#sec-bayes-proof"><span class="header-section-number">16.5.2</span> <span class="math inline">\(X\)</span>が連続型の場合のベイズの公式の証明</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part3_chap01.html">多変量解析</a></li><li class="breadcrumb-item"><a href="./part3_chap04.html"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-part3-chap04" class="quarto-section-identifier"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="目的" class="level2" data-number="16.1">
+<h2 data-number="16.1" class="anchored" data-anchor-id="目的"><span class="header-section-number">16.1</span> 目的</h2>
+<p><strong>判別分析</strong> (discriminant analysis) とは，ある個体が<span class="math inline">\(K(\geq2)\)</span>個のクラスのいずれかに属するとき，その個体の属性(特徴量) <span class="math inline">\(X=(X_{1},\dotsc,X_{q})\)</span> からどのクラスに属するか予測するモデルを構築するための分析法である．数学的には，クラスラベルを表す質的変数を<span class="math inline">\(Y\in\{1,\dotsc,K\}\)</span>としたとき，<span class="math inline">\(X=\boldsymbol{x}\)</span>の下で<span class="math inline">\(Y=k\)</span>となる条件付き確率<span class="math display">\[\begin{equation*}
+p_{k}(\boldsymbol{x})
+\coloneqq
+P(Y=k|X=\boldsymbol{x})
+\end{equation*}\]</span>に対するモデルを構築することが目的となる．ここで，上式右辺の条件付き確率<span class="math inline">\(P(Y=k|X=\boldsymbol{x})\)</span>は，<span class="math inline">\(X\)</span>が離散型の確率変数の場合<span class="math display">\[\begin{equation*}
+P(Y=k|X=\boldsymbol{x})
+\coloneqq
+\frac{P(Y=k,X=\boldsymbol{x})}{P(X=\boldsymbol{x})}
+\end{equation*}\]</span>で定義されて，<span class="math inline">\(X\)</span>が連続型の確率変数の場合，式<span id="eq-continuous"><span class="math display">\[
+\frac{P(Y=k,x_{1}-\varepsilon\leq X_{1}\leq x_{1}+\varepsilon,
+\dots,
+x_{q}-\varepsilon\leq X_{q}\leq x_{q}+\varepsilon)}
+{P(x_{1}-\varepsilon\leq X_{1}\leq x_{1}+\varepsilon,
+\dots,
+x_{q}-\varepsilon\leq X_{q}\leq x_{q}+\varepsilon)}
+\tag{16.1}\]</span></span> において，<span class="math inline">\(\varepsilon\)</span>を0に近づけるときの極限として定義する．ただし<span class="math inline">\(x_{j}\)</span>はベクトル<span class="math inline">\(\boldsymbol{x}\)</span>の第<span class="math inline">\(j\)</span>成分を表す．</p>
+<p>観測データとしては，組<span class="math inline">\((Y,X_{1},\dotsc,X_{q})\)</span>に対する<span class="math inline">\(n\)</span>個の観測データ<span class="math display">\[\begin{equation*}
+\{(y_{i},x_{i1},\dotsc,x_{iq})\}_{i=1}^{n}
+\end{equation*}\]</span>が与えられている状況を考える．</p>
+<p><span class="math inline">\(p_{k}(\boldsymbol{x})\)</span>をモデル化するアプローチとしては以下の2通りの方法がある:</p>
+<ol type="1">
+<li><span class="math inline">\(p_{k}(\boldsymbol{x})\)</span>を直接モデル化する(例: ロジスティック回帰)．</li>
+<li><span class="math inline">\(Y=k\)</span>の下での<span class="math inline">\(X\)</span>の条件付き確率質量関数もしくは条件付き確率密度関数<span class="math inline">\(f_{k}(\boldsymbol{x})\)</span>のモデル化を通じて<span class="math inline">\(p_{k}(\boldsymbol{x})\)</span>をモデル化する．</li>
+</ol>
+<p>本講義では後者のアプローチについて考察する．ここで，<span class="math inline">\(X\)</span>が離散型の場合，<span class="math inline">\(f_{k}(\boldsymbol{x})\)</span>は<span class="math inline">\(Y=k\)</span>の下での<span class="math inline">\(X\)</span>の条件付き確率質量関数を表し，<span class="math display">\[\begin{equation*}
+f_{k}(\boldsymbol{x})
+\coloneqq
+P(X=\boldsymbol{x}|Y=k)
+\end{equation*}\]</span>で定義される．他方，<span class="math inline">\(X\)</span>が連続型の場合，<span class="math inline">\(f_{k}(\boldsymbol{x})\)</span>は<span class="math inline">\(Y=k\)</span>の下での<span class="math inline">\(X\)</span>の条件付き確率密度関数，すなわちクラス<span class="math inline">\(k\)</span>に属するようなサンプルの場合に<span class="math inline">\(X\)</span>が従う確率分布の確率密度関数を表す．より厳密には，すべての<span class="math inline">\(a_{j}\leq b_{j}\)</span> <span class="math inline">\((j=1,2,\dotsc,q)\)</span>に対して<span class="math display">\[\begin{multline*}
+P(a_{1}\leq X_{1}\leq b_{1},\dotsc,a_{q}\leq X_{q}\leq b_{q}|Y=k)\\
+=
+\int_{a_{1}}^{b_{1}}\cdots\int_{a_{q}}^{b_{q}}f_{k}(x_{1},\dotsc,x_{q})dx_{1}\cdots dx_{q}
+\end{multline*}\]</span>を満たすような非負の値をとる<span class="math inline">\(q\)</span>変数関数<span class="math inline">\(f_{k}(x_{1},\dotsc,x_{q})\)</span>のことを指す．ここで，<span class="math inline">\(P(a_{1}\leq X_{1}\leq b_{1},\dotsc,a_{q}\leq X_{q}\leq b_{q}|Y=k)\)</span>は事象<span class="math inline">\(Y=k\)</span>が起こった下で事象<span class="math inline">\(a_{j}\leq X_{j}\leq b_{j}\)</span> <span class="math inline">\((j=1,\dotsc,q)\)</span>が起こる条件付き確率を表す．すなわち, <span class="math display">\[\begin{multline*}
+P(a_{1}\leq X_{1}\leq b_{1},\dotsc,a_{q}\leq X_{q}\leq b_{q}|Y=k)\\
+=\frac{P(a_{1}\leq X_{1}\leq b_{1},\dotsc,a_{q}\leq X_{q}\leq b_{q},Y=k)}{P(Y=k)}
+\end{multline*}\]</span> である．</p>
+</section>
+<section id="ベイズの公式" class="level2" data-number="16.2">
+<h2 data-number="16.2" class="anchored" data-anchor-id="ベイズの公式"><span class="header-section-number">16.2</span> ベイズの公式</h2>
+<p><span class="math inline">\(f_{k}(\boldsymbol{x})\)</span>のモデル化を通じて<span class="math inline">\(p_{k}(\boldsymbol{x})\)</span>のモデルが得られることの数学的原理は，次の<strong>ベイズの公式</strong> (Bayes’ formula)によって与えられる:</p>
+<div id="thm-part3-chap04-1" class="theorem">
+<p><span class="theorem-title"><strong>定理 16.1 (ベイズの公式)</strong></span> <span class="math display">\[\begin{equation*}
+P(Y=k|X=\boldsymbol{x})
+=
+\frac{f_{k}(\boldsymbol{x})P(Y=k)}{\sum_{l=1}^Kf_{l}(\boldsymbol{x})P(Y=l)}.
+\end{equation*}\]</span></p>
+</div>
+<p>ここでは<span class="math inline">\(X\)</span>が離散型の場合に上の公式が成り立つことを示す(<span class="math inline">\(X\)</span>が連続型の場合は極限操作を行うことで示すことができるが，少し技術的となるためここでは省略する．<a href="#sec-bayes-proof" class="quarto-xref"><span> 16.5.2</span></a>節参照)．まず，定義より<span class="math display">\[\begin{equation*}
+f_{k}(\boldsymbol{x})
+=
+P(X=\boldsymbol{x}|Y=k)
+=
+\frac{P(X=\boldsymbol{x},Y=k)}{P(Y=k)}
+\end{equation*}\]</span>であるから，<span id="eq-cond"><span class="math display">\[
+P(X=\boldsymbol{x},Y=k)
+=
+f_{k}(\boldsymbol{x})P(Y=k)
+\tag{16.2}\]</span></span> が成り立つ．これを<span class="math inline">\(P(Y=k|X=\boldsymbol{x})\)</span>の定義式に代入して<span id="eq-bayes"><span class="math display">\[
+P(Y=k|X=\boldsymbol{x})
+=
+\frac{f_{k}(\boldsymbol{x})P(Y=k)}{P(X=\boldsymbol{x})}
+\tag{16.3}\]</span></span> を得る．一方で，<span class="math inline">\(Y\)</span>は<span class="math inline">\(1,\dotsc,K\)</span>のうちいずれか一つの値のみ取ることに注意すると, <span class="math display">\[\begin{equation*}
+P(X=\boldsymbol{x})
+=
+\sum_{l=1}^KP(X=\boldsymbol{x},Y=l)
+\end{equation*}\]</span> が成り立つ．上式右辺の総和の各項に<a href="#eq-cond" class="quarto-xref"><span>16.2</span></a>式を適用して<span id="eq-total"><span class="math display">\[
+P(X=\boldsymbol{x})
+=
+\sum_{l=1}^Kf_{l}(\boldsymbol{x})P(Y=l)
+\tag{16.4}\]</span></span> を得る．この式を<a href="#eq-bayes" class="quarto-xref"><span>16.3</span></a>式に代入することで，証明すべき等式が得られる．なお，<a href="#eq-total" class="quarto-xref"><span>16.4</span></a>式は<strong>全確率の公式</strong> (formula of total probability) と呼ばれることがある．</p>
+<p><span class="math inline">\(Y=k\)</span>となる確率を<span class="math inline">\(\pi_{k}=P(Y=k)\)</span>と書くことにすると，ベイズの公式より<span class="math display">\[\begin{equation*}
+p_{k}(\boldsymbol{x})
+=
+\frac{f_{k}(\boldsymbol{x})\pi_{k}}{\sum_{l=1}^Kf_{l}(\boldsymbol{x})\pi_{l}}
+\end{equation*}\]</span>が成り立つ．従って，<span class="math inline">\(\pi_{1},\dotsc,\pi_{k}\)</span>がわかっている，もしくはデータから推定できるのであれば，<span class="math inline">\(f_{k}(\boldsymbol{x})\)</span>をモデル化することで<span class="math inline">\(p_{k}(\boldsymbol{x})\)</span>のモデルが得られる．<span class="math inline">\(\pi_{1},\dotsc,\pi_{k}\)</span>は<strong>事前確率</strong> (prior probability) と呼ばれ，特徴量が与えられる前に予測できるそれぞれのクラスに属する確率である．事前確率に関する特別な情報がない場合は，<span class="math inline">\(\pi_{k}\)</span>はデータから自然に決まる確率<span class="math display">\[\begin{equation*}
+\frac{Y=k\text{であるサンプル数}}{\text{全サンプル数}}
+\end{equation*}\]</span>で推定される．一方で，例えば日本人のサンプルから身長や体重などの特徴量を観測したデータから，その人が喫煙者か否かを判別するためのモデルを構築するといった状況の場合，事前確率として日本人の喫煙者の割合といったデータを使うことも考えられる．すなわち，<span class="math inline">\(Y=1\)</span>が喫煙者を表し，<span class="math inline">\(Y=2\)</span>が非喫煙者を表す場合，<span class="math inline">\(\pi_{1}\)</span>として日本人の喫煙者の割合を使い，<span class="math inline">\(\pi_{2}\)</span>として日本人の非喫煙者の割合を使うということが考えられる.</p>
+<p>実際に観測データに基づいて，特徴量が<span class="math inline">\(X=\boldsymbol{x}\)</span>であるようなデータの属するクラスを判別する際には，<span class="math inline">\(p_{k}(\boldsymbol{x})\)</span>を最大にするようなクラス<span class="math inline">\(k\)</span>にデータを分類する．従って，関数<span class="math inline">\(\delta_{k}(\boldsymbol{x})\)</span> (<span class="math inline">\(k=1,\dotsc,K\)</span>)で，<span class="math display">\[\begin{equation*}
+p_{k}(\boldsymbol{x})&lt;p_{l}(\boldsymbol{x})
+\Leftrightarrow
+\delta_{k}(\boldsymbol{x})&lt;\delta_{l}(\boldsymbol{x})
+\end{equation*}\]</span>を満たすようなものが存在すれば，<span class="math inline">\(\delta_{k}(\boldsymbol{x})\)</span>を最大化するようなクラス<span class="math inline">\(k\)</span>にそのデータを分類すればよいことになる．このような関数<span class="math inline">\(\delta_{k}(\boldsymbol{x})\)</span>を<strong>判別関数</strong> (discriminant function) と呼ぶ.</p>
+</section>
+<section id="線形判別分析" class="level2 page-columns page-full" data-number="16.3">
+<h2 data-number="16.3" class="anchored" data-anchor-id="線形判別分析"><span class="header-section-number">16.3</span> 線形判別分析</h2>
+<p><strong>線形判別分析</strong> (linear discriminant analysis) では，クラスごとに異なる平均ベクトル<span class="math inline">\(\boldsymbol{\mu}_{k}\)</span>をもつが，すべてのクラスで共通の共分散行列<span class="math inline">\(\Sigma\)</span>をもつような<span class="math inline">\(q\)</span>変量正規分布の確率密度関数として<span class="math inline">\(f_{k}(\boldsymbol{x})\)</span>をモデル化する: <span class="math display">\[\begin{equation*}
+f_{k}(\boldsymbol{x})
+=
+\frac{1}{(2\pi)^{q/2}\sqrt{\det\Sigma}}
+\exp\left(-\frac{1}{2}(\boldsymbol{x}-\boldsymbol{\mu}_{k})^\top
+\Sigma^{-1}(\boldsymbol{x}-\boldsymbol{\mu}_{k})\right).
+\end{equation*}\]</span> いま, <span class="math display">\[\begin{align*}
+&amp;\hphantom{\Leftrightarrow}p_{k}(\boldsymbol{x})&lt;p_{l}(\boldsymbol{x})\\
+&amp;\Leftrightarrow
+f_{k}(\boldsymbol{x})\pi_{k}&lt;f_{l}(\boldsymbol{x})\pi_{l}\\
+&amp;\Leftrightarrow
+\log f_{k}(\boldsymbol{x})+\log\pi_{k}&lt;\log f_{l}(\boldsymbol{x})+\log\pi_{l}\\
+&amp;\Leftrightarrow
+-\frac{1}{2}(\boldsymbol{x}-\boldsymbol{\mu}_{k})^\top
+\Sigma^{-1}(\boldsymbol{x}-\boldsymbol{\mu}_{k})
++\log\pi_{k}
+&lt;-\frac{1}{2}(\boldsymbol{x}-\boldsymbol{\mu}_{l})^\top
+\Sigma^{-1}(\boldsymbol{x}-\boldsymbol{\mu}_{l})+\log\pi_{l}\\
+&amp;\Leftrightarrow
+\boldsymbol{x}^\top\Sigma^{-1}\boldsymbol{\mu}_{k}
+-\frac{1}{2}\boldsymbol{\mu}_{k}^\top\Sigma^{-1}\boldsymbol{\mu}_{k}+\log\pi_{k}
+&lt;\boldsymbol{x}^\top\Sigma^{-1}\boldsymbol{\mu}_{l}
+-\frac{1}{2}\boldsymbol{\mu}_{l}^\top\Sigma^{-1}\boldsymbol{\mu}_{l}+\log\pi_{l}
+\end{align*}\]</span> が成り立つから，<strong>線形判別関数</strong> (linear discriminant function) <span class="math display">\[\begin{equation*}
+\delta_{k}(\boldsymbol{x})
+=
+\boldsymbol{x}^\top\Sigma^{-1}\boldsymbol{\mu}_{k}
+-\frac{1}{2}\boldsymbol{\mu}_{k}^\top\Sigma^{-1}\boldsymbol{\mu}_{k}
++\log\pi_{k}
+\end{equation*}\]</span> を最大化するようなクラス<span class="math inline">\(k\)</span>にデータを分類すればよい．線形判別関数の計算のためには各クラスごとの特徴量の平均ベクトル<span class="math inline">\(\boldsymbol{\mu}_{k}\)</span>およびすべてのクラスで共通の特徴量の共分散行列<span class="math inline">\(\Sigma\)</span>を計算する必要があるが，これらはそれぞれ<span class="math display">\[\begin{align*}
+\hat{\boldsymbol{\mu}}_{k}
+=
+\frac{1}{n_{k}}\sum_{i:y_{i}=k}\boldsymbol{x}_{i},
+\quad
+\hat{\Sigma}
+=
+\frac{1}{n-K}\sum_{k=1}^K\sum_{i:y_{i}=k}
+(\boldsymbol{x}_{i}-\hat{\boldsymbol{\mu}}_{k})
+(\boldsymbol{x}_{i}-\hat{\boldsymbol{\mu}}_{k})^\top
+\end{align*}\]</span>で推定すればよい<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>．ここに，<span class="math inline">\(\boldsymbol{x}_{i}=(x_{i1},\dotsc,x_{iq})^\top\)</span>であり，<span class="math inline">\(n_{k}\)</span>は<span class="math inline">\(y_{i}=k\)</span>であるようなデータの総数を表す.</p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;以下簡単のために行列<span class="math inline">\(\hat{\Sigma}\)</span>は正則であると仮定する．</p></div></div><section id="rでの実行" class="level3 page-columns page-full" data-number="16.3.1">
+<h3 data-number="16.3.1" class="anchored" data-anchor-id="rでの実行"><span class="header-section-number">16.3.1</span> Rでの実行</h3>
+<p>パッケージ<code>MASS</code>には線形判別分析を実行するための関数<code>lda()</code>が用意されている．書式は関数<code>lm()</code>とほとんど同じである(クラスラベルを目的変数，特徴量を説明変数とする).</p>
+<div id="fig-da-binary" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-da-binary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap04-p1.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">判別境界の図示の例</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-da-binary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;16.1: 人工データによる二値判別分析の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>da-binary.r</code> (図<a href="#fig-da-binary" class="quarto-xref"><span>16.1</span></a> 参照)</p>
+<p>人工データによる判別（２群の場合）</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(MASS)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>訓練データの準備 (判別関数の推定に用いる)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>mu1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">14</span>,<span class="dv">11</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>mu2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">13</span>,<span class="dv">13</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>Sigma <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="fl">0.7</span>,<span class="fl">0.7</span>,<span class="dv">1</span>),<span class="dv">2</span>,<span class="dv">2</span>)<span class="sc">*</span><span class="fl">2.5</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">30</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>x1 <span class="ot">&lt;-</span> <span class="fu">mvrnorm</span>(n,<span class="at">mu=</span>mu1,<span class="at">Sigma=</span>Sigma)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>x2 <span class="ot">&lt;-</span> <span class="fu">mvrnorm</span>(n,<span class="at">mu=</span>mu2,<span class="at">Sigma=</span>Sigma)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">rbind</span>(x1,x2),</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                <span class="at">cat=</span><span class="fu">as.factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>),<span class="at">each=</span>n)))</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="do">## head(X) # データの確認 (cat=0)</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="do">## tail(X) # データの確認 (cat=1)</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="do">## plot(X[,1:2],pch=as.numeric(X[,3]),</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="do">##      col=c("red","blue")[as.numeric(X[,3])])</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>判別関数の作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>(myld <span class="ot">&lt;-</span> <span class="fu">lda</span>(cat <span class="sc">~</span> X1 <span class="sc">+</span> X2, <span class="at">data=</span>X))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lda(cat ~ X1 + X2, data = X)
+
+Prior probabilities of groups:
+  0   1 
+0.5 0.5 
+
+Group means:
+        X1       X2
+0 13.82213 11.04054
+1 13.09309 12.97810
+
+Coefficients of linear discriminants:
+          LD1
+X1 -0.8319789
+X2  1.0189425</code></pre>
+<p>新しいデータの準備 (判別関数の性能を評価)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>n1 <span class="ot">&lt;-</span> <span class="dv">25</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>n2 <span class="ot">&lt;-</span> <span class="dv">18</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>x1new <span class="ot">&lt;-</span> <span class="fu">mvrnorm</span>(n1,<span class="at">mu=</span>mu1,<span class="at">Sigma=</span>Sigma)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>x2new <span class="ot">&lt;-</span> <span class="fu">mvrnorm</span>(n2,<span class="at">mu=</span>mu2,<span class="at">Sigma=</span>Sigma)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>Xnew <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">rbind</span>(x1new,x2new),</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                   <span class="at">cat=</span><span class="fu">as.factor</span>(<span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,n1),<span class="fu">rep</span>(<span class="dv">1</span>,n2))))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>推定した判別関数で予測</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>mypred<span class="ot">&lt;-</span><span class="fu">predict</span>(myld, <span class="at">newdata=</span>Xnew[,<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]) <span class="co"># Xnewを判別</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>Xnew<span class="sc">$</span>cat, <span class="at">pred=</span>mypred<span class="sc">$</span>class) <span class="co"># 真値と予測の比較</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    pred
+true  0  1
+   0 22  3
+   1  2 16</code></pre>
+<p>予測を真の分類と比較</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>mypred<span class="sc">$</span>class <span class="co"># 予測</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1] 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0 0 1 0 0 0 0 0 0 1
+[27] 1 1 1 1 1 0 1 1 0 1 1 1 1 1 1 1 1
+Levels: 0 1</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>Xnew<span class="sc">$</span>cat     <span class="co"># 真値</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1
+[27] 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+Levels: 0 1</code></pre>
+<p>結果の図示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Xnew[,<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="at">pch=</span><span class="fu">as.numeric</span>(Xnew[,<span class="dv">3</span>]),</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">col=</span><span class="fu">c</span>(<span class="st">"red"</span>,<span class="st">"blue"</span>)[<span class="fu">as.numeric</span>(Xnew[,<span class="dv">3</span>])],</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"new data"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>判別境界を求める</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>myline <span class="ot">&lt;-</span> <span class="cf">function</span>(z){</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    a0<span class="ot">&lt;-</span><span class="fu">as.vector</span>(<span class="fu">colMeans</span>(z<span class="sc">$</span>means) <span class="sc">%*%</span> z<span class="sc">$</span>scaling)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    a<span class="ot">&lt;-</span><span class="fu">c</span>(a0<span class="sc">/</span>z<span class="sc">$</span>scaling[<span class="dv">2</span>],<span class="sc">-</span>z<span class="sc">$</span>scaling[<span class="dv">1</span>]<span class="sc">/</span>z<span class="sc">$</span>scaling[<span class="dv">2</span>])</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(a)}</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="fu">myline</span>(myld),<span class="at">col=</span><span class="st">"orchid"</span>,<span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="fig-da-weather" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-da-weather-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap04-p2.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">訓練データの図示</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap04-p3.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">新規データの図示</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-da-weather-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;16.2: 実データによる判別分析の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>da-weather.r</code> (図<a href="#fig-da-weather" class="quarto-xref"><span>16.2</span></a> 参照)</p>
+<p>東京都の気象データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="do">## http://www.data.jma.go.jp/gmd/risk/obsdl/index.php</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(MASS)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span>(<span class="fu">Sys.info</span>()[<span class="st">"sysname"</span>]<span class="sc">==</span><span class="st">"Darwin"</span>) { <span class="co"># MacOSの場合</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">par</span>(<span class="at">family=</span><span class="st">"HiraginoSans-W4"</span>)}    <span class="co"># 日本語フォント</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="at">subset=</span>月<span class="sc">%in%</span><span class="fu">c</span>(<span class="dv">9</span>,<span class="dv">10</span>), <span class="co"># 9月と10月を選択</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">select=</span><span class="fu">c</span>(気温,湿度,月),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">x=</span><span class="fu">read.csv</span>(<span class="at">file=</span><span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>                       <span class="at">header=</span><span class="cn">TRUE</span>))</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x<span class="sc">$</span>気温,x<span class="sc">$</span>湿度,<span class="at">pch=</span>x<span class="sc">$</span>月,<span class="at">col=</span>x<span class="sc">$</span>月,</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"気温"</span>,<span class="at">ylab=</span><span class="st">"湿度"</span>,</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"9月と10月の判別 (訓練データ)"</span>)</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>idx <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">2</span>,<span class="dv">60</span>,<span class="at">by =</span> <span class="dv">2</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>x.train <span class="ot">&lt;-</span> x[idx,] <span class="co"># 訓練データ</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>x.test <span class="ot">&lt;-</span> x[<span class="sc">-</span>idx,] <span class="co"># 試験データ</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>訓練データで判別関数を作成．等分散性を仮定</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>(myld <span class="ot">&lt;-</span> <span class="fu">lda</span>(月 <span class="sc">~</span> 気温 <span class="sc">+</span> 湿度, <span class="at">data=</span>x.train)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lda(月 ~ 気温 + 湿度, data = x.train)
+
+Prior probabilities of groups:
+  9  10 
+0.5 0.5 
+
+Group means:
+       気温     湿度
+9  22.89333 85.93333
+10 18.99333 74.33333
+
+Coefficients of linear discriminants:
+             LD1
+気温 -0.28583352
+湿度 -0.08101239</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>mypred<span class="ot">&lt;-</span><span class="fu">predict</span>(myld, <span class="at">newdata=</span>x.test[,<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]) <span class="co"># x.testを判別</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>x.test<span class="sc">$</span>月, <span class="at">pred=</span>mypred<span class="sc">$</span>class) <span class="co"># 真値と予測の比較</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    pred
+true  9 10
+  9  14  1
+  10  5 11</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>mypred<span class="sc">$</span>class <span class="co"># 9月/10月の予測を比較</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1] 9  9  9  9  9  9  9  9  9  10 9  9  9  9  9  9  10
+[18] 9  9  10 9  10 10 10 10 10 10 10 9  10 10
+Levels: 9 10</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>x.test<span class="sc">$</span>月   <span class="co"># 主に月のかわりめに誤判別が起きている</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1]  9  9  9  9  9  9  9  9  9  9  9  9  9  9  9 10 10
+[18] 10 10 10 10 10 10 10 10 10 10 10 10 10 10</code></pre>
+<p>結果の図示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x<span class="sc">$</span>気温,x<span class="sc">$</span>湿度,<span class="at">pch=</span>x<span class="sc">$</span>月,<span class="at">col=</span>x<span class="sc">$</span>月,</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"気温"</span>,<span class="at">ylab=</span><span class="st">"湿度"</span>,</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"9月と10月の判別 (試験データ)"</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>myline <span class="ot">&lt;-</span> <span class="cf">function</span>(z) {</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  a0<span class="ot">&lt;-</span><span class="fu">as.vector</span>(<span class="fu">colMeans</span>(z<span class="sc">$</span>means) <span class="sc">%*%</span> z<span class="sc">$</span>scaling)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>  a<span class="ot">&lt;-</span><span class="fu">c</span>(a0<span class="sc">/</span>z<span class="sc">$</span>scaling[<span class="dv">2</span>],<span class="sc">-</span>z<span class="sc">$</span>scaling[<span class="dv">1</span>]<span class="sc">/</span>z<span class="sc">$</span>scaling[<span class="dv">2</span>])</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(a)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="fu">myline</span>(myld),<span class="at">col=</span><span class="st">"blue"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="fig-da-triple" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-da-triple-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap04-p4.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">クラス毎に色分けした散布図</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-da-triple-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;16.3: データirisの判別分析の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>da-triple.r</code> (図<a href="#fig-da-triple" class="quarto-xref"><span>16.3</span></a> 参照)</p>
+<p>datasets::iris による例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(MASS) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>あやめの3品種(setosa, versicolor, virginica)について</p>
+<p>萼片(Sepal)・花弁(Petal)の幅と長さを記録したデータセット</p>
+<p>後者の情報から品種を判別することが目的</p>
+<p>散布図(Speciesごとに色分け)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">subset</span>(iris, <span class="at">select=</span><span class="sc">-</span>Species),</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>      <span class="at">col=</span><span class="fu">rainbow</span>(<span class="dv">3</span>)[iris<span class="sc">$</span>Species]) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>品種ごとに花弁・萼片の幅と長さの分布が異なるように見える</p>
+<p>花弁の方が萼片より品種ごとの違いがある</p>
+<p>データをランダムに２分割 (一方で訓練, もう一方で試験)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>idx <span class="ot">&lt;-</span> <span class="fu">sample.int</span>(<span class="fu">nrow</span>(iris), <span class="at">size=</span><span class="fu">nrow</span>(iris)<span class="sc">/</span><span class="dv">2</span>)</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>iris.train <span class="ot">&lt;-</span> iris[idx, ] <span class="co"># 訓練データ</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>iris.test <span class="ot">&lt;-</span> iris[<span class="sc">-</span>idx, ] <span class="co"># テストデータ</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>萼片の長さ・幅を特徴量とする線形判別分析</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>(myld1 <span class="ot">&lt;-</span> <span class="fu">lda</span>(Species <span class="sc">~</span> Sepal.Length <span class="sc">+</span> Sepal.Width,</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">data=</span>iris.train))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lda(Species ~ Sepal.Length + Sepal.Width, data = iris.train)
+
+Prior probabilities of groups:
+    setosa versicolor  virginica 
+ 0.3066667  0.2933333  0.4000000 
+
+Group means:
+           Sepal.Length Sepal.Width
+setosa         4.917391    3.408696
+versicolor     5.950000    2.786364
+virginica      6.656667    2.976667
+
+Coefficients of linear discriminants:
+                   LD1        LD2
+Sepal.Length -2.183025 -0.6338542
+Sepal.Width   2.507302 -2.0976566
+
+Proportion of trace:
+   LD1    LD2 
+0.9717 0.0283 </code></pre>
+<p>訓練データに対する予測結果</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>prd1.train <span class="ot">&lt;-</span> <span class="fu">predict</span>(myld1) </span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(prd1.train<span class="sc">$</span>class)   <span class="co"># 予測されたクラス(最初の6個)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] setosa     setosa     virginica  setosa    
+[5] versicolor virginica 
+Levels: setosa versicolor virginica</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(iris.train<span class="sc">$</span>Species) <span class="co"># 実際のクラス(最初の6個)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] setosa    setosa    virginica setosa    virginica
+[6] virginica
+Levels: setosa versicolor virginica</code></pre>
+<p>真のクラスと予測されたクラスの比較</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>iris.train<span class="sc">$</span>Species, <span class="at">pred=</span>prd1.train<span class="sc">$</span>class) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>            pred
+true         setosa versicolor virginica
+  setosa         23          0         0
+  versicolor      0         15         7
+  virginica       0          7        23</code></pre>
+<p>setosaは完全に判別できているが</p>
+<p>versicolorとvirginicaの判別に少し誤りがある</p>
+<p>試験データに対する予測</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>prd1.test <span class="ot">&lt;-</span> <span class="fu">predict</span>(myld1, <span class="at">newdata=</span>iris.test) </span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(prd1.test<span class="sc">$</span>class)   <span class="co"># 予測されたクラス(最初の6個)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] setosa setosa setosa setosa setosa setosa
+Levels: setosa versicolor virginica</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(iris.test<span class="sc">$</span>Species) <span class="co"># 実際のクラス(最初の6個)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] setosa setosa setosa setosa setosa setosa
+Levels: setosa versicolor virginica</code></pre>
+<p>真のクラスと予測されたクラスの比較</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>iris.test<span class="sc">$</span>Species, <span class="at">pred=</span>prd1.test<span class="sc">$</span>class) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>            pred
+true         setosa versicolor virginica
+  setosa         26          1         0
+  versicolor      0         20         8
+  virginica       0          6        14</code></pre>
+<p>setosaはほぼ判別できているが</p>
+<p>versicolorとvirginicaの判別に少し誤りがある</p>
+<p>花弁の長さ・幅を特徴量とする線形判別分析</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>(myld2 <span class="ot">&lt;-</span> <span class="fu">lda</span>(Species <span class="sc">~</span> Petal.Length <span class="sc">+</span> Petal.Width,</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>              <span class="at">data=</span>iris.train))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lda(Species ~ Petal.Length + Petal.Width, data = iris.train)
+
+Prior probabilities of groups:
+    setosa versicolor  virginica 
+ 0.3066667  0.2933333  0.4000000 
+
+Group means:
+           Petal.Length Petal.Width
+setosa         1.460870   0.2391304
+versicolor     4.254545   1.3272727
+virginica      5.570000   1.9933333
+
+Coefficients of linear discriminants:
+                  LD1       LD2
+Petal.Length 1.384175 -2.219191
+Petal.Width  2.494919  5.230670
+
+Proportion of trace:
+   LD1    LD2 
+0.9966 0.0034 </code></pre>
+<p>訓練データに対する予測</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>prd2.train <span class="ot">&lt;-</span> <span class="fu">predict</span>(myld2) </span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(prd2.train<span class="sc">$</span>class)   <span class="co"># 予測されたクラス(最初の6個)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] setosa    setosa    virginica setosa    virginica
+[6] virginica
+Levels: setosa versicolor virginica</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(iris.train<span class="sc">$</span>Species) <span class="co"># 実際のクラス(最初の6個)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] setosa    setosa    virginica setosa    virginica
+[6] virginica
+Levels: setosa versicolor virginica</code></pre>
+<p>真のクラスと予測されたクラスの比較</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>iris.train<span class="sc">$</span>Species, <span class="at">pred=</span>prd2.train<span class="sc">$</span>class) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>            pred
+true         setosa versicolor virginica
+  setosa         23          0         0
+  versicolor      0         21         1
+  virginica       0          2        28</code></pre>
+<p>ほぼ完全に判別できている(萼片による分類よりよい)</p>
+<p>試験データに対する予測</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>prd2.test <span class="ot">&lt;-</span> <span class="fu">predict</span>(myld2, <span class="at">newdata=</span>iris.test) </span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(prd2.test<span class="sc">$</span>class) <span class="co"># 予測されたクラス(最初の6個)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] setosa setosa setosa setosa setosa setosa
+Levels: setosa versicolor virginica</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(iris.test<span class="sc">$</span>Species) <span class="co"># 実際のクラス(最初の6個)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] setosa setosa setosa setosa setosa setosa
+Levels: setosa versicolor virginica</code></pre>
+<p>真のクラスと予測されたクラスの比較</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>iris.test<span class="sc">$</span>Species, <span class="at">pred=</span>prd2.test<span class="sc">$</span>class) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>            pred
+true         setosa versicolor virginica
+  setosa         27          0         0
+  versicolor      0         26         2
+  virginica       0          2        18</code></pre>
+<p>ほぼ完全に判別できている(萼片による分類よりよい)</p>
+</section>
+</section>
+<section id="次判別分析" class="level2 page-columns page-full" data-number="16.4">
+<h2 data-number="16.4" class="anchored" data-anchor-id="次判別分析"><span class="header-section-number">16.4</span> 2次判別分析</h2>
+<p><strong>2次判別分析</strong> (quadratic discriminant analysis) では，クラスごとに異なる平均ベクトル<span class="math inline">\(\boldsymbol{\mu}_{k}\)</span>および共分散行列<span class="math inline">\(\Sigma_{k}\)</span>をもつような<span class="math inline">\(q\)</span>変量正規分布の確率密度関数として<span class="math inline">\(f_{k}(\boldsymbol{x})\)</span>をモデル化する: <span class="math display">\[\begin{equation*}
+f_{k}(\boldsymbol{x})
+=
+\frac{1}{(2\pi)^{q/2}\sqrt{\det\Sigma_{k}}}
+\exp\left(-\frac{1}{2}(\boldsymbol{x}-\boldsymbol{\mu}_{k})^\top
+\Sigma_{k}^{-1}(\boldsymbol{x}-\boldsymbol{\mu}_{k})\right).
+\end{equation*}\]</span> いま, <span class="math display">\[\begin{align*}
+&amp;\hphantom{\Leftrightarrow}p_{k}(\boldsymbol{x})&lt;p_{l}(\boldsymbol{x})\\
+&amp;\Leftrightarrow
+f_{k}(\boldsymbol{x})\pi_{k}&lt;f_{l}(\boldsymbol{x})\pi_{l}\\
+&amp;\Leftrightarrow
+\log f_{k}(\boldsymbol{x})+\log\pi_{k}&lt;\log f_{l}(\boldsymbol{x})+\log\pi_{l}\\
+&amp;\Leftrightarrow
+-\frac{1}{2}\det\Sigma_{k}
+-\frac{1}{2}(\boldsymbol{x}-\boldsymbol{\mu}_{k})^\top
+\Sigma_{k}^{-1}(\boldsymbol{x}-\boldsymbol{\mu}_{k})+\log\pi_{k}\\
+&amp;\hphantom{\Leftrightarrow}
+&lt;-\frac{1}{2}\det\Sigma_{l}
+-\frac{1}{2}(\boldsymbol{x}-\boldsymbol{\mu}_{l})^\top
+\Sigma_{l}^{-1}(\boldsymbol{x}-\boldsymbol{\mu}_{l})
++\log\pi_{l}
+\end{align*}\]</span> が成り立つから，<strong>2次判別関数</strong> (quadratic discriminant function) <span class="math display">\[\begin{equation*}
+\delta_{k}(\boldsymbol{x})
+=
+-\frac{1}{2}\det\Sigma_{k}
+-\frac{1}{2}(\boldsymbol{x}-\boldsymbol{\mu}_{k})^\top
+\Sigma_{k}^{-1}(\boldsymbol{x}-\boldsymbol{\mu}_{k})
++\log\pi_{k}
+\end{equation*}\]</span> を最大化するようなクラス<span class="math inline">\(k\)</span>にデータを分類すればよい．2次判別関数の計算のためには各クラスごとの特徴量の平均ベクトル<span class="math inline">\(\boldsymbol{\mu}_{k}\)</span>および共分散行列<span class="math inline">\(\Sigma_{k}\)</span>を計算する必要があるが，これらはそれぞれ<span class="math display">\[\begin{align*}
+\hat{\boldsymbol{\mu}}_{k}
+=
+\frac{1}{n_{k}}\sum_{i:y_{i}=k}\boldsymbol{x}_{i},
+\quad
+\hat{\Sigma}
+=\frac{1}{n_{k}-1}\sum_{i:y_{i}=k}
+(\boldsymbol{x}_{i}-\hat{\boldsymbol{\mu}}_{k})
+(\boldsymbol{x}_{i}-\hat{\boldsymbol{\mu}}_{k})^\top
+\end{align*}\]</span>で推定すればよい．ここに，<span class="math inline">\(n_{k}\)</span>は<span class="math inline">\(y_{i}=k\)</span>であるようなデータの総数を表す.</p>
+<section id="rでの実行-1" class="level3 page-columns page-full" data-number="16.4.1">
+<h3 data-number="16.4.1" class="anchored" data-anchor-id="rでの実行-1"><span class="header-section-number">16.4.1</span> Rでの実行</h3>
+<p>パッケージ<code>MASS</code>には2次判別分析を実行するための関数<code>qda()</code>が用意されている．書式は関数<code>lda()</code> (従って関数<code>lm()</code> )とほとんど同じである(クラスラベルを目的変数，特徴量を説明変数とする)．</p>
+<div id="fig-da-quad" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-da-quad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap04-p5.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">Smarketデータの散布図</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-da-quad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;16.4: 二次判別分析の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>da-quad.r</code> (図<a href="#fig-da-quad" class="quarto-xref"><span>16.4</span></a> 参照)</p>
+<p>人工データによる二次判別（２群の場合）</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(MASS)</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データの準備 (判別関数の推定に用いる)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>mu1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">14</span>,<span class="dv">11</span>)</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>mu2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">13</span>,<span class="dv">13</span>)</span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>Sigma1 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="fl">0.7</span>,<span class="fl">0.7</span>,<span class="dv">1</span>),<span class="dv">2</span>,<span class="dv">2</span>)<span class="sc">*</span><span class="fl">2.5</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>Sigma2 <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="sc">-</span><span class="fl">0.3</span>,<span class="sc">-</span><span class="fl">0.3</span>,<span class="dv">1</span>),<span class="dv">2</span>,<span class="dv">2</span>)<span class="sc">*</span><span class="fl">0.5</span></span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">30</span></span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>x1 <span class="ot">&lt;-</span> <span class="fu">mvrnorm</span>(n,<span class="at">mu=</span>mu1,<span class="at">Sigma=</span>Sigma1)</span>
+<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>x2 <span class="ot">&lt;-</span> <span class="fu">mvrnorm</span>(n,<span class="at">mu=</span>mu2,<span class="at">Sigma=</span>Sigma2)</span>
+<span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">rbind</span>(x1,x2),</span>
+<span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a>                <span class="at">cat=</span><span class="fu">as.factor</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>),<span class="at">each=</span>n)))</span>
+<span id="cb56-10"><a href="#cb56-10" aria-hidden="true" tabindex="-1"></a><span class="do">## plot(X[,1:2],pch=as.numeric(X[,3]),</span></span>
+<span id="cb56-11"><a href="#cb56-11" aria-hidden="true" tabindex="-1"></a><span class="do">##      col=c("red","blue")[as.numeric(X[,3])])</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>判別関数の作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>(myqd <span class="ot">&lt;-</span> <span class="fu">qda</span>(cat <span class="sc">~</span> X1 <span class="sc">+</span> X2, <span class="at">data=</span>X))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+qda(cat ~ X1 + X2, data = X)
+
+Prior probabilities of groups:
+  0   1 
+0.5 0.5 
+
+Group means:
+        X1       X2
+0 13.82213 11.04054
+1 13.02535 13.05320</code></pre>
+<p>新しいデータの準備 (判別関数の性能を評価)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>n1 <span class="ot">&lt;-</span> <span class="dv">25</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>n2 <span class="ot">&lt;-</span> <span class="dv">18</span></span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>x1new <span class="ot">&lt;-</span> <span class="fu">mvrnorm</span>(n1,<span class="at">mu=</span>mu1,<span class="at">Sigma=</span>Sigma1)</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>x2new <span class="ot">&lt;-</span> <span class="fu">mvrnorm</span>(n2,<span class="at">mu=</span>mu2,<span class="at">Sigma=</span>Sigma2)</span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>Xnew <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">rbind</span>(x1new,x2new),</span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>                   <span class="at">cat=</span><span class="fu">as.factor</span>(<span class="fu">c</span>(<span class="fu">rep</span>(<span class="dv">0</span>,n1),<span class="fu">rep</span>(<span class="dv">1</span>,n2))))</span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>myprdq<span class="ot">&lt;-</span><span class="fu">predict</span>(myqd, <span class="at">newdata=</span>Xnew[,<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]) <span class="co"># Xnewを判別</span></span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>Xnew<span class="sc">$</span>cat, <span class="at">pred=</span>myprdq<span class="sc">$</span>class) <span class="co"># 真値と予測の比較</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    pred
+true  0  1
+   0 24  1
+   1  0 18</code></pre>
+<p>予測を真の分類と比較</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>myprdq<span class="sc">$</span>class <span class="co"># 予測</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1] 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1
+[27] 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+Levels: 0 1</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>Xnew<span class="sc">$</span>cat     <span class="co"># 真値</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1
+[27] 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+Levels: 0 1</code></pre>
+<p>結果の図示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="do">## plot(Xnew[,1:2], pch=as.numeric(Xnew[,3]),</span></span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a><span class="do">##      col=c("red","blue")[as.numeric(Xnew[,3])],</span></span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a><span class="do">##      main="new data")</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>比較のためldaも実行</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>(myld <span class="ot">&lt;-</span> <span class="fu">lda</span>(cat <span class="sc">~</span> X1 <span class="sc">+</span> X2, <span class="at">data=</span>X))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lda(cat ~ X1 + X2, data = X)
+
+Prior probabilities of groups:
+  0   1 
+0.5 0.5 
+
+Group means:
+        X1       X2
+0 13.82213 11.04054
+1 13.02535 13.05320
+
+Coefficients of linear discriminants:
+         LD1
+X1 -0.832501
+X2  1.125003</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>myprdl<span class="ot">&lt;-</span><span class="fu">predict</span>(myld, <span class="at">newdata=</span>Xnew[,<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]) <span class="co"># Xnewを判別</span></span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>Xnew<span class="sc">$</span>cat, <span class="at">pred=</span>myprdl<span class="sc">$</span>class) <span class="co"># 真値と予測の比較</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    pred
+true  0  1
+   0 22  3
+   1  0 18</code></pre>
+<p>予測を真の分類と比較</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>myprdl<span class="sc">$</span>class <span class="co"># 予測</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1] 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0 0 1 0 0 0 0 0 0 1
+[27] 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+Levels: 0 1</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>Xnew<span class="sc">$</span>cat     <span class="co"># 真値</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1] 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1
+[27] 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+Levels: 0 1</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="do">## ISLR::Smarket による例(2群の判別)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>S&amp;P500指数の2001-2005年の価格変動を記録したデータ</p>
+<p>価格の上昇・下降を直近何日かの収益率から予測するモデルの構築</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb75"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a href="#cb75-1" aria-hidden="true" tabindex="-1"></a><span class="do">## install.packages("ISLR") # パッケージのインストール</span></span>
+<span id="cb75-2"><a href="#cb75-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(ISLR)</span>
+<span id="cb75-3"><a href="#cb75-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(Smarket)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Year   Lag1   Lag2   Lag3   Lag4   Lag5 Volume  Today
+1 2001  0.381 -0.192 -2.624 -1.055  5.010 1.1913  0.959
+2 2001  0.959  0.381 -0.192 -2.624 -1.055 1.2965  1.032
+3 2001  1.032  0.959  0.381 -0.192 -2.624 1.4112 -0.623
+4 2001 -0.623  1.032  0.959  0.381 -0.192 1.2760  0.614
+5 2001  0.614 -0.623  1.032  0.959  0.381 1.2057  0.213
+6 2001  0.213  0.614 -0.623  1.032  0.959 1.3491  1.392
+  Direction
+1        Up
+2        Up
+3      Down
+4        Up
+5        Up
+6        Up</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb77"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a href="#cb77-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pairs</span>(<span class="fu">subset</span>(Smarket, <span class="at">select=</span><span class="fu">paste</span>(<span class="st">"Lag"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">sep=</span><span class="st">""</span>)),</span>
+<span id="cb77-2"><a href="#cb77-2" aria-hidden="true" tabindex="-1"></a>      <span class="at">col=</span><span class="fu">rainbow</span>(<span class="dv">2</span>)[Smarket<span class="sc">$</span>Direction]) </span>
+<span id="cb77-3"><a href="#cb77-3" aria-hidden="true" tabindex="-1"></a>Smarket.train <span class="ot">&lt;-</span> <span class="fu">subset</span>(Smarket, Year<span class="sc">&lt;</span><span class="dv">2005</span>) <span class="co"># 訓練(-2004年)</span></span>
+<span id="cb77-4"><a href="#cb77-4" aria-hidden="true" tabindex="-1"></a>Smarket.test <span class="ot">&lt;-</span> <span class="fu">subset</span>(Smarket, Year<span class="sc">==</span><span class="dv">2005</span>) <span class="co"># 試験(2005年)</span></span>
+<span id="cb77-5"><a href="#cb77-5" aria-hidden="true" tabindex="-1"></a>(myld <span class="ot">&lt;-</span> <span class="fu">lda</span>(Direction <span class="sc">~</span> Lag1 <span class="sc">+</span> Lag2,</span>
+<span id="cb77-6"><a href="#cb77-6" aria-hidden="true" tabindex="-1"></a>             <span class="at">data=</span>Smarket.train))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lda(Direction ~ Lag1 + Lag2, data = Smarket.train)
+
+Prior probabilities of groups:
+    Down       Up 
+0.491984 0.508016 
+
+Group means:
+            Lag1        Lag2
+Down  0.04279022  0.03389409
+Up   -0.03954635 -0.03132544
+
+Coefficients of linear discriminants:
+            LD1
+Lag1 -0.6420190
+Lag2 -0.5135293</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb79"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a href="#cb79-1" aria-hidden="true" tabindex="-1"></a>prdl.train <span class="ot">&lt;-</span> <span class="fu">predict</span>(myld) <span class="co"># 訓練データに対する予測結果</span></span>
+<span id="cb79-2"><a href="#cb79-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>Smarket.train<span class="sc">$</span>Direction,</span>
+<span id="cb79-3"><a href="#cb79-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">pred=</span>prdl.train<span class="sc">$</span>class)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>      pred
+true   Down  Up
+  Down  168 323
+  Up    160 347</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a>(myqd <span class="ot">&lt;-</span> <span class="fu">qda</span>(Direction <span class="sc">~</span> Lag1 <span class="sc">+</span> Lag2,</span>
+<span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">data=</span>Smarket.train))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+qda(Direction ~ Lag1 + Lag2, data = Smarket.train)
+
+Prior probabilities of groups:
+    Down       Up 
+0.491984 0.508016 
+
+Group means:
+            Lag1        Lag2
+Down  0.04279022  0.03389409
+Up   -0.03954635 -0.03132544</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb83"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a>prdq.train <span class="ot">&lt;-</span> <span class="fu">predict</span>(myqd) <span class="co"># 訓練データに対する予測結果</span></span>
+<span id="cb83-2"><a href="#cb83-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>Smarket.train<span class="sc">$</span>Direction,</span>
+<span id="cb83-3"><a href="#cb83-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">pred=</span>prdq.train<span class="sc">$</span>class)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>      pred
+true   Down  Up
+  Down  162 329
+  Up    156 351</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb85"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a>prdl.test <span class="ot">&lt;-</span> <span class="fu">predict</span>(myld, <span class="co"># 試験データに対する予測結果</span></span>
+<span id="cb85-2"><a href="#cb85-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">newdata=</span>Smarket.test) </span>
+<span id="cb85-3"><a href="#cb85-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>Smarket.test<span class="sc">$</span>Direction,</span>
+<span id="cb85-4"><a href="#cb85-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">pred=</span>prdl.test<span class="sc">$</span>class)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>      pred
+true   Down  Up
+  Down   35  76
+  Up     35 106</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb87"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a>prdq.test <span class="ot">&lt;-</span> <span class="fu">predict</span>(myqd, <span class="co"># 試験データに対する予測結果</span></span>
+<span id="cb87-2"><a href="#cb87-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">newdata=</span>Smarket.test) </span>
+<span id="cb87-3"><a href="#cb87-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>Smarket.test<span class="sc">$</span>Direction,</span>
+<span id="cb87-4"><a href="#cb87-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">pred=</span>prdq.test<span class="sc">$</span>class)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>      pred
+true   Down  Up
+  Down   30  81
+  Up     20 121</code></pre>
+</section>
+</section>
+<section id="補遺" class="level2" data-number="16.5">
+<h2 data-number="16.5" class="anchored" data-anchor-id="補遺"><span class="header-section-number">16.5</span> 補遺</h2>
+<section id="参考文献" class="level3" data-number="16.5.1">
+<h3 data-number="16.5.1" class="anchored" data-anchor-id="参考文献"><span class="header-section-number">16.5.1</span> 参考文献</h3>
+<ul>
+<li>Hastie, Trevor，Tibshirani, Robert，Friedman, Jerome (2009)．The Elements of Statistical Learning．Springer．</li>
+<li>James, Gareth，Witten, Daniela，Hastie, Trevor，Tibshirani, Robert (2013)．An Introduction to Statistical Learning with Applications in R．Springer．</li>
+<li>金明哲 (2017)．Rによるデータサイエンス(第2版)．森北出版．</li>
+<li>東京大学教養学部統計学教室 (1991)．統計学入門．東京大学出版会．</li>
+</ul>
+</section>
+<section id="sec-bayes-proof" class="level3" data-number="16.5.2">
+<h3 data-number="16.5.2" class="anchored" data-anchor-id="sec-bayes-proof"><span class="header-section-number">16.5.2</span> <span class="math inline">\(X\)</span>が連続型の場合のベイズの公式の証明</h3>
+<p><span class="math inline">\(\varepsilon&gt;0\)</span>を任意にとり, 「<span class="math inline">\(x_{1}-\varepsilon\leq X_{1}\leq x_{1}+\varepsilon,\dotsc,x_{q}-\varepsilon\leq X_{q}\leq x_{q}+\varepsilon\)</span>が成り立つ」という事象を<span class="math inline">\(A_\varepsilon\)</span>，「<span class="math inline">\(Y=K\)</span>が成り立つ」という事象を<span class="math inline">\(B_{k}\)</span>と書くことにする．定義より, <span id="eq-eq1"><span class="math display">\[
+P(Y=k|X=\boldsymbol{x})
+=
+\lim_{\varepsilon\to0}\frac{P(B_{k}\cap A_\varepsilon)}{P(A_\varepsilon)}
+\tag{16.5}\]</span></span> が成り立つ(<span class="math inline">\(B_{k}\cap A_\varepsilon\)</span>は事象<span class="math inline">\(B_{k}\)</span>と<span class="math inline">\(A_\varepsilon\)</span>が同時に起こるという事象(積事象)を表す)．一方で，<span class="math inline">\(f_{k}(\boldsymbol{x})\)</span>の定義より, <span class="math display">\[\begin{equation*}
+P(A_\varepsilon|B_{k})
+=
+\int_{A_\varepsilon}f_{k}(\boldsymbol{y})d\boldsymbol{y}
+\end{equation*}\]</span> が成り立つから，微分積分学の基本定理より<span class="math display">\[\begin{equation*}
+\lim_{\varepsilon\to0}\frac{P(A_\varepsilon|B_{k})}{(2\varepsilon)^q}
+=
+f_{k}(\boldsymbol{x})
+\end{equation*}\]</span>が成り立つ．<span class="math inline">\(P(A_\varepsilon|B_{k})=P(A_\varepsilon\cap B_{k})/P(Y=k)\)</span>であったから，両辺に<span class="math inline">\(P(Y=k)\)</span>をかけて<span id="eq-eq2"><span class="math display">\[
+\lim_{\varepsilon\to0}\frac{P(A_\varepsilon\cap B_{k})}{(2\varepsilon)^q}
+=
+f_{k}(\boldsymbol{x})P(Y=k)
+\tag{16.6}\]</span></span> を得る．いま，<span class="math inline">\(Y\)</span>は<span class="math inline">\(1,\dotsc,K\)</span>のうちいずれか一つの値のみ取ることに注意すると, <span class="math display">\[\begin{equation*}
+P(A_\varepsilon)
+=
+\sum_{l=1}^KP(A_\varepsilon\cap B_{l})
+\end{equation*}\]</span> が成り立つ．両辺を<span class="math inline">\((2\varepsilon)^q\)</span>で割って極限をとると, <span id="eq-eq3"><span class="math display">\[
+\lim_{\varepsilon\to0}\frac{P(A_\varepsilon)}{(2\varepsilon)^q}
+=
+\sum_{l=1}^Kf_{l}(\boldsymbol{x})P(Y=l)
+\tag{16.7}\]</span></span> を得る．<a href="#eq-eq2" class="quarto-xref"><span>16.6</span></a>–<a href="#eq-eq3" class="quarto-xref"><span>16.7</span></a>式を<a href="#eq-eq1" class="quarto-xref"><span>16.5</span></a>式に代入して示すべき等式を得る．</p>
+
+
+</section>
+</section>
+
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./part3_chap03.html" class="pagination-link" aria-label="主成分分析">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./part3_chap05.html" class="pagination-link" aria-label="クラスタ分析">
+        <span class="nav-page-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

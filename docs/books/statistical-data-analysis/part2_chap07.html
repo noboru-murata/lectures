@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>12&nbsp; 回帰分析 – 統計データ解析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./part3_chap01.html" rel="next">
+<link href="./part2_chap06.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part2_chap01.html">確率と統計</a></li><li class="breadcrumb-item"><a href="./part2_chap07.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">回帰分析</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">統計データ解析</a> 
+        <div class="sidebar-tools-main">
+    <a href="./statistical_data_analysis.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">表紙</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">R言語の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Rの基本的な操作</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ベクトル・行列の演算と関数</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データの加工・整理と入出力</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">データのプロット</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">モンテカルロ法</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率と統計</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">検定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">分散分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap07.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">多変量解析</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">単回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">時系列解析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#回帰モデル" id="toc-回帰モデル" class="nav-link active" data-scroll-target="#回帰モデル"><span class="header-section-number">12.1</span> 回帰モデル</a></li>
+  <li><a href="#回帰係数の点推定" id="toc-回帰係数の点推定" class="nav-link" data-scroll-target="#回帰係数の点推定"><span class="header-section-number">12.2</span> 回帰係数の点推定</a>
+  <ul class="collapse">
+  <li><a href="#観測データ" id="toc-観測データ" class="nav-link" data-scroll-target="#観測データ"><span class="header-section-number">12.2.1</span> 観測データ</a></li>
+  <li><a href="#最小二乗法" id="toc-最小二乗法" class="nav-link" data-scroll-target="#最小二乗法"><span class="header-section-number">12.2.2</span> 最小二乗法</a></li>
+  <li><a href="#gauss-markovの定理" id="toc-gauss-markovの定理" class="nav-link" data-scroll-target="#gauss-markovの定理"><span class="header-section-number">12.2.3</span> Gauss-Markovの定理</a></li>
+  </ul></li>
+  <li><a href="#回帰係数の区間推定" id="toc-回帰係数の区間推定" class="nav-link" data-scroll-target="#回帰係数の区間推定"><span class="header-section-number">12.3</span> 回帰係数の区間推定</a></li>
+  <li><a href="#回帰係数の有意性の検定" id="toc-回帰係数の有意性の検定" class="nav-link" data-scroll-target="#回帰係数の有意性の検定"><span class="header-section-number">12.4</span> 回帰係数の有意性の検定</a></li>
+  <li><a href="#決定係数" id="toc-決定係数" class="nav-link" data-scroll-target="#決定係数"><span class="header-section-number">12.5</span> 決定係数</a></li>
+  <li><a href="#補遺" id="toc-補遺" class="nav-link" data-scroll-target="#補遺"><span class="header-section-number">12.6</span> 補遺</a>
+  <ul class="collapse">
+  <li><a href="#参考文献" id="toc-参考文献" class="nav-link" data-scroll-target="#参考文献"><span class="header-section-number">12.6.1</span> 参考文献</a></li>
+  <li><a href="#回帰分析の例" id="toc-回帰分析の例" class="nav-link" data-scroll-target="#回帰分析の例"><span class="header-section-number">12.6.2</span> 回帰分析の例</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part2_chap01.html">確率と統計</a></li><li class="breadcrumb-item"><a href="./part2_chap07.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">回帰分析</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-part2-chap07" class="quarto-section-identifier"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">回帰分析</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>回帰分析</strong>とは，ある変量やデータを別の変量・データを用いて説明・予測するためのモデル( <strong>回帰モデル</strong> )を構築することを目的とする分析法である．回帰分析においては，説明される側の変量・データは<strong>目的変数</strong>・<strong>被説明変数</strong>・<strong>従属変数</strong>・<strong>応答変数</strong>などと呼ばれ，説明する側の変量・データは<strong>説明変数</strong>・<strong>独立変数</strong>・<strong>共変量</strong>などと呼ばれる．目的変数・説明変数ともに複数個あってもよいが，目的変数については変数ごとにそれぞれ回帰モデルを構築すればよいので，通常は1つの場合を考える．説明変数については，1つの場合を<strong>単回帰</strong>，2つ以上の場合を<strong>重回帰</strong>として区別することが多い．この講義では単回帰のみ扱う．</p>
+<section id="回帰モデル" class="level2" data-number="12.1">
+<h2 data-number="12.1" class="anchored" data-anchor-id="回帰モデル"><span class="header-section-number">12.1</span> 回帰モデル</h2>
+<p>以下では，説明変数を<span class="math inline">\(X\)</span>，目的変数を<span class="math inline">\(Y\)</span>で表すことにする．<span class="math inline">\(Y\)</span>を<span class="math inline">\(X\)</span>で説明するための関係式は，一般にはある関数<span class="math inline">\(f(x)\)</span>を使って, <span id="eq-regression1"><span class="math display">\[
+Y=f(X)
+\tag{12.1}\]</span></span> と書ける．しかし，このモデルでは一般的すぎて分析に不向きのため，通常は<span class="math inline">\(f\)</span>の関数形に何らかの制約を課す．最も広く利用されているのは，<span class="math inline">\(f(x)\)</span>として一次関数のみ考えるというものである．すなわち，ある定数<span class="math inline">\(\alpha,\beta\)</span>が存在して, <span class="math display">\[\begin{equation*}
+f(x)=\alpha+\beta x
+\end{equation*}\]</span> と書ける場合のみを分析対象とする．この場合<a href="#eq-regression1" class="quarto-xref"><span>12.1</span></a>式は<span id="eq-lm1"><span class="math display">\[
+Y=\alpha+\beta X
+\tag{12.2}\]</span></span> となる．モデル<a href="#eq-lm1" class="quarto-xref"><span>12.2</span></a>を分析対象とする回帰分析を<strong>線形回帰</strong>と呼び，<span class="math inline">\(f\)</span>としてより一般的な関数形を許す回帰分析を<strong>非線形回帰</strong>と呼ぶ．この講義では線形回帰分析を取り扱う．モデル<a href="#eq-lm1" class="quarto-xref"><span>12.2</span></a>において，<span class="math inline">\(\alpha\)</span>は<strong>定数項</strong>，<span class="math inline">\(\beta\)</span>は<span class="math inline">\(X\)</span>の<strong>回帰係数</strong>と呼ばれる．</p>
+<p>なお，非線形な関係であっても，データに適切な変数変換(二乗する，対数をとるなど)を施すことで線形な関係に変換可能な場合や，線形な関係で近似できる場合がよくあることに注意しておく．</p>
+</section>
+<section id="回帰係数の点推定" class="level2 page-columns page-full" data-number="12.2">
+<h2 data-number="12.2" class="anchored" data-anchor-id="回帰係数の点推定"><span class="header-section-number">12.2</span> 回帰係数の点推定</h2>
+<p>モデル<a href="#eq-lm1" class="quarto-xref"><span>12.2</span></a>は未知のパラメータ<span class="math inline">\(\alpha,\beta\)</span>を含むから，これらを観測データから推定する必要がある．この節ではこの問題について議論する.</p>
+<section id="観測データ" class="level3" data-number="12.2.1">
+<h3 data-number="12.2.1" class="anchored" data-anchor-id="観測データ"><span class="header-section-number">12.2.1</span> 観測データ</h3>
+<p><span class="math inline">\(n\)</span>個の個体について説明変数と目的変数の組<span class="math inline">\((X,Y)\)</span>を観測して得られたデータ<span class="math inline">\((X_{1},Y_{1}),(X_2,Y_2),\dotsc,(X_{n},Y_{n})\)</span>が与えられているとする．実際のデータには観測誤差のようなランダムな変動が含まれていると考えられるから，モデル<a href="#eq-lm1" class="quarto-xref"><span>12.2</span></a>が観測データに対してもそのまま成立するとは考えづらい．そのため，データのランダムな変動を表す項を<span class="math inline">\(\epsilon_{1},\epsilon_2,\dotsc,\epsilon_{n}\)</span>として，以下の形の確率モデルを分析することを考える: <span id="eq-lm2"><span class="math display">\[
+Y_{i}=\alpha+\beta X_{i}+\epsilon_{i},\quad i=1,\dotsc,n.
+\tag{12.3}\]</span></span> <span class="math inline">\(\epsilon_{1},\dotsc,\epsilon_{n}\)</span>は<strong>誤差項</strong>もしくは<strong>撹乱項</strong>と呼ばれる．以下の分析では次の仮定をおく:</p>
+<ol type="1">
+<li>データ<span class="math inline">\(X_{1},\dotsc,X_{n}\)</span>は確率変数ではなく確定値であり，また一定値ではない．すなわち，<span class="math inline">\(X_{1}=\cdots=X_{n}\)</span>ではない．</li>
+<li>誤差項<span class="math inline">\(\epsilon_{1},\dotsc,\epsilon_{n}\)</span>は独立同分布な確率変数列であり，平均0，分散<span class="math inline">\(\sigma^{2}\)</span>である．</li>
+</ol>
+</section>
+<section id="最小二乗法" class="level3 page-columns page-full" data-number="12.2.2">
+<h3 data-number="12.2.2" class="anchored" data-anchor-id="最小二乗法"><span class="header-section-number">12.2.2</span> 最小二乗法</h3>
+<p>回帰モデルの推定には通常<strong>最小二乗法</strong>が用いられる．最小二乗法の考え方は以下の通りである．パラメータの組<span class="math inline">\((\alpha,\beta)\)</span>を1つ決めたとき，回帰モデルでは説明できない目的変数の変動は, <span class="math display">\[\begin{equation*}
+e_{i}(\alpha,\beta)=y_{i}-(\alpha+\beta X_{i}),\quad i=1,\dotsc,n
+\end{equation*}\]</span> で与えられる．これらの変動<span class="math inline">\(e_{1}(\alpha,\beta),\dotsc,e_{n}(\alpha,\beta)\)</span>はいずれも絶対値が小さいほど当てはまりがよいと考えられる．そこで，最小二乗法では，<span class="math inline">\(e_{1}(\alpha,\beta),\dotsc,e_{n}(\alpha,\beta)\)</span>の平方和<span class="math display">\[\begin{equation*}
+S(\alpha,\beta)\coloneqq\sum_{i=1}^{n}e_{i}(\alpha,\beta)^{2}
+=\sum_{i=1}^{n}\{Y_{i}-(\alpha+\beta X_{i})\}^{2}
+\end{equation*}\]</span>を最小にするようにパラメータ<span class="math inline">\((\alpha,\beta)\)</span>を決定する．<span class="math inline">\(S(\alpha,\beta)\)</span>は<strong>残差平方和</strong>と呼ばれ，<span class="math inline">\(S(\alpha,\beta)\)</span>を最小にするパラメータの組<span class="math inline">\((\alpha,\beta)\)</span>は<strong>最小二乗推定量</strong>と呼ばれる．最小二乗推定量はしばしば記号<span class="math inline">\((\hat{\alpha},\hat{\beta})\)</span>で表される.</p>
+<p>最小二乗推定量は具体的に求めることができる．実際，最小二乗推定量はもし存在すれば次の連立方程式の解とならなければならない: <span id="eq-gradient"><span class="math display">\[
+\left\{
+\begin{aligned}
+\frac{\partial S}{\partial \alpha}
+&amp;=-2\sum_{i=1}^{n}\{Y_{i}-(\alpha+\beta X_{i})\}=0,\\
+\frac{\partial S}{\partial \beta}
+&amp;=-2\sum_{i=1}^{n}\{Y_{i}-(\alpha+\beta X_{i})\}X_{i}=0.
+\end{aligned}
+\right.
+\tag{12.4}\]</span></span> この式を整理して，<span class="math inline">\(\alpha,\beta\)</span>に関する連立一次方程式<span class="math display">\[\begin{equation*}
+\left\{
+\begin{aligned}
+&amp;n\alpha+\beta\sum_{i=1}^{n}X_{i}=\sum_{i=1}^{n}Y_{i},\\
+&amp;\alpha\sum_{i=1}^{n}X_{i}+\beta\sum_{i=1}^{n} X_{i}^{2}
+=\sum_{i=1}^{n}X_{i}Y_{i}
+\end{aligned}
+\right.
+\end{equation*}\]</span>を得る．これは<strong>正規方程式</strong>と呼ばれる．この連立一次方程式を解くと以下の解を得る: <span id="eq-lse"><span class="math display">\[
+\hat{\beta}
+=\frac{\sum_{i=1}^{n}(X_{i}-\bar{X})(Y_{i}-\bar{Y})} {\sum_{i=1}^{n}(X_{i}-\bar{X})^{2}},\quad
+\hat{\alpha}=\bar{Y}-\hat{\beta}\bar{X},
+\tag{12.5}\]</span></span> ただし<span class="math display">\[\begin{equation*}
+\bar{X}=\frac{1}{n}\sum_{i=1}^{n}X_{i},\quad
+\bar{Y}=\frac{1}{n}\sum_{i=1}^{n}Y_{i}.
+\end{equation*}\]</span></p>
+<p>Rでは線形回帰分析を実行するための関数<code>lm()</code>が用意されている．モデル<a href="#eq-lm2" class="quarto-xref"><span>12.3</span></a>において，説明変数<span class="math inline">\(X\)</span>および目的変数<span class="math inline">\(Y\)</span>の観測データに対応するベクトルがそれぞれ<code>x</code>および<code>y</code>で与えられているとする．このとき，モデル<a href="#eq-lm2" class="quarto-xref"><span>12.3</span></a>の回帰係数の推定は，</p>
+<pre><code>lm(y ~ x)</code></pre>
+<p>で実行できる．また，実際のデータを使って解析する際は，データセットの一部の変数を目的変数および説明変数として回帰分析をすることが多い．そのような場合，データセットに対応するデータフレームを<code>dat</code>とすれば，以下のコマンドで回帰係数の推定を実行できる:</p>
+<pre><code>lm(Yの変数名 ~ Xの変数名，data = dat)</code></pre>
+<p>ここで，<code>dat</code>は列が各変数に対応するような形式になっている必要がある.</p>
+<div id="fig-reg-simple" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-reg-simple-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap07-p1.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap07-p2.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-reg-simple-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;12.1: 回帰分析の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>reg-simple.r</code> (図<a href="#fig-reg-simple" class="quarto-xref"><span>12.1</span></a> 参照)</p>
+<p>線形回帰分析 (単回帰)</p>
+<p>データセットsleepによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">subset</span>(sleep, group <span class="sc">==</span> <span class="dv">1</span>, extra, <span class="at">drop=</span><span class="cn">TRUE</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">subset</span>(sleep, group <span class="sc">==</span> <span class="dv">2</span>, extra, <span class="at">drop=</span><span class="cn">TRUE</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>線形回帰分析の実行(モデルの作成)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>(myModel <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lm(formula = y ~ x)
+
+Coefficients:
+(Intercept)            x  
+     1.6625       0.8899  </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(myModel) <span class="co"># 推定されたパラメータ値</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>(Intercept)           x 
+  1.6625378   0.8899497 </code></pre>
+<p>最小二乗推定量の式にもとづく計算 (結果の比較)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>(beta.hat <span class="ot">&lt;-</span> <span class="fu">cov</span>(x, y)<span class="sc">/</span><span class="fu">var</span>(x))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.8899497</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>(alpha.hat <span class="ot">&lt;-</span> <span class="fu">mean</span>(y) <span class="sc">-</span> beta.hat <span class="sc">*</span> <span class="fu">mean</span>(x))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 1.662538</code></pre>
+<p>データの散布図と回帰直線の図示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, y, <span class="at">xlab=</span><span class="st">"group 1"</span>, <span class="at">ylab=</span><span class="st">"group 2"</span>, <span class="at">pch=</span><span class="dv">4</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">reg=</span>myModel, <span class="at">col=</span><span class="st">"red"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>気候データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>kikou <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"kikou2016.csv"</span>, <span class="at">fileEncoding=</span><span class="st">"sjis"</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>(myModel <span class="ot">&lt;-</span> <span class="fu">lm</span>(気温 <span class="sc">~</span> 日射量, <span class="at">data=</span>kikou)) <span class="co"># 気温を日射量で説明</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lm(formula = 気温 ~ 日射量, data = kikou)
+
+Coefficients:
+(Intercept)       日射量  
+    11.9571       0.3559  </code></pre>
+<p>データの散布図と回帰直線の図示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">family=</span><span class="st">"HiraginoSans-W4"</span>) <span class="co"># 日本語フォントの指定</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(気温 <span class="sc">~</span> 日射量, <span class="at">data=</span>kikou, <span class="at">pch=</span><span class="dv">20</span>, <span class="at">col=</span><span class="st">"blue"</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">reg=</span>myModel, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(myModel)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>                 2.5 %     97.5 %
+(Intercept) 10.4372617 13.4769302
+日射量       0.2514435  0.4602951</code></pre>
+</section>
+<section id="gauss-markovの定理" class="level3" data-number="12.2.3">
+<h3 data-number="12.2.3" class="anchored" data-anchor-id="gauss-markovの定理"><span class="header-section-number">12.2.3</span> Gauss-Markovの定理</h3>
+<p>最小二乗推定量は以下の性質をもつことが確認できる:</p>
+<ol type="1">
+<li><span class="math inline">\(\hat{\alpha},\hat{\beta}\)</span>は不偏推定量である: <span class="math display">\[\begin{equation*}
+E(\hat{\alpha})=\alpha,\quad
+E(\hat{\beta})=\beta.
+\end{equation*}\]</span></li>
+<li><span class="math inline">\(\hat{\alpha},\hat{\beta}\)</span>は<span class="math inline">\(Y_{1},\dotsc,Y_{n}\)</span>の線形和で表される．すなわち，(<span class="math inline">\(X_{1},\dotsc,X_{n}\)</span>に依存するかもしれない) 定数<span class="math inline">\(a_{1},\dotsc,a_{n},b_{1},\dotsc,b_{n}\)</span>が存在して, <span class="math display">\[\begin{equation*}
+\hat{\alpha}=\sum_{i=1}^{n}a_{i}Y_{i},\quad
+\hat{\beta}=\sum_{i=1}^{n}b_{i}Y_{i}
+\end{equation*}\]</span> が成り立つ.</li>
+<li><span class="math inline">\(\hat{\alpha},\hat{\beta}\)</span>の分散は次式で与えられる: <span class="math display">\[\begin{equation*}
+\operatorname{Var}(\hat{\alpha})=\frac{\sigma^{2}\sum_{i=1}^{n}X_{i}^{2}}{n\sum_{i=1}^{n}(X_{i}-\bar{X})^{2}},\quad
+\operatorname{Var}(\hat{\beta})=\frac{\sigma^{2}}{n\sum_{i=1}^{n}(X_{i}-\bar{X})^{2}}.
+\end{equation*}\]</span></li>
+</ol>
+<p>実は，最小二乗推定量は上の性質1 および2を満たすもののうちで，分散が最小のものであるということが知られている．すなわち，次の定理が成り立つ:</p>
+<div id="thm-part2-chap07-1" class="theorem">
+<p><span class="theorem-title"><strong>定理 12.1 (Gauss-Markovの定理)</strong></span> <span class="math inline">\(\alpha,\beta\)</span>の推定量<span class="math inline">\(\tilde{\alpha},\tilde{\beta}\)</span>が以下の2条件を満たすとする:</p>
+<ol type="1">
+<li><span class="math inline">\(\tilde{\alpha},\tilde{\beta}\)</span>は不偏推定量である: <span class="math display">\[\begin{equation*}
+E(\tilde{\alpha})=\alpha,\quad
+E(\tilde{\beta})=\beta.
+\end{equation*}\]</span></li>
+<li><span class="math inline">\(\tilde{\alpha},\tilde{\beta}\)</span>は<span class="math inline">\(Y_{1},\dotsc,Y_{n}\)</span>の線形和で表される．すなわち，(<span class="math inline">\(X_{1},\dotsc,X_{n}\)</span>に依存するかもしれない) 定数<span class="math inline">\(a_{1},\dotsc,a_{n},b_{1},\dotsc,b_{n}\)</span>が存在して, <span class="math display">\[\begin{equation*}
+\tilde{\alpha}=\sum_{i=1}^{n}a_{i}Y_{i},\quad
+\tilde{\beta}=\sum_{i=1}^{n}b_{i}Y_{i}
+\end{equation*}\]</span> が成り立つ.</li>
+</ol>
+<p>このとき，次の不等式が成り立つ: <span class="math display">\[\begin{equation*}
+\operatorname{Var}(\tilde{\alpha})\ge
+\frac{\sigma^{2}\sum_{i=1}^{n}X_{i}^{2}} {n\sum_{i=1}^{n}(X_{i}-\bar{X})^{2}},\quad
+\operatorname{Var}(\tilde{\beta})\ge
+\frac{\sigma^{2}}{n\sum_{i=1}^{n}(X_{i}-\bar{X})^{2}}.
+\end{equation*}\]</span></p>
+</div>
+<div id="exr-part2-chap07-1" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 12.1</strong></span> 最小二乗推定量について調べてみよう．</p>
+<ol type="1">
+<li>正規方程式の解が<a href="#eq-lse" class="quarto-xref"><span>12.5</span></a>式で与えられることを実際に確認してみよ．</li>
+<li><a href="#eq-lse" class="quarto-xref"><span>12.5</span></a>式で与えられる<span class="math inline">\((\hat{\alpha},\hat{\beta})\)</span>が実際に<span class="math inline">\(S(\alpha,\beta)\)</span>を最小化していることを確認してみよ.</li>
+</ol>
+</div>
+</section>
+</section>
+<section id="回帰係数の区間推定" class="level2" data-number="12.3">
+<h2 data-number="12.3" class="anchored" data-anchor-id="回帰係数の区間推定"><span class="header-section-number">12.3</span> 回帰係数の区間推定</h2>
+<p>この節ではパラメータ<span class="math inline">\(\alpha,\beta\)</span>の区間推定について議論する．そのために，誤差項に関して以下の仮定を追加する:</p>
+<ol type="1">
+<li><span class="math inline">\(\epsilon_{i}\)</span>は正規分布に従う.</li>
+</ol>
+<p>上の仮定と命題<a href="part2_chap04.html#prp-normal-sum" class="quarto-xref"><span>9.1</span></a>より，<span class="math inline">\(\hat{\alpha},\hat{\beta}\)</span>もそれぞれ正規分布に従うことがわかり，平均と分散は<span class="math display">\[\begin{align*}
+&amp;E(\hat{\alpha})=\alpha,\quad
+E(\hat{\beta})=\beta,\\
+&amp;\operatorname{Var}(\hat{\alpha})=\frac{\sigma^{2}\sum_{i=1}^{n}X_{i}^{2}} {n\sum_{i=1}^{n}(X_{i}-\bar{X})^{2}},\quad
+\operatorname{Var}(\hat{\beta})=\frac{\sigma^{2}} {n\sum_{i=1}^{n}(X_{i}-\bar{X})^{2}}
+\end{align*}\]</span>で与えられる．従って，もし<span class="math inline">\(\sigma^{2}\)</span>が既知であれば，<a href="part2_chap04.html#sec-test-mean" class="quarto-xref"><span> 9.4.1</span></a>節と同様の議論によって<span class="math inline">\(\alpha,\beta\)</span>の信頼区間をそれぞれ構成できる．一般には<span class="math inline">\(\sigma^{2}\)</span>は既知でないため，データから推定する必要がある．<span class="math inline">\(\sigma^{2}\)</span>が<span class="math inline">\(\epsilon_{i}\)</span>に共通の分散であったことと，<span class="math inline">\(\epsilon_{i}\)</span>の平均は0であること，および<span class="math display">\[\begin{equation*}
+\epsilon_{i}=Y_{i}-(\alpha+\beta X_{i})
+\quad(i=1,\dotsc,n)
+\end{equation*}\]</span>と書き直せることに注意すれば，<span class="math display">\[\begin{equation*}
+\hat{\epsilon}_{i}=Y_{i}-(\hat{\alpha}+\hat{\beta}X_{i}),
+\quad i=1,\dotsc,n
+\end{equation*}\]</span>と定義して，<span class="math inline">\(\hat{\epsilon}_{1},\dotsc,\hat{\epsilon}_{n}\)</span>の二乗の平均<span class="math inline">\(\frac{1}{n}\sum_{i=1}^{n}\hat{\epsilon}_{i}^{2}\)</span>を<span class="math inline">\(\sigma^{2}\)</span>の推定量として考えるのが自然なように思える．<span class="math inline">\(\hat{\epsilon}_{1},\dotsc,\hat{\epsilon}_{n}\)</span>は<strong>残差</strong>と呼ばれ，以下を満たす(<a href="#eq-gradient" class="quarto-xref"><span>12.4</span></a>式より従う): <span id="eq-residual"><span class="math display">\[
+\sum_{i=1}^{n}\hat{\epsilon}_{i}=0,\quad
+\sum_{i=1}^{n}\hat{\epsilon}_{i}X_{i}=0.
+\tag{12.6}\]</span></span> 実際<span class="math display">\[\begin{equation*}
+E[\hat{\epsilon}_{i}^{2}]=\frac{n{-}2}{n}\sigma^{2}
+\quad(i=1,\dotsc,n)
+\end{equation*}\]</span>となるため，<span class="math inline">\(\frac{1}{n}\sum_{i=1}^{n}\hat{\epsilon}_{i}^{2}\)</span>を<span class="math inline">\(\sigma^{2}\)</span>の不偏推定量となるように補正した以下の推定量が利用される: <span class="math display">\[\begin{equation*}
+\hat{\sigma}^{2}=\frac{1}{n{-}2}\sum_{i=1}^{n}\hat{\epsilon}_{i}^{2}.
+\end{equation*}\]</span> 従って，<span class="math inline">\(\hat{\alpha},\hat{\beta}\)</span>の分散の推定量として<span class="math display">\[\begin{equation*}
+s.e.(\hat{\alpha})^{2}
+\coloneqq\frac{\hat{\sigma}^{2}\sum_{i=1}^{n}X_{i}^{2}}{n\sum_{i=1}^{n}(X_{i}-\bar{X})^{2}},\quad
+s.e.(\hat{\beta})^{2}
+\coloneqq\frac{\hat{\sigma}^{2}}{\sum_{i=1}^{n}(X_{i}-\bar{X})^{2}}
+\end{equation*}\]</span>を考えるのが自然である．これらの推定量の平方根をとって得られる<span class="math inline">\(\hat{\alpha},\hat{\beta}\)</span>の標準偏差の推定量<span class="math inline">\(s.e.(\hat{\alpha}),s.e.(\hat{\beta})\)</span>をそれぞれ<span class="math inline">\(\hat{\alpha},\hat{\beta}\)</span>の<strong>標準誤差</strong>と呼ぶ．</p>
+<p>以上の準備の下，<span class="math inline">\(\alpha,\beta\)</span>の信頼区間を構成する方法を説明する．まず，<span class="math inline">\((n{-}2)s.e.(\hat{\alpha})^{2}/\operatorname{Var}[\hat{\alpha}]\)</span>は<span class="math inline">\(\hat{\alpha}\)</span>と独立で，かつ自由度<span class="math inline">\(n{-}2\)</span>の<span class="math inline">\(\chi^{2}\)</span>分布に従うことが知られている．従って，<span class="math display">\[\begin{equation*}
+\frac{\hat{\alpha}-\alpha}{s.e.(\hat{\alpha})}
+=\frac{\dfrac{\hat{\alpha}-\alpha}{\sqrt{\operatorname{Var}[\hat{\alpha}]}}} {\sqrt{\dfrac{(n{-}2)s.e.(\hat{\alpha})^{2}}{\operatorname{Var}[\hat{\alpha}]}\bigm/(n{-}2)}}
+\end{equation*}\]</span>は自由度<span class="math inline">\(n{-}2\)</span>の<span class="math inline">\(t\)</span>分布に従うことがわかる(<a href="part2_chap02.html#sec-dist-t" class="quarto-xref"><span> 7.3.5</span></a>節参照)．以上より，<span class="math inline">\(\gamma\in(0,1)\)</span>に対して，<span class="math display">\[\begin{equation*}
+\left[
+\hat{\alpha}-t_{1{-}\gamma/2}(n{-}2)\cdot s.e.(\hat{\alpha}),\;
+\hat{\alpha}+t_{1{-}\gamma/2}(n{-}2)\cdot s.e.(\hat{\alpha})
+\right]
+\end{equation*}\]</span>は<span class="math inline">\(\alpha\)</span>の<span class="math inline">\(100(1{-}\gamma)\)</span>%信頼区間を与えることがわかる．ただし<span class="math inline">\(t_{1{-}\gamma/2}(n{-}2)\)</span>は自由度<span class="math inline">\(n{-}2\)</span>の<span class="math inline">\(t\)</span>分布の<span class="math inline">\(1{-}\gamma/2\)</span>分位点を表す．</p>
+<p><span class="math inline">\(\beta\)</span>の信頼区間の構成も同様の議論でできる．<span class="math inline">\((n{-}2)s.e.(\hat{\beta})^{2}/\operatorname{Var}[\hat{\beta}]\)</span>は<span class="math inline">\(\hat{\beta}\)</span>と独立で，かつ自由度<span class="math inline">\(n{-}2\)</span>の<span class="math inline">\(\chi^{2}\)</span>分布に従うことが知られているので，<span class="math display">\[\begin{equation*}
+\frac{\hat{\beta}-\beta}{s.e.(\hat{\beta})}
+=\frac{\dfrac{\hat{\beta}-\beta}{\sqrt{\operatorname{Var}[\hat{\beta}]}}} {\sqrt{\dfrac{(n{-}2)s.e.(\hat{\beta})^{2}}{\operatorname{Var}[\hat{\beta}]}\bigm/(n{-}2)}}
+\end{equation*}\]</span>は自由度<span class="math inline">\(n{-}2\)</span>の<span class="math inline">\(t\)</span>分布に従うことがわかる(<a href="part2_chap02.html#sec-dist-t" class="quarto-xref"><span> 7.3.5</span></a>節参照)．以上より，<span class="math inline">\(\gamma\in(0,1)\)</span>に対して，<span class="math display">\[\begin{equation*}
+\left[
+\hat{\beta}-t_{1{-}\gamma/2}(n{-}2)\cdot s.e.(\hat{\beta}),\;
+\hat{\beta}+t_{1{-}\gamma/2}(n{-}2)\cdot s.e.(\hat{\beta})
+\right]
+\end{equation*}\]</span>は<span class="math inline">\(\beta\)</span>の<span class="math inline">\(100(1{-}\gamma)\)</span>%信頼区間を与えることがわかる．</p>
+<p><strong>Rscript</strong> <code>reg-ci.r</code></p>
+<p>線形回帰の信頼区間</p>
+<p>データセットsleepによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">subset</span>(sleep, group <span class="sc">==</span> <span class="dv">1</span>, extra, <span class="at">drop=</span><span class="cn">TRUE</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">subset</span>(sleep, group <span class="sc">==</span> <span class="dv">2</span>, extra, <span class="at">drop=</span><span class="cn">TRUE</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>(myModel <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x)) <span class="co"># 線形回帰分析の実行</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lm(formula = y ~ x)
+
+Coefficients:
+(Intercept)            x  
+     1.6625       0.8899  </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(myModel)             <span class="co"># 95%信頼区間(標準値)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>                2.5 %   97.5 %
+(Intercept) 0.6358501 2.689225
+x           0.3366380 1.443261</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(myModel, <span class="at">level=</span><span class="fl">0.99</span>) <span class="co"># 99%信頼区間</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>                 0.5 %   99.5 %
+(Intercept) 0.16863991 3.156436
+x           0.08484491 1.695054</code></pre>
+<div id="exr-part2-chap07-2" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 12.2</strong></span> 最小二乗推定量の性質について調べてみよう．</p>
+<ol type="1">
+<li><a href="#eq-residual" class="quarto-xref"><span>12.6</span></a>式が成立することを実際に確認してみよ．</li>
+<li><span class="math inline">\((\hat{\alpha}-\alpha)/s.e.(\hat{\alpha})\)</span>，<span class="math inline">\((\hat{\beta}-\beta)/s.e.(\hat{\beta})\)</span>がそれぞれ自由度<span class="math inline">\(n{-}2\)</span>の<span class="math inline">\(t\)</span>分布に従うことをシミュレーションで確認してみよ．</li>
+</ol>
+</div>
+</section>
+<section id="回帰係数の有意性の検定" class="level2" data-number="12.4">
+<h2 data-number="12.4" class="anchored" data-anchor-id="回帰係数の有意性の検定"><span class="header-section-number">12.4</span> 回帰係数の有意性の検定</h2>
+<p>回帰分析において，説明変数<span class="math inline">\(X\)</span>が目的変数<span class="math inline">\(Y\)</span>を説明・予測するのに本当に役立っているか検証することは重要である．線形回帰モデル<a href="#eq-lm2" class="quarto-xref"><span>12.3</span></a>においてこれを検証するには，検定問題<span id="eq-significance"><span class="math display">\[
+H_0:\beta=0\quad\text{vs}\quad H_{1}:\beta\neq0
+\tag{12.7}\]</span></span> を考えればよい．この検定は<span class="math inline">\(\beta\)</span>の<strong>有意性の検定</strong>と呼ばれ，帰無仮説<span class="math inline">\(H_0\)</span>が有意水準<span class="math inline">\(\gamma\)</span>で棄却されるとき，<span class="math inline">\(\beta\)</span>は有意水準<span class="math inline">\(\gamma\)</span>で<strong>有意である</strong>といわれる．この節では，前節に引き続き1を仮定した下で，上の検定を実行する方法を説明する．</p>
+<p>前節で述べたことから，帰無仮説<span class="math inline">\(H_0\)</span>の下で，統計量<span class="math display">\[\begin{equation*}
+t=\frac{\hat{\beta}}{s.e.(\hat{\beta})}
+\end{equation*}\]</span>は自由度<span class="math inline">\(n{-}2\)</span>の<span class="math inline">\(t\)</span>分布に従う．一方，対立仮説<span class="math inline">\(H_{1}\)</span>が正しければ，<span class="math inline">\(\hat{\beta}\)</span>は0でない値<span class="math inline">\(\beta\)</span>に近い値を取ることが期待されるから，<span class="math inline">\(|t|\)</span>は0から離れた値を取ることが予想される．以上より，有意水準を<span class="math inline">\(\gamma\in(0,1)\)</span>とする場合，検定<a href="#eq-significance" class="quarto-xref"><span>12.7</span></a>は次の手順で実行できる: データから検定統計量<span class="math inline">\(t\)</span>の値を計算し，<span class="math display">\[\begin{equation*}
+|t|&gt;t_{1{-}\gamma/2}(n{-}2)
+\end{equation*}\]</span>であった場合には帰無仮説を棄却する．もしくは，検定の<span class="math inline">\(p\)</span>値<span id="eq-p-value-2"><span class="math display">\[
+2\int_{|t|}^\infty f(x)dx
+\tag{12.8}\]</span></span> が<span class="math inline">\(\gamma\)</span>未満の場合に帰無仮説を棄却するとしても同等である．ここに，<span class="math inline">\(f(x)\)</span>は自由度<span class="math inline">\(n{-}2\)</span>の<span class="math inline">\(t\)</span>分布の確率密度関数を表す．なお，検定統計量の値<span class="math inline">\(t\)</span>を<span class="math inline">\(\hat{\beta}\)</span>の<strong><span class="math inline">\(t\)</span>値</strong>と呼び，検定の<span class="math inline">\(p\)</span>値<a href="#eq-p-value-2" class="quarto-xref"><span>12.8</span></a>を<span class="math inline">\(\hat{\beta}\)</span>の<strong><span class="math inline">\(p\)</span>値</strong>と呼ぶ．</p>
+<p>定数項<span class="math inline">\(\alpha\)</span>についても同様の方法で検定を実行することが可能であるが，詳細は省略する．</p>
+<p><strong>Rscript</strong> <code>reg-test.r</code></p>
+<p>回帰係数の検定</p>
+<p>気候データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>kikou <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"kikou2016.csv"</span>, <span class="at">fileEncoding=</span><span class="st">"sjis"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>気温を日射量で説明するモデルの作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>(myModel1 <span class="ot">&lt;-</span> <span class="fu">lm</span>(気温 <span class="sc">~</span> 日射量, <span class="at">data=</span>kikou)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lm(formula = 気温 ~ 日射量, data = kikou)
+
+Coefficients:
+(Intercept)       日射量  
+    11.9571       0.3559  </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(myModel1) <span class="co"># パラメータの推定値・標準誤差・t値・p値などを表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lm(formula = 気温 ~ 日射量, data = kikou)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-14.0428  -6.4502  -0.2706   7.2320  13.1273 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  11.9571     0.7729  15.471  &lt; 2e-16 ***
+日射量        0.3559     0.0531   6.702 7.86e-11 ***
+---
+Signif. codes:  
+0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 7.254 on 364 degrees of freedom
+Multiple R-squared:  0.1098,    Adjusted R-squared:  0.1074 
+F-statistic: 44.91 on 1 and 364 DF,  p-value: 7.863e-11</code></pre>
+<p>日射量の回帰係数のp値は非常に小さいので，気温の説明に有用であるといえそう</p>
+<p>気温を降水量で説明するモデルの作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>(myModel2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(気温 <span class="sc">~</span> 降水量, <span class="at">data=</span>kikou)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lm(formula = 気温 ~ 降水量, data = kikou)
+
+Coefficients:
+(Intercept)       降水量  
+   16.23425      0.04855  </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(myModel2) <span class="co"># パラメータの推定値・標準誤差・t値・p値などを表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lm(formula = 気温 ~ 降水量, data = kikou)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-16.6869  -6.9685   0.1832   6.6494  15.6658 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept) 16.23425    0.42543  38.159   &lt;2e-16 ***
+降水量       0.04855    0.02956   1.642    0.101    
+---
+Signif. codes:  
+0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 7.661 on 364 degrees of freedom
+Multiple R-squared:  0.007354,  Adjusted R-squared:  0.004626 
+F-statistic: 2.697 on 1 and 364 DF,  p-value: 0.1014</code></pre>
+<p>降水量の回帰係数のp値は小さくないので, 有意であるとはいえない</p>
+<div id="exr-part2-chap07-3" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 12.3</strong></span> 回帰係数の有意性の検定について，そのサイズおよび検出力をシミュレーションによって計算してみよ．</p>
+</div>
+</section>
+<section id="決定係数" class="level2" data-number="12.5">
+<h2 data-number="12.5" class="anchored" data-anchor-id="決定係数"><span class="header-section-number">12.5</span> 決定係数</h2>
+<p>前節で議論した回帰係数の有意性の検定では，説明変数<span class="math inline">\(X\)</span>が目的変数<span class="math inline">\(Y\)</span>の説明・予測に役立つかどうかを検証することはできたが，実際に<span class="math inline">\(X\)</span>が<span class="math inline">\(Y\)</span>の変動をどの程度説明できているかということについては何も述べていない．このことを評価する指標として<strong>決定係数</strong> (あるいは<strong>寄与率</strong> )がある．決定係数は次式で定義される: <span class="math display">\[\begin{equation*}
+R^{2}\coloneqq
+\frac{\sum_{i=1}^{n}(\hat{Y}_{i}-\bar{Y})^{2}}{\sum_{i=1}^{n}(Y_{i}-\bar{Y})^{2}}.
+\end{equation*}\]</span> ただし，<span class="math display">\[\begin{equation*}
+\hat{Y}_{i}\coloneqq
+\hat{\alpha}+\hat{\beta}X_{i}\quad(i=1,\dotsc,n)
+\end{equation*}\]</span>であり，<span class="math inline">\(\hat{Y}_{1},\dotsc,\hat{Y}_{n}\)</span>は<strong>あてはめ値</strong>または<strong>予測値</strong>と呼ばれる．<span class="math inline">\(\hat{\epsilon}_{i}=Y_{i}-\hat{Y}_{i}\)</span> (<span class="math inline">\(i=1,\dotsc,n\)</span>)が成り立つことに注意すると，<a href="#eq-residual" class="quarto-xref"><span>12.6</span></a>式より<span class="math display">\[\begin{equation*}
+\frac{1}{n}\sum_{i=1}^{n}\hat{Y}_{i}=\bar{Y}
+\end{equation*}\]</span>が成り立つ．この式より，<span class="math inline">\(R^{2}\)</span>の分子・分母はそれぞれあてはめ値・目的変数の(標本平均まわりでの)変動に対応しており，従って回帰モデルが目的変数の変動を何割程度説明できているかを測る評価指標であると解釈できる．従って<span class="math inline">\(R^{2}\)</span>が大きいほど回帰式の説明力が高いと解釈される．</p>
+<p><span class="math inline">\(R^{2}\)</span>は以下のように書き直すことも可能である: <span id="eq-rsquared-corr"><span class="math display">\[
+R^{2}=
+\left\{
+\frac{\sum_{i=1}^{n}(\hat{Y}_{i}-\bar{Y})(Y_{i}-\bar{Y})} {\sqrt{\sum_{i=1}^{n}(Y_{i}-\bar{Y})^{2}}
+\cdot\sqrt{\sum_{i=1}^{n}(\hat{Y}_{i}-\bar{Y})^{2}}}
+\right\}^{2}.
+\tag{12.9}\]</span></span> すなわち，<span class="math inline">\(R^{2}\)</span>は目的変数の観測データとあてはめ値の相関の二乗に等しく，回帰モデルによるあてはめが目的変数にどの程度連動しているかを測る指標であるとも解釈できる．さらに，等式<span class="math inline">\(\hat{Y}_{i}-\bar{Y}=\hat{\beta}(X_{i}-\bar{X})\)</span>を使うことで，上の式は<span class="math display">\[\begin{equation*}
+R^{2}=
+\left\{
+\frac{\sum_{i=1}^{n}(X_{i}-\bar{X})(Y_{i}-\bar{Y})} {\sqrt{\sum_{i=1}^{n}(Y_{i}-\bar{Y})^{2}}\cdot\sqrt{\sum_{i=1}^{n}(X_{i}-\bar{X})^{2}}}
+\right\}^{2}
+\end{equation*}\]</span>とも書ける．すなわち，<span class="math inline">\(R^{2}\)</span>は説明変数と目的変数の観測データの間の相関の二乗にも等しくなっている．</p>
+<p><a href="#eq-residual" class="quarto-xref"><span>12.6</span></a>式を使うことで，<span class="math inline">\(R^{2}\)</span>のさらなる別表示として次式を得る: <span id="eq-rsquared-resid"><span class="math display">\[
+R^{2}
+=1-\frac{\frac{1}{n}\sum_{i=1}^{n}\hat{\epsilon}_{i}^{2}} {\frac{1}{n}\sum_{i=1}^{n}(Y_{i}-\bar{Y})^{2}}.
+\tag{12.10}\]</span></span> この式において，右辺第2項の分子，分母はそれぞれ確率変数<span class="math inline">\(\epsilon_{i}\)</span>，<span class="math inline">\(Y_{i}\)</span>の分散の標本分散による推定値ともみなせる．この観点から考えると，推定量としては不偏なものを使った方がよいと考えられる．そこで，標本分散を対応する不偏推定量で置き換えた以下のような評価指標が考えられる: <span class="math display">\[\begin{align*}
+\bar{R}^{2}
+=1-\frac{\frac{1}{n{-}2}\sum_{i=1}^{n}\hat{\epsilon}_{i}^{2}} {\frac{1}{n-1}\sum_{i=1}^{n}(Y_{i}-\bar{Y})^{2}}.
+\end{align*}\]</span> これを<strong>自由度調整済み決定係数</strong> (または<strong>自由度調整済み寄与率</strong> )と呼ぶ．</p>
+<p><strong>Rscript</strong> <code>reg-rsquared.r</code></p>
+<p>決定係数の計算</p>
+<p>データセットsleepによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">subset</span>(sleep, group <span class="sc">==</span> <span class="dv">1</span>, extra, <span class="at">drop=</span><span class="cn">TRUE</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">subset</span>(sleep, group <span class="sc">==</span> <span class="dv">2</span>, extra, <span class="at">drop=</span><span class="cn">TRUE</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>線形回帰モデルの作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>myModel <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> x) </span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>(mySum <span class="ot">&lt;-</span> <span class="fu">summary</span>(myModel)) <span class="co"># 決定係数と自由度調整済み決定係数は下から二行目</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lm(formula = y ~ x)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-1.6735 -0.4673 -0.3365  0.3979  2.9375 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)   
+(Intercept)   1.6625     0.4452   3.734  0.00575 **
+x             0.8899     0.2399   3.709  0.00596 **
+---
+Signif. codes:  
+0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 1.288 on 8 degrees of freedom
+Multiple R-squared:  0.6323,    Adjusted R-squared:  0.5863 
+F-statistic: 13.76 on 1 and 8 DF,  p-value: 0.005965</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">coef</span>(mySum) <span class="co"># パラメータの推定値・標準誤差・t値・p値</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>             Estimate Std. Error  t value    Pr(&gt;|t|)
+(Intercept) 1.6625378  0.4452237 3.734163 0.005753296
+x           0.8899497  0.2399439 3.708990 0.005964996</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>mySum<span class="sc">$</span>r.squared     <span class="co"># 決定係数</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.6322957</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>mySum<span class="sc">$</span>adj.r.squared <span class="co"># 自由度調整済み決定係数</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.5863326</code></pre>
+<p>決定係数の様々な計算方法の確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>ybar <span class="ot">&lt;-</span> <span class="fu">mean</span>(y) <span class="co"># 目的変数の標本平均</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>yhat <span class="ot">&lt;-</span> <span class="fu">fitted</span>(myModel) <span class="co"># あてはめ値</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>ehat <span class="ot">&lt;-</span> <span class="fu">resid</span>(myModel) <span class="co"># 残差</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">length</span>(y) <span class="co"># データ数</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>((yhat<span class="sc">-</span>ybar)<span class="sc">^</span><span class="dv">2</span>)<span class="sc">/</span><span class="fu">sum</span>((y<span class="sc">-</span>ybar)<span class="sc">^</span><span class="dv">2</span>) <span class="co"># もともとの定義式</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.6322957</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(yhat, y)<span class="sc">^</span><span class="dv">2</span> <span class="co"># あてはめ値と目的変数の相関の二乗</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.6322957</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span><span class="sc">-</span><span class="fu">mean</span>(ehat<span class="sc">^</span><span class="dv">2</span>)<span class="sc">/</span><span class="fu">mean</span>((y<span class="sc">-</span>ybar)<span class="sc">^</span><span class="dv">2</span>) <span class="co"># 残差による計算</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.6322957</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span><span class="sc">-</span>(<span class="fu">sum</span>(ehat<span class="sc">^</span><span class="dv">2</span>)<span class="sc">/</span>(n<span class="dv">-2</span>))<span class="sc">/</span>(<span class="fu">sum</span>((y<span class="sc">-</span>ybar)<span class="sc">^</span><span class="dv">2</span>)<span class="sc">/</span>(n<span class="dv">-1</span>)) <span class="co"># 自由度調整済み決定係数</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.5863326</code></pre>
+<div id="exr-part2-chap07-4" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 12.4</strong></span> 決定係数について調べてみよう．</p>
+<ol type="1">
+<li><a href="#eq-rsquared-corr" class="quarto-xref"><span>12.9</span></a>式が成り立つことを確認してみよ．</li>
+<li><a href="#eq-rsquared-resid" class="quarto-xref"><span>12.10</span></a>式が成り立つことを確認してみよ.</li>
+</ol>
+</div>
+</section>
+<section id="補遺" class="level2 page-columns page-full" data-number="12.6">
+<h2 data-number="12.6" class="anchored" data-anchor-id="補遺"><span class="header-section-number">12.6</span> 補遺</h2>
+<section id="参考文献" class="level3" data-number="12.6.1">
+<h3 data-number="12.6.1" class="anchored" data-anchor-id="参考文献"><span class="header-section-number">12.6.1</span> 参考文献</h3>
+<ul>
+<li>東京大学教養学部統計学教室 (1991)．統計学入門．東京大学出版会．</li>
+<li>吉田朋広 (2006)．数理統計学．朝倉書店．</li>
+</ul>
+</section>
+<section id="回帰分析の例" class="level3 page-columns page-full" data-number="12.6.2">
+<h3 data-number="12.6.2" class="anchored" data-anchor-id="回帰分析の例"><span class="header-section-number">12.6.2</span> 回帰分析の例</h3>
+<p>パッケージ<code>MASS</code>に付属するデータセット<code>Animals</code>を用いて，回帰分析を行った例を以下に示す．</p>
+<div id="fig-reg-example" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-reg-example-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap07-p3.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">散布図</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap07-p4.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">対数変換した散布図</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap07-p5.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">回帰式と信頼・予測区間</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap07-p6.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">残差の独立性の確認</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap07-p7.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">正規性の確認</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap07-p8.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">分散の一様性の確認</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap07-p9.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">外れ値の確認</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap07-p10.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">外れ値を除いた回帰式</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-reg-example-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;12.2: 回帰分析の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>reg-example.r</code> (図<a href="#fig-reg-example" class="quarto-xref"><span>12.2</span></a> 参照)</p>
+<p>線形回帰分析(単回帰)の例</p>
+<p>Brain and Body Weights for 28 Species</p>
+<p>データの読み込み (“MASS::Animals”を用いる)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MASS) <span class="co"># パッケージの読み込み</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(Animals)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データの内容を確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">help</span>(Animals)  <span class="co"># 内容の詳細を表示 </span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(Animals)   <span class="co"># データの構造を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>'data.frame':   28 obs. of  2 variables:
+ $ body : num  1.35 465 36.33 27.66 1.04 ...
+ $ brain: num  8.1 423 119.5 115 5.5 ...</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(Animals) <span class="co"># データの表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>                      body  brain
+Mountain beaver      1.350    8.1
+Cow                465.000  423.0
+Grey wolf           36.330  119.5
+Goat                27.660  115.0
+Guinea pig           1.040    5.5
+Dipliodocus      11700.000   50.0
+Asian elephant    2547.000 4603.0
+Donkey             187.100  419.0
+Horse              521.000  655.0
+Potar monkey        10.000  115.0
+Cat                  3.300   25.6
+Giraffe            529.000  680.0
+Gorilla            207.000  406.0
+Human               62.000 1320.0
+African elephant  6654.000 5712.0
+Triceratops       9400.000   70.0
+Rhesus monkey        6.800  179.0
+Kangaroo            35.000   56.0
+Golden hamster       0.120    1.0
+Mouse                0.023    0.4
+Rabbit               2.500   12.1
+Sheep               55.500  175.0
+Jaguar             100.000  157.0
+Chimpanzee          52.160  440.0
+Rat                  0.280    1.9
+Brachiosaurus    87000.000  154.5
+Mole                 0.122    3.0
+Pig                192.000  180.0</code></pre>
+<p>データのプロット (normal plot)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Animals,<span class="at">ann=</span><span class="cn">FALSE</span>) <span class="co"># タイトルやラベルを付けない(ann=FALSE)</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="fu">title</span>(<span class="at">main=</span><span class="st">"Brain and Body Weights (normal plot)"</span>,</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">xlab=</span><span class="st">"body [kg]"</span>, <span class="at">ylab=</span><span class="st">"brain [g]"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データのプロット (log-log plot)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Animals,<span class="at">log=</span><span class="st">"xy"</span>,<span class="at">ann=</span><span class="cn">FALSE</span>)</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a><span class="fu">title</span>(<span class="at">main=</span><span class="st">"Brain and Body Weights (log-log plot)"</span>,</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">xlab=</span><span class="st">"body [kg]"</span>, <span class="at">ylab=</span><span class="st">"brain [g]"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>回帰分析 (単回帰)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(brain) <span class="sc">~</span> <span class="fu">log</span>(body), <span class="at">data=</span>Animals)</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model) <span class="co"># 分析結果のまとめを表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lm(formula = log(brain) ~ log(body), data = Animals)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-3.2890 -0.6763  0.3316  0.8646  2.5835 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  2.55490    0.41314   6.184 1.53e-06 ***
+log(body)    0.49599    0.07817   6.345 1.02e-06 ***
+---
+Signif. codes:  
+0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 1.532 on 26 degrees of freedom
+Multiple R-squared:  0.6076,    Adjusted R-squared:  0.5925 
+F-statistic: 40.26 on 1 and 26 DF,  p-value: 1.017e-06</code></pre>
+<p>回帰式および信頼区間・予測区間の表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Animals,<span class="at">log=</span><span class="st">"xy"</span>,<span class="at">ann=</span><span class="cn">FALSE</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>区間推定</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>r.x <span class="ot">&lt;-</span> <span class="fu">with</span>(Animals,<span class="fu">range</span>(<span class="fu">log</span>(body))) <span class="co"># x軸の範囲を取得</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">seq</span>(r.x[<span class="dv">1</span>],r.x[<span class="dv">2</span>],<span class="at">length=</span><span class="dv">50</span>)</span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">predict</span>(model,<span class="at">newdata=</span><span class="fu">data.frame</span>(<span class="at">body=</span><span class="fu">exp</span>(x)),</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">interval=</span><span class="st">"confidence"</span>) </span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>yp <span class="ot">&lt;-</span> <span class="fu">predict</span>(model,<span class="at">newdata=</span><span class="fu">data.frame</span>(<span class="at">body=</span><span class="fu">exp</span>(x)),</span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>              <span class="at">interval=</span><span class="st">"prediction"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>グラフ表示 (lty:スタイル，lwd:太さ，col:色)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">matlines</span>(<span class="fu">exp</span>(x),<span class="fu">exp</span>(y), <span class="co"># 信頼区間</span></span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">lty=</span><span class="fu">c</span>(<span class="st">"solid"</span>,<span class="st">"dashed"</span>,<span class="st">"dashed"</span>),<span class="at">lwd=</span><span class="dv">2</span>,</span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">col=</span><span class="fu">c</span>(<span class="st">"red"</span>,<span class="st">"blue"</span>,<span class="st">"blue"</span>)) </span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a><span class="fu">matlines</span>(<span class="fu">exp</span>(x),<span class="fu">exp</span>(yp[,<span class="fu">c</span>(<span class="st">"lwr"</span>,<span class="st">"upr"</span>)]), <span class="co"># 予測区間</span></span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">lty=</span><span class="fu">c</span>(<span class="st">"dashed"</span>,<span class="st">"dashed"</span>),<span class="at">lwd=</span><span class="dv">2</span>,</span>
+<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">col=</span><span class="fu">c</span>(<span class="st">"orange"</span>,<span class="st">"orange"</span>))</span>
+<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a><span class="fu">title</span>(<span class="at">main=</span><span class="st">"Brain and Body Weights"</span>, <span class="co"># タイトル</span></span>
+<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">xlab=</span><span class="st">"body [kg]"</span>, <span class="at">ylab=</span><span class="st">"brain [g]"</span>)</span>
+<span id="cb60-9"><a href="#cb60-9" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"bottomright"</span>,<span class="at">inset=</span>.<span class="dv">05</span>, <span class="co"># 凡例の作成</span></span>
+<span id="cb60-10"><a href="#cb60-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">legend=</span><span class="fu">c</span>(<span class="st">"fitted values"</span>,<span class="st">"conf intvl (95%)"</span>,<span class="st">"pred intvl (95%)"</span>),</span>
+<span id="cb60-11"><a href="#cb60-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">col=</span><span class="fu">c</span>(<span class="st">"red"</span>,<span class="st">"blue"</span>,<span class="st">"orange"</span>),<span class="at">lty=</span><span class="dv">1</span>,<span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>診断プロット</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(model)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>外れ値を除いた回帰分析</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>idx <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">6</span>,<span class="dv">16</span>,<span class="dv">26</span>) <span class="co"># 外れ値のindex</span></span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(brain) <span class="sc">~</span> <span class="fu">log</span>(body),<span class="at">data=</span>Animals,<span class="at">subset=</span><span class="sc">-</span>idx)</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lm(formula = log(brain) ~ log(body), data = Animals, subset = -idx)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-0.9125 -0.4752 -0.1557  0.1940  1.9303 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  2.15041    0.20060   10.72 2.03e-10 ***
+log(body)    0.75226    0.04572   16.45 3.24e-14 ***
+---
+Signif. codes:  
+0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 0.7258 on 23 degrees of freedom
+Multiple R-squared:  0.9217,    Adjusted R-squared:  0.9183 
+F-statistic: 270.7 on 1 and 23 DF,  p-value: 3.243e-14</code></pre>
+<p>回帰式および信頼区間・予測区間の表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Animals,<span class="at">log=</span><span class="st">"xy"</span>,<span class="at">ann=</span><span class="cn">FALSE</span>,<span class="at">col=</span><span class="st">"gray"</span>,<span class="at">pch=</span><span class="dv">19</span>)</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(Animals[idx,],<span class="at">col=</span><span class="st">"pink"</span>,<span class="at">pch=</span><span class="dv">19</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>区間推定</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a>r.x <span class="ot">&lt;-</span> <span class="fu">with</span>(Animals,<span class="fu">range</span>(<span class="fu">log</span>(body)))</span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">seq</span>(r.x[<span class="dv">1</span>],r.x[<span class="dv">2</span>],<span class="at">length=</span><span class="dv">50</span>)</span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">predict</span>(model,<span class="at">newdata=</span><span class="fu">data.frame</span>(<span class="at">body=</span><span class="fu">exp</span>(x)),</span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">interval=</span><span class="st">"confidence"</span>) </span>
+<span id="cb65-5"><a href="#cb65-5" aria-hidden="true" tabindex="-1"></a>yp <span class="ot">&lt;-</span> <span class="fu">predict</span>(model,<span class="at">newdata=</span><span class="fu">data.frame</span>(<span class="at">body=</span><span class="fu">exp</span>(x)),</span>
+<span id="cb65-6"><a href="#cb65-6" aria-hidden="true" tabindex="-1"></a>              <span class="at">interval=</span><span class="st">"prediction"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>グラフ表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">matlines</span>(<span class="fu">exp</span>(x),<span class="fu">exp</span>(y),</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">lty=</span><span class="fu">c</span>(<span class="st">"solid"</span>,<span class="st">"dashed"</span>,<span class="st">"dashed"</span>),<span class="at">lwd=</span><span class="dv">2</span>,</span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">col=</span><span class="fu">c</span>(<span class="st">"red"</span>,<span class="st">"blue"</span>,<span class="st">"blue"</span>))</span>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a><span class="fu">matlines</span>(<span class="fu">exp</span>(x),<span class="fu">exp</span>(yp[,<span class="fu">c</span>(<span class="st">"lwr"</span>,<span class="st">"upr"</span>)]),</span>
+<span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">lty=</span><span class="fu">c</span>(<span class="st">"dashed"</span>,<span class="st">"dashed"</span>),<span class="at">lwd=</span><span class="dv">2</span>,</span>
+<span id="cb66-6"><a href="#cb66-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">col=</span><span class="fu">c</span>(<span class="st">"orange"</span>,<span class="st">"orange"</span>))</span>
+<span id="cb66-7"><a href="#cb66-7" aria-hidden="true" tabindex="-1"></a><span class="fu">title</span>(<span class="at">main=</span><span class="st">"Brain and Body Weights (without outliers)"</span>,</span>
+<span id="cb66-8"><a href="#cb66-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">xlab=</span><span class="st">"body [kg]"</span>, <span class="at">ylab=</span><span class="st">"brain [g]"</span>)</span>
+<span id="cb66-9"><a href="#cb66-9" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"bottomright"</span>,<span class="at">inset=</span>.<span class="dv">05</span>,</span>
+<span id="cb66-10"><a href="#cb66-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">legend=</span><span class="fu">c</span>(<span class="st">"fitted values"</span>,<span class="st">"conf intvl (95%)"</span>,<span class="st">"pred intvl (95%)"</span>),</span>
+<span id="cb66-11"><a href="#cb66-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">col=</span><span class="fu">c</span>(<span class="st">"red"</span>,<span class="st">"blue"</span>,<span class="st">"orange"</span>),<span class="at">lty=</span><span class="dv">1</span>,<span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>種の名前をグラフ上に表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(Animals,<span class="at">labels=</span><span class="fu">rownames</span>(Animals),<span class="at">cex=</span><span class="fl">0.75</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./part2_chap06.html" class="pagination-link" aria-label="分散分析">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">分散分析</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./part3_chap01.html" class="pagination-link" aria-label="単回帰分析">
+        <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">単回帰分析</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

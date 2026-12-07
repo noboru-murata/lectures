@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>15&nbsp; 主成分分析 – 統計データ解析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./part3_chap04.html" rel="next">
+<link href="./part3_chap02.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part3_chap01.html">多変量解析</a></li><li class="breadcrumb-item"><a href="./part3_chap03.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">統計データ解析</a> 
+        <div class="sidebar-tools-main">
+    <a href="./statistical_data_analysis.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">表紙</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">R言語の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Rの基本的な操作</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ベクトル・行列の演算と関数</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データの加工・整理と入出力</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">データのプロット</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">モンテカルロ法</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率と統計</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">検定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">分散分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">多変量解析</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">単回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap03.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">時系列解析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#目的" id="toc-目的" class="nav-link active" data-scroll-target="#目的"><span class="header-section-number">15.1</span> 目的</a></li>
+  <li><a href="#計算法" id="toc-計算法" class="nav-link" data-scroll-target="#計算法"><span class="header-section-number">15.2</span> 計算法</a>
+  <ul class="collapse">
+  <li><a href="#d1の場合" id="toc-d1の場合" class="nav-link" data-scroll-target="#d1の場合"><span class="header-section-number">15.2.1</span> <span class="math inline">\(d=1\)</span>の場合</a></li>
+  <li><a href="#sec-general" id="toc-sec-general" class="nav-link" data-scroll-target="#sec-general"><span class="header-section-number">15.2.2</span> <span class="math inline">\(d\geq2\)</span>の場合</a></li>
+  <li><a href="#rでの実行" id="toc-rでの実行" class="nav-link" data-scroll-target="#rでの実行"><span class="header-section-number">15.2.3</span> Rでの実行</a></li>
+  </ul></li>
+  <li><a href="#分析の評価" id="toc-分析の評価" class="nav-link" data-scroll-target="#分析の評価"><span class="header-section-number">15.3</span> 分析の評価</a>
+  <ul class="collapse">
+  <li><a href="#寄与率" id="toc-寄与率" class="nav-link" data-scroll-target="#寄与率"><span class="header-section-number">15.3.1</span> 寄与率</a></li>
+  <li><a href="#バイプロット" id="toc-バイプロット" class="nav-link" data-scroll-target="#バイプロット"><span class="header-section-number">15.3.2</span> バイプロット</a></li>
+  </ul></li>
+  <li><a href="#補遺" id="toc-補遺" class="nav-link" data-scroll-target="#補遺"><span class="header-section-number">15.4</span> 補遺</a>
+  <ul class="collapse">
+  <li><a href="#参考文献" id="toc-参考文献" class="nav-link" data-scroll-target="#参考文献"><span class="header-section-number">15.4.1</span> 参考文献</a></li>
+  <li><a href="#sec-ch6-supp1" id="toc-sec-ch6-supp1" class="nav-link" data-scroll-target="#sec-ch6-supp1"><span class="header-section-number">15.4.2</span> 主成分分析の計算法の詳細(<span class="math inline">\(d=1\)</span>の場合)</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part3_chap01.html">多変量解析</a></li><li class="breadcrumb-item"><a href="./part3_chap03.html"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-part3-chap03" class="quarto-section-identifier"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="目的" class="level2" data-number="15.1">
+<h2 data-number="15.1" class="anchored" data-anchor-id="目的"><span class="header-section-number">15.1</span> 目的</h2>
+<p><strong>主成分分析</strong> (principal component analysis)とは，複数の変量(変数・データ)が与えられたとき，変数・データのもつ情報を効率的に縮約して少数の特徴量を構成することで，変数・データ間の関係を明らかにするための分析法である．主成分分析では，特徴量は変数・データの線形結合として構成する．</p>
+<p>数式で表すと以下のようになる．与えられた変数を<span class="math inline">\(X_{1},\dotsc,X_{p}\)</span>としたとき，<span class="math inline">\(d\)</span>を<span class="math inline">\(p\)</span>以下の正の整数とし(通常<span class="math inline">\(p\)</span>より小さくとる)，<span class="math inline">\(X_{1},\dotsc,X_{p}\)</span>の線形結合として表される<span class="math inline">\(d\)</span>個の変数<span class="math display">\[\begin{equation*}
+Z_{k}=a_{1k}X_{1}+\cdots+a_{pk}X_{p}\quad(k=1,\dots,d)
+\end{equation*}\]</span>を，もとの変数のもつ情報を最大限保持しつつ適切に構成することが目的である．ここで，<span class="math inline">\(Z_{k}\)</span>と<span class="math inline">\(Z_{k}\)</span>の(0でない)定数倍は互いに同じ情報量をもつので，そのような定数倍の任意性をなくすため，ベクトル<span class="math inline">\(\boldsymbol{a}_{k}\coloneqq(a_{1k},\dotsc,a_{pk})^\top\)</span>の長さが1となるようにする．すなわち, <span class="math display">\[\begin{equation*}
+\|\boldsymbol{a}_{k}\|^{2}\coloneqq\sum_{j=1}^pa_{jk}^{2}=1
+\end{equation*}\]</span> と仮定する．</p>
+<p>幾何学的にいうと，観測データの含まれる<span class="math inline">\(p\)</span>次元空間にうまく座標軸を設定することにより，その座標軸上にデータのもつ情報が最大限反映されるようにすることが目的である．</p>
+</section>
+<section id="計算法" class="level2 page-columns page-full" data-number="15.2">
+<h2 data-number="15.2" class="anchored" data-anchor-id="計算法"><span class="header-section-number">15.2</span> 計算法</h2>
+<section id="d1の場合" class="level3 page-columns page-full" data-number="15.2.1">
+<h3 data-number="15.2.1" class="anchored" data-anchor-id="d1の場合"><span class="header-section-number">15.2.1</span> <span class="math inline">\(d=1\)</span>の場合</h3>
+<p>変数<span class="math inline">\((X_{1},\dotsc,X_{p})\)</span>に対する<span class="math inline">\(n\)</span>個の観測データ<span class="math inline">\(\{(x_{i1},\dotsc,x_{ip})\}_{i=1}^n\)</span>が与えられているとする．いま，<span class="math inline">\(i\)</span>番目の観測データに対応する<span class="math inline">\(p\)</span>次元ベクトルを<span class="math inline">\(\boldsymbol{x}_{i}\coloneqq(x_{i1},\dots,x_{ip})^\top\)</span>とすると，われわれの目的は，長さ1の<span class="math inline">\(p\)</span>次元ベクトル<span class="math inline">\(\boldsymbol{a}=(a_{1},\dots,a_{p})^\top\)</span>をうまく選んで，観測データ<span class="math inline">\(\boldsymbol{x}_{1},\dots,\boldsymbol{x}_n\)</span>のもつ情報を最大限保持するように1変量データ<span class="math inline">\(\boldsymbol{a}\cdot\boldsymbol{x}_{1},\dots,\boldsymbol{a}\cdot\boldsymbol{x}_n\)</span>を構成することである．ところで，各<span class="math inline">\(\boldsymbol{x}_{i}\)</span>は<span class="math inline">\(p\)</span>次元空間内の点だとみなせるが，このとき<span class="math inline">\((\boldsymbol{a}\cdot\boldsymbol{x}_{i})\boldsymbol{a}\)</span>はベクトル<span class="math inline">\(\boldsymbol{a}\)</span>で張られる部分空間(直線)への点<span class="math inline">\(\boldsymbol{x}_{i}\)</span>の直交射影に一致する(図<a href="#fig-pca" class="quarto-xref"><span>15.1</span></a>参照)．すなわち，<span class="math inline">\(\boldsymbol{a}\cdot\boldsymbol{x}_{i}\)</span>はベクトル<span class="math inline">\(\boldsymbol{x}_{i}\)</span>の<span class="math inline">\(\boldsymbol{a}\)</span>-方向成分であると解釈できる．このような幾何学的考察から，ベクトル<span class="math inline">\(\boldsymbol{a}\)</span>の適切な選び方の指針としては以下の考え方が自然である:</p>
+<ul>
+<li>構成した特徴量がもとのデータのばらつきを最大限反映するように，<span class="math inline">\(\boldsymbol{x}_{1},\dots,\boldsymbol{x}_n\)</span>のばらつきが最も大きい方向<span class="math inline">\(\boldsymbol{a}\)</span>を選ぶ．すなわち，<span class="math display">\[\begin{equation*}
+\sum_{i=1}^n(\boldsymbol{a}\cdot\boldsymbol{x}_{i}
+-\boldsymbol{a}\cdot\bar{\boldsymbol{x}})^{2}
+\end{equation*}\]</span>を最大化するように<span class="math inline">\(\boldsymbol{a}\)</span>を選ぶ．ここに, <span class="math display">\[\begin{equation*}
+\bar{\boldsymbol{x}}=\frac{1}{n}\sum_{i=1}^n\boldsymbol{x}_{i}
+\end{equation*}\]</span> であり，従って<span class="math inline">\(\boldsymbol{a}\cdot\bar{\boldsymbol{x}}\)</span>は<span class="math inline">\(\boldsymbol{a}\cdot\boldsymbol{x}_{1},\dotsc, \boldsymbol{a}\cdot\boldsymbol{x}_n\)</span>の平均に対応する．</li>
+<li>特徴量構成の際の情報の損失を最小限にするために，<span class="math inline">\(\boldsymbol{a}\)</span>で張られる部分空間が<span class="math inline">\(\boldsymbol{x}_{1},\dots,\boldsymbol{x}_n\)</span>に最も近くなるように<span class="math inline">\(\boldsymbol{a}\)</span>を選ぶ．すなわち, <span class="math display">\[\begin{equation*}
+\sum_{i=1}^n\|\boldsymbol{x}_{i}
+-(\boldsymbol{a}\cdot\boldsymbol{x}_{i})\boldsymbol{a}\|^{2}
+\end{equation*}\]</span> を最小化するように<span class="math inline">\(\boldsymbol{a}\)</span>を選ぶ．ただし，一般にベクトル<span class="math inline">\(\boldsymbol{v}\)</span>に対して<span class="math inline">\(\|\boldsymbol{v}\|\)</span>で<span class="math inline">\(\boldsymbol{v}\)</span>の長さを表す: <span class="math inline">\(\|\boldsymbol{v}\|^{2}=\boldsymbol{v}^\top\boldsymbol{v}\)</span>．</li>
+</ul>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-pca" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-pca-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/part3-pca-figure.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-pca-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;15.1: ベクトル<span class="math inline">\(\boldsymbol{a}\)</span>への観測データの直交射影(<span class="math inline">\(p=2,n=2\)</span>の場合)．
+</figcaption>
+</figure>
+</div></div><p>以上をまとめると，関数<span class="math display">\[\begin{equation*}
+f(\boldsymbol{a})
+=\sum_{i=1}^n(\boldsymbol{a}\cdot\boldsymbol{x}_{i}
+-\boldsymbol{a}\cdot\bar{\boldsymbol{x}})^{2}
+\end{equation*}\]</span>を制約条件<span class="math inline">\(\|\boldsymbol{a}\|=1\)</span>の下で最大化するように，ベクトル<span class="math inline">\(\boldsymbol{a}\)</span>を選ぶのが方針となる．詳細な導出は<a href="#sec-ch6-supp1" class="quarto-xref"><span> 15.4.2</span></a>節を参照してほしいが，そのようななベクトル<span class="math inline">\(\boldsymbol{a}\)</span>は存在して次の性質をもつことがわかる:</p>
+<ul>
+<li><span class="math inline">\(f(\boldsymbol{a})\)</span>は行列<span class="math inline">\(\boldsymbol{X}^\top\boldsymbol{X}\)</span>の固有値であり，<span class="math inline">\(\boldsymbol{a}\)</span>はこの固有値に対する固有ベクトルである.</li>
+</ul>
+<p>ただし，<span class="math inline">\(n\times p\)</span>行列<span class="math inline">\(\boldsymbol{X}\)</span>を<span class="math display">\[\begin{equation*}
+\boldsymbol{X}=
+\begin{pmatrix}
+\boldsymbol{x}_{1}^\top-\bar{\boldsymbol{x}}^\top \\
+\vdots \\
+\boldsymbol{x}_{n}^\top-\bar{\boldsymbol{x}}^\top
+\end{pmatrix}
+=
+\begin{pmatrix}
+x_{11}-\bar{x}_{1} &amp; \cdots &amp; x_{1p}-\bar{x}_{p}\\
+\vdots &amp; &amp; \vdots \\
+x_{n1}-\bar{x}_{1} &amp; \cdots &amp; x_{np}-\bar{x}_{p}
+\end{pmatrix}
+\end{equation*}\]</span>で定義する．従って，求めるべき<span class="math inline">\(\boldsymbol{a}\)</span>は行列<span class="math inline">\(\boldsymbol{X}^\top\boldsymbol{X}\)</span>の最大固有値に対する固有ベクトルで長さ1のものであり，このとき<span class="math inline">\(f(\boldsymbol{a})\)</span>はその最大固有値に一致する.</p>
+<p>このようにして求まったベクトル<span class="math inline">\(\boldsymbol{a}\)</span>を<strong>第1主成分方向</strong> (first principal component direction)または<strong>第1主成分負荷量</strong> (first principal component loading)と呼ぶ．また，得られた特徴量<span class="math display">\[\begin{equation*}
+z_{i1}=a_{1}x_{i1}+\cdots+a_{p}x_{ip}\quad(i=1,\dots,n)
+\end{equation*}\]</span>を<strong>第1主成分(得点)</strong> (first principal component (score))と呼ぶ．</p>
+</section>
+<section id="sec-general" class="level3 page-columns page-full" data-number="15.2.2">
+<h3 data-number="15.2.2" class="anchored" data-anchor-id="sec-general"><span class="header-section-number">15.2.2</span> <span class="math inline">\(d\geq2\)</span>の場合</h3>
+<p>まず記号を準備する．<span class="math inline">\(\boldsymbol{X}^\top\boldsymbol{X}\)</span>は非負定値対称行列だから，その固有値はすべて0以上の実数である．そこで，<span class="math inline">\(\boldsymbol{X}^\top\boldsymbol{X}\)</span>の固有値を(重複を許して)降順に並べて<span class="math inline">\(\lambda_{1}\geq\cdots\geq\lambda_{p}(\geq0)\)</span>と書くことにする．さらに，各<span class="math inline">\(j=1,\dots,p\)</span>について<span class="math inline">\(\boldsymbol{a}_{j}\)</span>を<span class="math inline">\(\lambda_{j}\)</span>に対する固有ベクトルとする．このとき，<span class="math inline">\(\boldsymbol{a}_{1},\dotsc,\boldsymbol{a}_{p}\)</span>はそれぞれ長さ1かつ互いに直交するようにとることができる．すなわち，<span id="eq-onb"><span class="math display">\[
+\|\boldsymbol{a}_{j}\|=1~(j=1,\dots,p),\quad
+j\neq k\Rightarrow\boldsymbol{a}_{j}\cdot\boldsymbol{a}_{k}=0
+\tag{15.1}\]</span></span> が成り立つと仮定してよい．<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> 1つめの特徴量は前節で構成した第1主成分を用いる．前節の議論より，ベクトル<span class="math inline">\(\boldsymbol{a}_{1}\)</span>は第1主成分方向に対応する．第1主成分方向に関してデータが有する情報はベクトル<span class="math inline">\((\boldsymbol{a}_{1}\cdot\boldsymbol{x}_{i})\boldsymbol{a}_{1}\)</span> (<span class="math inline">\(i=1,\dots,n\)</span>)にすべて縮約されているので，第1主成分<span class="math inline">\(\boldsymbol{a}_{1}\cdot\boldsymbol{x}_{i}\)</span> (<span class="math inline">\(i=1,\dots,n\)</span>)にすべて含まれている．従って，2つめの特徴量を構成する指針として，観測データから第1主成分方向の成分を取り除いたデータ<span class="math display">\[\begin{equation*}
+\tilde{\boldsymbol{x}}_{i}
+\coloneqq\boldsymbol{x}_{i}
+-(\boldsymbol{a}_{1}\cdot\boldsymbol{x}_{i})\boldsymbol{a}_{1}
+\quad(i=1,\dots,n)
+\end{equation*}\]</span>に対して，前節と同様の考え方でこれらのデータたちのばらつきが最も大きい方向<span class="math inline">\(\boldsymbol{a}\)</span>を求めて，特徴量<span class="math inline">\(\boldsymbol{a}\cdot\boldsymbol{x}_{i}\)</span> (<span class="math inline">\(i=1,\dots,n\)</span>) を構成するのが自然である．すなわち，<span class="math display">\[\begin{equation*}
+\sum_{i=1}^n(\boldsymbol{a}\cdot\tilde{\boldsymbol{x}}_{i}
+-\boldsymbol{a}\cdot\bar{\tilde{\boldsymbol{x}}})^{2}
+\quad\text{ただし}\quad
+\bar{\tilde{\boldsymbol{x}}}
+\coloneqq\frac{1}{n}\sum_{i=1}^n\tilde{\boldsymbol{x}}_{i}
+\end{equation*}\]</span>を制約条件<span class="math inline">\(\|\boldsymbol{a}\|=1\)</span>の下で最大化するような<span class="math inline">\(\boldsymbol{a}\)</span>を選べばよい．前節と同様に，行列<span class="math inline">\(\boldsymbol{X}_{(-1)}\)</span>を<span class="math display">\[\begin{equation*}
+\boldsymbol{X}_{(-1)}
+=
+\begin{pmatrix}
+\tilde{\boldsymbol{x}}_{1}^\top-\bar{\tilde{\boldsymbol{x}}}^\top\\
+\vdots\\
+\tilde{\boldsymbol{x}}_n^\top-\bar{\tilde{\boldsymbol{x}}}^\top
+\end{pmatrix}
+\end{equation*}\]</span>で定義すれば，<span class="math inline">\(\boldsymbol{a}\)</span>は行列<span class="math inline">\(\boldsymbol{X}_{(-1)}^\top\boldsymbol{X}_{(-1)}\)</span>の最大固有値に対する固有ベクトルとなることがわかる．ここで，行列<span class="math inline">\(\boldsymbol{X}_{(-1)}\)</span>は以下のように書けることに注意する(<span class="math inline">\(E_{p}\)</span>は<span class="math inline">\(p\)</span>次単位行列): <span class="math display">\[\begin{equation*}
+\boldsymbol{X}_{(-1)}
+=\boldsymbol{X}-\boldsymbol{X}\boldsymbol{a}_{1}\boldsymbol{a}_{1}^\top
+=\boldsymbol{X}(E_{p}-\boldsymbol{a}_{1}\boldsymbol{a}_{1}^\top).
+\end{equation*}\]</span> 従って，<span class="math display">\[\begin{equation*}
+\boldsymbol{X}_{(-1)}^\top\boldsymbol{X}_{(-1)}
+=(E_{p}-\boldsymbol{a}_{1}\boldsymbol{a}_{1}^\top)
+\boldsymbol{X}^\top\boldsymbol{X}
+(E_{p}-\boldsymbol{a}_{1}\boldsymbol{a}_{1}^\top)
+\end{equation*}\]</span>であるから，条件<a href="#eq-onb" class="quarto-xref"><span>15.1</span></a>より<span class="math display">\[\begin{equation*}
+\boldsymbol{X}_{(-1)}^\top\boldsymbol{X}_{(-1)}\boldsymbol{a}_{1}
+=\boldsymbol{0},\quad
+\boldsymbol{X}_{(-1)}^\top\boldsymbol{X}_{(-1)}\boldsymbol{a}_{j}
+=\lambda_{j}\boldsymbol{a}_{j}\quad(j=2,\dots,p)
+\end{equation*}\]</span>が成り立つ．これは<span class="math inline">\(0,\lambda_2,\dotsc,\lambda_{p}\)</span>が<span class="math inline">\(\boldsymbol{X}_{(-1)}^\top\boldsymbol{X}_{(-1)}\)</span>の固有値であり，<span class="math inline">\(\boldsymbol{a}_{1},\dots,\boldsymbol{a}_{p}\)</span>がそれぞれに対する固有ベクトルであることを意味する．従って，<span class="math inline">\(\boldsymbol{X}_{(-1)}^\top\boldsymbol{X}_{(-1)}\)</span>の最大固有値は<span class="math inline">\(\lambda_2\)</span>であり，求めるべきベクトルは<span class="math inline">\(\boldsymbol{a}_2\)</span>である．前節と同様に，<span class="math inline">\(\boldsymbol{a}_2\)</span>を<strong>第2主成分方向</strong>または<strong>第2主成分負荷量</strong>と呼び，得られた特徴量<span class="math inline">\(\boldsymbol{a}_2\cdot\boldsymbol{x}_{i}\)</span> <span class="math inline">\((i=1,\dots,n)\)</span>を<strong>第2主成分(得点)</strong> (second principal component (score))と呼ぶ．</p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;「対称行列は直交行列によって対角化できる (参考文献<span class="citation" data-cites="二木1999">(<a href="#ref-二木1999" role="doc-biblioref">二木昭人 1999年</a>)</span>系5.4.6)」という事実の言い換えである．参考文献<span class="citation" data-cites="佐竹1973">(<a href="#ref-佐竹1973" role="doc-biblioref">佐竹一郎 1973年</a>)</span>のIV章定理4’を参照すること.</p></div></div><p>同様の議論を繰り返すことによって，<span class="math inline">\(k\)</span>番目の特徴量として<strong>第<span class="math inline">\(k\)</span>主成分(得点)</strong> (<span class="math inline">\(k\)</span>-th principal component (score))<span class="math inline">\(\boldsymbol{a}_{k}\cdot\boldsymbol{x}_{i}\)</span> <span class="math inline">\((i=1,\dots,n)\)</span>を用いることが自然である．<span class="math inline">\(\boldsymbol{a}_{k}\)</span>は<strong>第<span class="math inline">\(k\)</span>主成分方向</strong>または<strong>第<span class="math inline">\(k\)</span>主成分負荷量</strong> (<span class="math inline">\(k\)</span>-th principal component loading)と呼ばれる．</p>
+</section>
+<section id="rでの実行" class="level3 page-columns page-full" data-number="15.2.3">
+<h3 data-number="15.2.3" class="anchored" data-anchor-id="rでの実行"><span class="header-section-number">15.2.3</span> Rでの実行</h3>
+<p>Rには主成分分析を実行するための関数として，関数<code>prcomp()</code>および関数<code>princomp()</code>が用意されている．前者と後者には計算法に若干の違いがあり，一般には前者の方が数値計算の観点からみると優れている(後者はS言語との互換性を重視した実装となっている)．従って以下では関数<code>prcomp()</code>を利用する．</p>
+<div id="fig-pca-toy" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-pca-toy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap03-p1.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">分析結果の図示の一例</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-pca-toy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;15.2: 人工データによる主成分分析の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>pca-toy.r</code> (図<a href="#fig-pca-toy" class="quarto-xref"><span>15.2</span></a> 参照)</p>
+<p>主成分分析</p>
+<p>人工データ(2次元)による例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="co"># データ数</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>(a <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>)<span class="sc">/</span><span class="fu">sqrt</span>(<span class="dv">5</span>)) <span class="co"># 主成分方向(単位ベクトル)の設定</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.4472136 0.8944272</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">runif</span>(n,<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>) <span class="sc">%o%</span> a <span class="sc">+</span> <span class="fu">rnorm</span>(<span class="dv">2</span><span class="sc">*</span>n, <span class="at">sd=</span><span class="fl">0.5</span>) <span class="co"># データ</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>aのスカラー倍に正規乱数がのった形となっており</p>
+<p>a方向に本質的な情報が集約されていることがわかる</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(x) <span class="co"># データの一部を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>            [,1]         [,2]
+[1,] -0.06333718  0.013876540
+[2,]  0.24359457  0.900257025
+[3,] -0.10284874  0.003274257
+[4,]  1.02688232  0.180974057
+[5,]  0.28108042  0.728205528
+[6,]  0.35176868 -0.953130915</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="at">pch=</span><span class="dv">4</span>, <span class="at">col=</span><span class="st">"blue"</span>, <span class="at">asp=</span><span class="dv">1</span>, <span class="co"># 散布図</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab=</span><span class="fu">expression</span>(x[<span class="dv">1</span>]), <span class="at">ylab=</span><span class="fu">expression</span>(x[<span class="dv">2</span>])) </span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="dv">0</span>, a[<span class="dv">2</span>]<span class="sc">/</span>a[<span class="dv">1</span>], <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># 主成分方向の図示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>主成分方向の推定</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>(est <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(x)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Standard deviations (1, .., p=2):
+[1] 0.7128168 0.4951924
+
+Rotation (n x k) = (2 x 2):
+            PC1        PC2
+[1,] -0.4178880 -0.9084985
+[2,] -0.9084985  0.4178880</code></pre>
+<p>第１主成分方向がaに非常に近い (符号は反対)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="dv">0</span>, est<span class="sc">$</span>rotation[<span class="dv">2</span>,<span class="dv">1</span>]<span class="sc">/</span>est<span class="sc">$</span>rotation[<span class="dv">1</span>,<span class="dv">1</span>], <span class="co"># 図示</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>          <span class="at">col=</span><span class="st">"orange"</span>, <span class="at">lty=</span><span class="st">"dotted"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>主成分得点の計算</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">predict</span>(est))      <span class="co"># 主成分得点の一部を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>             PC1         PC2
+[1,]  0.00662939  0.03566866
+[2,] -0.92690909  0.12722940
+[3,]  0.03277296  0.06713429
+[4,] -0.60076814 -0.88496612
+[5,] -0.78626545  0.02127530
+[6,]  0.71168648 -0.74555525</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>pc1 <span class="ot">&lt;-</span> <span class="fu">predict</span>(est)[,<span class="dv">1</span>] <span class="co"># 第１主成分得点の取得</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(pc1 <span class="sc">%o%</span> est<span class="sc">$</span>rotation[,<span class="dv">1</span>], <span class="co"># 図示</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">pch=</span><span class="dv">18</span>, <span class="at">col=</span><span class="st">"purple"</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>固有値分解との比較</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>(eig <span class="ot">&lt;-</span> <span class="fu">eigen</span>(<span class="fu">crossprod</span>(<span class="fu">scale</span>(x,<span class="at">scale=</span><span class="cn">FALSE</span>)))) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>eigen() decomposition
+$values
+[1] 50.30267 24.27634
+
+$vectors
+          [,1]       [,2]
+[1,] 0.4178880 -0.9084985
+[2,] 0.9084985  0.4178880</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>est<span class="sc">$</span>rotation <span class="co"># 主成分負荷量</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>            PC1        PC2
+[1,] -0.4178880 -0.9084985
+[2,] -0.9084985  0.4178880</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>eig<span class="sc">$</span>vectors  <span class="co"># 固有ベクトル(符号を除いて主成分負荷量と一致)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>          [,1]       [,2]
+[1,] 0.4178880 -0.9084985
+[2,] 0.9084985  0.4178880</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>est<span class="sc">$</span>sdev               <span class="co"># 主成分の標準偏差</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.7128168 0.4951924</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sqrt</span>(eig<span class="sc">$</span>values<span class="sc">/</span>(n<span class="dv">-1</span>)) <span class="co"># 固有値と主成分の標準偏差の関係</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.7128168 0.4951924</code></pre>
+<div id="fig-pca-real" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-pca-real-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap03-p2.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">各変数の分布</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap03-p3.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">変数の散布図</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap03-p4.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">第1主成分得点とratingの関係</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap03-p5.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">総務省データの各変数の分布</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-pca-real-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;15.3: 実データでの主成分分析の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>pca-real.r</code> (図<a href="#fig-pca-real" class="quarto-xref"><span>15.3</span></a> 参照)</p>
+<p>主成分分析</p>
+<p>datasets::attitude による例</p>
+<p>ある金融機関における30の部署の事務職員への</p>
+<p>管理者の態度に関するアンケート調査</p>
+<p>以下の7つの質問に対する好意的な回答の百分率</p>
+<p>rating: 全体的な評価</p>
+<p>complaints: 職員の苦情への対処</p>
+<p>privileges: えこひいきしていないか</p>
+<p>learning: 学習の機会はあるか</p>
+<p>raises: 仕事にみあった昇給をしているか</p>
+<p>critical: 批判的すぎないか</p>
+<p>advance: 昇進の機会はあるか</p>
+<p>データの図示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(attitude, <span class="at">col=</span><span class="st">"green"</span>)     <span class="co"># 箱ひげ図</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(attitude, <span class="at">pch=</span><span class="dv">4</span>, <span class="at">col=</span><span class="st">"red"</span>) <span class="co"># 散布図</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データの整形: ratingは全体の特徴量に相当するので除外</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">subset</span>(attitude, <span class="at">select=</span><span class="sc">-</span>rating) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>主成分分析</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(mydata) </span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>est<span class="sc">$</span>rotation <span class="co"># 各主成分方向を列ベクトルとする行列</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>                 PC1         PC2        PC3        PC4
+complaints 0.5416077  0.43545089 -0.3992124  0.3334014
+privileges 0.4385746  0.32538210  0.1034507 -0.8197242
+learning   0.4681789 -0.03909117  0.4250002  0.3072272
+raises     0.4249311 -0.23035630 -0.1128799  0.2407430
+critical   0.1591573 -0.55995951 -0.6746707 -0.2332684
+advance    0.2987048 -0.57996742  0.4258872 -0.1006769
+                  PC5         PC6
+complaints -0.2124872  0.44873797
+privileges  0.0134477 -0.13765240
+learning    0.7088962 -0.04162848
+raises     -0.3737876 -0.74562279
+critical    0.3755895  0.10223589
+advance    -0.4139444  0.45994304</code></pre>
+<p>主成分方向から読み取れること:</p>
+<p>第1: 全変数の符号が同じ，全体の傾向を表す方向</p>
+<p>第2: 正の向きに管理者の能力，負の向きに職員の待遇</p>
+<p>第3: 正の向きにポジティブ，負の向きにネガティブな項目</p>
+<p>主成分得点の計算</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>pc <span class="ot">&lt;-</span> <span class="fu">predict</span>(est) </span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(pc) <span class="co"># 一部を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>         PC1        PC2        PC3         PC4
+1 -24.909261 -23.652930 -13.882809  3.32362046
+2  -3.212328  -2.726829   2.919654 -0.23572835
+3  22.407622  -6.023068  -1.154227 -7.56573062
+4 -15.320742  -1.967673 -11.792944 -1.32589237
+5  17.172220  -2.915145  -4.701811  3.61325655
+6 -25.173052  16.146072  13.727144  0.07139001
+        PC5       PC6
+1 -2.332185  2.328505
+2 -2.890338  2.133129
+3  6.306272 -6.043048
+4  4.742095  5.117589
+5  3.474427  2.285034
+6 -8.362592 -2.936238</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(attitude<span class="sc">$</span>rating <span class="sc">~</span> pc[,<span class="dv">1</span>], <span class="co"># ratingと第1主成分</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab=</span><span class="st">"PC1"</span>, <span class="at">ylab=</span><span class="st">"rating"</span>, <span class="at">pch=</span><span class="dv">4</span>, <span class="at">col=</span><span class="st">"blue"</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>上と同じ分析を別の書き方で実行</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prcomp</span>( <span class="sc">~</span> . <span class="sc">-</span> rating, <span class="at">data=</span>attitude) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Standard deviations (1, .., p=6):
+[1] 20.699356 10.727851  9.465937  8.938540  6.292552
+[6]  4.895626
+
+Rotation (n x k) = (6 x 6):
+                 PC1         PC2        PC3        PC4
+complaints 0.5416077  0.43545089 -0.3992124  0.3334014
+privileges 0.4385746  0.32538210  0.1034507 -0.8197242
+learning   0.4681789 -0.03909117  0.4250002  0.3072272
+raises     0.4249311 -0.23035630 -0.1128799  0.2407430
+critical   0.1591573 -0.55995951 -0.6746707 -0.2332684
+advance    0.2987048 -0.57996742  0.4258872 -0.1006769
+                  PC5         PC6
+complaints -0.2124872  0.44873797
+privileges  0.0134477 -0.13765240
+learning    0.7088962 -0.04162848
+raises     -0.3737876 -0.74562279
+critical    0.3755895  0.10223589
+advance    -0.4139444  0.45994304</code></pre>
+<p>変数の正規化: 各変数をその標準偏差で割る．結果は変わる．</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prcomp</span>(mydata, <span class="at">scale.=</span><span class="cn">TRUE</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Standard deviations (1, .., p=6):
+[1] 1.7802312 1.0031684 0.8734465 0.7433145 0.5632464
+[6] 0.4379022
+
+Rotation (n x k) = (6 x 6):
+                 PC1        PC2          PC3
+complaints 0.4393752 -0.3126424  0.445166951
+privileges 0.3947108 -0.3087507  0.217413750
+learning   0.4614010 -0.2170870 -0.271981397
+raises     0.4926576  0.1155323  0.005604908
+critical   0.2248130  0.8022474  0.457245609
+advance    0.3808011  0.3207060 -0.686643142
+                   PC4         PC5         PC6
+complaints -0.31601946  0.19152122  0.61194923
+privileges  0.81484689  0.03768625 -0.19029420
+learning   -0.22479562 -0.77564752 -0.11767060
+raises     -0.36510795  0.46036381 -0.63140375
+critical    0.09994698 -0.28887525  0.05784728
+advance     0.20574245  0.25472836  0.41646475</code></pre>
+<p>各変数のばらつきに大きな違いがある場合</p>
+<p>ばらつきが大きい変数の効果を重視してしまうことになるため</p>
+<p>全変数を同等に扱う必要がある</p>
+<p>総務省統計局の統計データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="do">## http://www.stat.go.jp/data/shihyou/naiyou.htm</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>社会生活統計指標－都道府県の指標－</p>
+<p>2017 社会生活統計指標 2017年2月17日公表</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="do">## http://www.e-stat.go.jp/SG1/estat/List.do?bid=000001083999&amp;cycode=0</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="do">## 1. Ratio of forest area</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>森林面積割合 [2014; %]</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="do">## 2. Gross agricultural product per agricultural worker</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>就業者１人当たり農業産出額(販売農家）[2014; 万円]</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="do">## 3. Percentage distribution by prefecture</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>全国総人口に占める人口割合 [2015; %]</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="do">## 4. Land productivity</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>土地生産性（耕地面積１ヘクタール当たり）[2014; 万円]</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="do">## 5. Annual sales of commercial goods</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>商業年間商品販売額［卸売業＋小売業］（事業所当たり）</p>
+<p>[2013; 百万円]</p>
+<p>データの読み込み</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">file=</span><span class="st">"data/japan-living.csv"</span>,</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">row.names=</span><span class="dv">1</span>, <span class="at">header=</span><span class="cn">TRUE</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(mydata) <span class="co"># データの一部を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>         Ratio.of.forest.area
+Hokkaido                 67.9
+Aomori                   63.8
+Iwate                    74.9
+Miyagi                   55.9
+Akita                    70.5
+Yamagata                 68.7
+         Gross.agricultural.product
+Hokkaido                     1150.6
+Aomori                        444.7
+Iwate                         334.3
+Miyagi                        299.9
+Akita                         268.7
+Yamagata                      396.3
+         Percentage.distribution.by.prefecture
+Hokkaido                                  4.23
+Aomori                                    1.03
+Iwate                                     1.01
+Miyagi                                    1.84
+Akita                                     0.81
+Yamagata                                  0.88
+         Land.productivity
+Hokkaido              96.8
+Aomori               186.0
+Iwate                155.2
+Miyagi               125.3
+Akita                 98.5
+Yamagata             174.1
+         Annual.sales.of.commercial.goods
+Hokkaido                            283.3
+Aomori                              183.0
+Iwate                               179.4
+Miyagi                              365.9
+Akita                               153.3
+Yamagata                            157.5</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(mydata, <span class="at">col=</span><span class="st">"green"</span>) <span class="co"># 変数のばらつきに大きな違い</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>(est <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(mydata,<span class="at">scale=</span><span class="cn">TRUE</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Standard deviations (1, .., p=5):
+[1] 1.5903931 1.0698965 0.8195653 0.7076020 0.3918975
+
+Rotation (n x k) = (5 x 5):
+                                             PC1
+Ratio.of.forest.area                  -0.4871498
+Gross.agricultural.product             0.1339190
+Percentage.distribution.by.prefecture  0.5851294
+Land.productivity                      0.3547649
+Annual.sales.of.commercial.goods       0.5258481
+                                             PC2
+Ratio.of.forest.area                   0.1045813
+Gross.agricultural.product             0.8115056
+Percentage.distribution.by.prefecture -0.1511042
+Land.productivity                      0.4851374
+Annual.sales.of.commercial.goods      -0.2689436
+                                              PC3
+Ratio.of.forest.area                  -0.45748795
+Gross.agricultural.product             0.47912767
+Percentage.distribution.by.prefecture  0.04467249
+Land.productivity                     -0.74167904
+Annual.sales.of.commercial.goods      -0.09517368
+                                             PC4
+Ratio.of.forest.area                   0.6859649
+Gross.agricultural.product             0.3045447
+Percentage.distribution.by.prefecture  0.1640953
+Land.productivity                     -0.2897485
+Annual.sales.of.commercial.goods       0.5708093
+                                              PC5
+Ratio.of.forest.area                  -0.26815060
+Gross.agricultural.product             0.03483694
+Percentage.distribution.by.prefecture -0.77837539
+Land.productivity                      0.06885892
+Annual.sales.of.commercial.goods       0.56238052</code></pre>
+<p>主成分方向から読み取れること:</p>
+<p>第1: 人の多さに関する成分(正の向きほど人が多い)</p>
+<p>第2: 農業生産力に関する成分(正の向きほど高い)</p>
+</section>
+</section>
+<section id="分析の評価" class="level2 page-columns page-full" data-number="15.3">
+<h2 data-number="15.3" class="anchored" data-anchor-id="分析の評価"><span class="header-section-number">15.3</span> 分析の評価</h2>
+<section id="寄与率" class="level3 page-columns page-full" data-number="15.3.1">
+<h3 data-number="15.3.1" class="anchored" data-anchor-id="寄与率"><span class="header-section-number">15.3.1</span> 寄与率</h3>
+<p>構成した主成分が元のデータがもっていた情報をどの程度保持しているかを評価する方法の1つとして，回帰分析の場合と同様に，その主成分のばらつき(分散)がもとのデータのばらつき(分散)をどの程度説明できているか評価する方法がある．第<span class="math inline">\(k\)</span>主成分に対しては，これは<span class="math display">\[\begin{equation*}
+\frac{\frac{1}{n-1}\sum_{i=1}^{n}
+(\boldsymbol{a}_{k}\cdot\boldsymbol{x}_{i}
+-\boldsymbol{a}_{k}\cdot\bar{\boldsymbol{x}})^{2}}
+{\frac{1}{n-1}\sum_{i=1}^{n}\|\boldsymbol{x}_{i}-\bar{\boldsymbol{x}}\|^{2}}
+\end{equation*}\]</span>を計算することに相当する．この量を第<span class="math inline">\(k\)</span>主成分の<strong>寄与率</strong> (proportion of variance)と呼ぶ．<span class="math inline">\(\boldsymbol{a}_{k}\cdot\boldsymbol{x}_{i}-\boldsymbol{a}_{k}\cdot\bar{\boldsymbol{x}}\)</span>が(列)ベクトル<span class="math inline">\(\boldsymbol{X}\boldsymbol{a}\)</span>の第<span class="math inline">\(i\)</span>成分に対応することと，列ベクトル<span class="math inline">\(\boldsymbol{v}\)</span>に対して<span class="math inline">\(\|\boldsymbol{v}\|^{2}=\boldsymbol{v}^\top\boldsymbol{v}\)</span>が成り立つことに注意すれば，<span class="math display">\[\begin{equation*}
+\sum_{i=1}^{n}(\boldsymbol{a}_{k}\cdot\boldsymbol{x}_{i}
+-\boldsymbol{a}_{k}\cdot\bar{\boldsymbol{x}})^{2}
+=\|\boldsymbol{X}\boldsymbol{a}_{k}\|^{2}
+=\boldsymbol{a}_{k}^\top\boldsymbol{X}^\top\boldsymbol{X}\boldsymbol{a}_{k}
+=\lambda_{k}\boldsymbol{a}_{k}^\top\boldsymbol{a}_{k}
+=\lambda_{k}\|\boldsymbol{a}_{k}\|^{2}
+=\lambda_{k}
+\end{equation*}\]</span>を得る．さらに，<span class="math inline">\(\|\boldsymbol{x}_{i}-\bar{\boldsymbol{x}}\|^{2}\)</span>が行列<span class="math inline">\(\boldsymbol{X}\boldsymbol{X}^\top\)</span>の第<span class="math inline">\(i\)</span>対角成分であることと，直交行列<span class="math inline">\(A\)</span>を<span class="math inline">\(A=(\boldsymbol{a}_{1},\dots,\boldsymbol{a}_{p})\)</span>で定義すれば，<span class="math display">\[\begin{equation*}
+A^\top\boldsymbol{X}\boldsymbol{X}A
+=
+\begin{pmatrix}
+\lambda_{1} &amp; &amp; \\
+&amp; \ddots &amp; \\
+&amp; &amp; \lambda_{p}
+\end{pmatrix}
+\end{equation*}\]</span>と対角化されることに注意すれば，<span class="math display">\[\begin{align*}
+\sum_{i=1}^{n}\|\boldsymbol{x}_{i}-\bar{\boldsymbol{x}}\|^{2}
+&amp;=\mathrm{tr}(\boldsymbol{X}\boldsymbol{X}^\top)
+=\mathrm{tr}(\boldsymbol{X}^\top\boldsymbol{X})
+=\mathrm{tr}(\boldsymbol{X}^\top\boldsymbol{X}E_{p})
+=\mathrm{tr}(\boldsymbol{X}^\top\boldsymbol{X}AA^\top)\\
+&amp;=\mathrm{tr}(A^\top\boldsymbol{X}^\top\boldsymbol{X}A)
+=\sum_{l=1}^p\lambda_l
+\end{align*}\]</span>が成り立つ．ここで，積<span class="math inline">\(BC\)</span>および<span class="math inline">\(CB\)</span>が定義されるような行列<span class="math inline">\(B,C\)</span>に対して<span class="math inline">\(\mathrm{tr}(BC)=\mathrm{tr}(CB)\)</span>が成り立つことを用いた．以上より，第<span class="math inline">\(k\)</span>主成分の寄与率は, <span class="math display">\[\begin{equation*}
+\frac{\lambda_{k}}{\sum_{l=1}^p\lambda_l}
+\end{equation*}\]</span> で計算される．第1主成分から第<span class="math inline">\(k\)</span>主成分までを特徴量として用いた際に説明できるデータのばらつきの割合は第<span class="math inline">\(k\)</span>主成分までの<strong>累積寄与率</strong> (cumulative proportion)と呼ばれ，第1主成分の寄与率から第<span class="math inline">\(k\)</span>主成分の寄与率までの総和として計算される: <span class="math display">\[\begin{equation*}
+\frac{\sum_{l=1}^k\lambda_l}{\sum_{l=1}^p\lambda_l}.
+\end{equation*}\]</span> 累積寄与率はいくつの主成分を用いるべきかの基準として用いられる．一般に，累積寄与率が80%程度の主成分を使って分析を行うことが多い.</p>
+<p>Rでは，寄与率および累積寄与率は，関数<code>prcomp()</code>のアウトプットに関数<code>summary()</code>を適用することで計算できる.</p>
+<div id="fig-pca-summary" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-pca-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap03-p6.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">attitudeデータのスクリープロット</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap03-p7.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">総務省データのスクリープロット</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-pca-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;15.4: 主成分分析の評価の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>pca-summary.r</code> (図<a href="#fig-pca-summary" class="quarto-xref"><span>15.4</span></a> 参照)</p>
+<p>主成分分析の評価</p>
+<p>datasets::attitude による例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">prcomp</span>( <span class="sc">~</span> . <span class="sc">-</span> rating, <span class="at">data=</span>attitude) </span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(est) <span class="co"># 第3主成分までの累積寄与率が80%を超える</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Importance of components:
+                           PC1     PC2    PC3    PC4
+Standard deviation     20.6994 10.7279 9.4659 8.9385
+Proportion of Variance  0.5517  0.1482 0.1154 0.1029
+Cumulative Proportion   0.5517  0.6999 0.8153 0.9182
+                           PC5     PC6
+Standard deviation     6.29255 4.89563
+Proportion of Variance 0.05099 0.03086
+Cumulative Proportion  0.96914 1.00000</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(est)    <span class="co"># スクリープロット(各主成分の分散の棒グラフ)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>総務省統計局の統計データによる例</p>
+<p>データの読み込み</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">file=</span><span class="st">"data/japan-living.csv"</span>,</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">row.names=</span><span class="dv">1</span>, <span class="at">header=</span><span class="cn">TRUE</span>)</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(mydata, <span class="at">scale.=</span><span class="cn">TRUE</span>) <span class="co"># データを正規化</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(est) <span class="co"># 第3主成分までの累積寄与率が80%を超える</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Importance of components:
+                          PC1    PC2    PC3    PC4
+Standard deviation     1.5904 1.0699 0.8196 0.7076
+Proportion of Variance 0.5059 0.2289 0.1343 0.1001
+Cumulative Proportion  0.5059 0.7348 0.8691 0.9693
+                           PC5
+Standard deviation     0.39190
+Proportion of Variance 0.03072
+Cumulative Proportion  1.00000</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(est)    <span class="co"># スクリープロット</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="バイプロット" class="level3 page-columns page-full" data-number="15.3.2">
+<h3 data-number="15.3.2" class="anchored" data-anchor-id="バイプロット"><span class="header-section-number">15.3.2</span> バイプロット</h3>
+<p><a href="#sec-general" class="quarto-xref"><span> 15.2.2</span></a>節の記号の下，<span class="math inline">\(q=\min\{n,p\}\)</span>として，<span class="math inline">\(D\)</span>を<span class="math inline">\(\sqrt{\lambda_{1}},\dots,\sqrt{\lambda_q}\)</span>を対角成分とする対角行列，<span class="math inline">\(V=(\boldsymbol{a}_{1},\dots,\boldsymbol{a}_q)\)</span>とおけば，行列<span class="math inline">\(\boldsymbol{X}\)</span>の特異値分解は以下のように書けることが知られている<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>: <span class="math display">\[\begin{equation*}
+\boldsymbol{X}=UDV^\top.
+\end{equation*}\]</span> ただし，<span class="math inline">\(U\)</span>は<span class="math inline">\((n,q)\)</span>行列で<span class="math inline">\(U^\top U=E_q\)</span>を満たすものである(<span class="math inline">\(E_q\)</span>は<span class="math inline">\(q\)</span>次単位行列)．このとき，<span class="math inline">\(U\)</span>の列ベクトルを<span class="math inline">\(\boldsymbol{u}_{1},\dots,\boldsymbol{u}_q\)</span>とすれば，上の式は，<span class="math display">\[\begin{equation*}
+\boldsymbol{X}
+=\sum_{k=1}^q\boldsymbol{u}_{k}\sqrt{\lambda}_{k}\boldsymbol{v}_{k}^\top
+\end{equation*}\]</span>と書き直せる．この関係を用いると，第<span class="math inline">\(k\)</span>主成分方向と第<span class="math inline">\(l\)</span>主成分方向を用いた行列<span class="math inline">\(\boldsymbol{X}\)</span>の近似<span class="math inline">\(X'\)</span>として<span class="math display">\[\begin{equation*}
+X'=\boldsymbol{u}_{k}\sqrt{\lambda}_{k}\boldsymbol{v}_{k}^\top
++\boldsymbol{u}_{k}\sqrt{\lambda}_{k}\boldsymbol{v}_{k}^\top
+\end{equation*}\]</span>を考えることができる．</p>
+<div class="no-row-height column-margin column-container"><div id="fn2"><p><sup>2</sup>&nbsp;例えば<span class="citation" data-cites="HornJohnson1990">(<a href="#ref-HornJohnson1990" role="doc-biblioref">Horn と Johnson 1990年</a>)</span>の Theorem 7.3.2参照.</p></div></div><p>関連がある2枚の散布図を1つの画面に表示する散布図を<strong>バイプロット</strong> (biplot)という．主成分分析では，得られた主成分の意味を解釈するために，主成分方向の散布図と主成分の散布図を対応づけて分析を進める場合が多い．より具体的には，2つの主成分方向<span class="math inline">\(\boldsymbol{a}_{k}=(a_{1k},\dots,a_{pk})^\top\)</span>と<span class="math inline">\(\boldsymbol{a}_l=(a_{1l},\dots,a_{pl})^\top\)</span>に着目する．主成分方向の散布図とは点<span class="math inline">\(\{(a_{jk},a_{jl})\}_{j=1}^p\)</span>の散布図であり，各変数が着目した主成分方向にどれだけの変動成分をもつかを図示している(主成分分析ではこれらの点を対応するベクトルで描画することが多い)．一方で，主成分の散布図とは本質的に点<span class="math inline">\(\{(\boldsymbol{a}_{k}\cdot(\boldsymbol{x}_{i}-\bar{\boldsymbol{x}}), \boldsymbol{a}_l\cdot(\boldsymbol{x}_{i}-\bar{\boldsymbol{x}})\}_{i=1}^n\)</span>の散布図であり，各サンプルが着目した主成分方向にどれだけの変動成分をもつかを図示している．</p>
+<p>Rでは，関数<code>prcomp()</code>のアウトプットに関数<code>biplot()</code>を適用することでバイプロットを描画できる．</p>
+<div id="fig-pca-biplot" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-pca-biplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap03-p8.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">バイプロット (第1,2成分)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap03-p9.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">バイプロット (第2,3成分)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap03-p10.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">ggplotを用いたバイプロット (第1,2成分)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap03-p11.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">ggplotを用いたバイプロット (第2,3成分)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-pca-biplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;15.5: 主成分分析の視覚化．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>pca-biplot.r</code> (図<a href="#fig-pca-biplot" class="quarto-xref"><span>15.5</span></a> 参照)</p>
+<p>主成分分析の視覚化</p>
+<p>総務省統計局の統計データによる例</p>
+<p>データの読み込み</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">file=</span><span class="st">"data/japan-living.csv"</span>,</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">row.names=</span><span class="dv">1</span>, <span class="at">header=</span><span class="cn">TRUE</span>)</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>est <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(mydata, <span class="at">scale=</span><span class="cn">TRUE</span>)      <span class="co"># 主成分分析の実行</span></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a><span class="fu">biplot</span>(est, <span class="co"># バイプロット(第1 vs 第2主成分;既定値)</span></span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">cex=</span><span class="fu">c</span>(<span class="fl">0.6</span>, <span class="fl">0.7</span>), <span class="at">scale=</span><span class="dv">0</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>第1主成分方向の正の向きには大都市をもつ県が集中</p>
+<p>人口割合, 商品販売額および森林面積割合は</p>
+<p>１人当たり農業産出額とほぼ直交しており</p>
+<p>両者に関連はあまりないといえそう</p>
+<p>第2主成分方向の正の向きには</p>
+<p>１人当たり農業産出額の上位県が集中</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>gross <span class="ot">&lt;-</span> <span class="fu">setNames</span>(mydata<span class="sc">$</span>Gross.agricultural.product,</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">row.names</span>(mydata))</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">sort</span>(gross,<span class="at">decreasing=</span><span class="cn">TRUE</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Hokkaido  Miyazaki Kagoshima     Chiba     Gumma 
+  1150.6     739.1     736.5     565.5     530.6 
+ Ibaraki 
+   479.0 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">biplot</span>(est,<span class="at">choices=</span><span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">3</span>), <span class="co"># バイプロット(第2 vs 第3主成分)</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">cex=</span><span class="fu">c</span>(<span class="fl">0.6</span>, <span class="fl">0.7</span>), <span class="at">scale=</span><span class="dv">0</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>第3主成分方向の負の向きには土地生産性の上位県が集中</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>land <span class="ot">&lt;-</span> <span class="fu">setNames</span>(mydata<span class="sc">$</span>Land.productivity,</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>                 <span class="fu">row.names</span>(mydata))</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">sort</span>(land,<span class="at">decreasing=</span><span class="cn">TRUE</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Miyazaki     Tokyo  Kanagawa     Aichi Kagoshima 
+   487.7     404.7     396.4     388.9     351.2 
+   Kochi 
+   339.9 </code></pre>
+<p>北海道の土地生産性は低い</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">sort</span>(land))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Hokkaido    Akita   Toyama    Fukui    Shiga Ishikawa 
+    96.8     98.5     98.5     98.5    104.9    112.0 </code></pre>
+<p>パッケージggfortifyによるバイプロット</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a><span class="do">## install.packages("ggfortify") # 必要であればインストール</span></span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(ggfortify) <span class="co"># パッケージのロード</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>バイプロット(第1 vs 第2主成分)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(est, <span class="at">shape=</span><span class="cn">FALSE</span>, <span class="at">label=</span><span class="cn">TRUE</span>, <span class="at">loadings=</span><span class="cn">TRUE</span>, </span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">loadings.label=</span><span class="cn">TRUE</span>,<span class="at">label.size=</span><span class="dv">3</span>, <span class="at">scale=</span><span class="dv">0</span>, </span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">loadings.label.size=</span><span class="dv">4</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>バイプロット(第2 vs 第3主成分)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(est, <span class="at">shape=</span><span class="cn">FALSE</span>, <span class="at">label=</span><span class="cn">TRUE</span>, <span class="at">loadings=</span><span class="cn">TRUE</span>, </span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">loadings.label=</span><span class="cn">TRUE</span>,<span class="at">label.size=</span><span class="dv">3</span>, <span class="at">scale=</span><span class="dv">0</span>, </span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>         <span class="at">loadings.label.size=</span><span class="dv">4</span>, <span class="at">x=</span><span class="dv">2</span>, <span class="at">y=</span><span class="dv">3</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="補遺" class="level2 page-columns page-full" data-number="15.4">
+<h2 data-number="15.4" class="anchored" data-anchor-id="補遺"><span class="header-section-number">15.4</span> 補遺</h2>
+<section id="参考文献" class="level3" data-number="15.4.1">
+<h3 data-number="15.4.1" class="anchored" data-anchor-id="参考文献"><span class="header-section-number">15.4.1</span> 参考文献</h3>
+<ul>
+<li>二木昭人 (1999)．基礎講義線形代数学．培風館．</li>
+<li>佐竹一郎 (1973)．線型代数学．裳華房．</li>
+<li>Horn, Roger A.，Johnson, Charles R. (1990)．Matrix Analysis．Cambridge University Press．</li>
+<li>James, Gareth，Witten, Daniela，Hastie, Trevor，Tibshirani, Robert (2013)．An Introduction to Statistical Learning with Applications in R．Springer．</li>
+<li>金明哲 (2017)．Rによるデータサイエンス(第2版)．森北出版．</li>
+<li>杉浦光夫 (1980)．解析入門I．東京大学出版会．</li>
+<li>杉浦光夫 (1985)．解析入門II．東京大学出版会．</li>
+</ul>
+</section>
+<section id="sec-ch6-supp1" class="level3 page-columns page-full" data-number="15.4.2">
+<h3 data-number="15.4.2" class="anchored" data-anchor-id="sec-ch6-supp1"><span class="header-section-number">15.4.2</span> 主成分分析の計算法の詳細(<span class="math inline">\(d=1\)</span>の場合)</h3>
+<p><span class="math inline">\(f(\boldsymbol{a})\)</span>は連続関数であり，また集合<span class="math inline">\(\{\boldsymbol{a}\in\mathbb{R}^p:\|\boldsymbol{a}\|=1\}\)</span>はコンパクト(有界閉集合)であるから，この最大化問題は解をもつ．<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> 更にLagrangeの乗数法から，求めるべき解はLagrange関数<span class="math display">\[\begin{equation*}
+L(\boldsymbol{a},\lambda)
+=f(\boldsymbol{a})+\lambda(1-\|\boldsymbol{a}\|^{2})
+\end{equation*}\]</span>の勾配を0にするベクトルである．<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> いま，<span class="math inline">\(\bar{\boldsymbol{x}}=(\bar{x}_{1},\dots,\bar{x}_{p})^\top\)</span>，すなわち<span class="math display">\[\begin{equation*}
+\bar{x}_{j}
+=\frac{1}{n}\sum_{i=1}^nx_{ij}\quad(j=1,\dotsc,p)
+\end{equation*}\]</span>と書くことにすると，<span class="math display">\[\begin{equation*}
+f(\boldsymbol{a})
+=\sum_{i=1}^n\left(\sum_{j=1}^pa_{j}(x_{ij}-\bar{x}_{j})\right)^{2}
+\end{equation*}\]</span>より，各<span class="math inline">\(j=1,\dotsc,p\)</span>について<span id="eq-derivl"><span class="math display">\[
+\begin{aligned}
+\frac{\partial L}{\partial a_{j}}(\boldsymbol{a},\lambda)
+&amp;=2\sum_{i=1}^n\left(\sum_{k=1}^pa_{k}(x_{ik}-\bar{x}_{k})\right)
+(x_{ij}-\bar{x}_{j})-2\lambda a_{j}\\
+&amp;=2\sum_{k=1}^p\left(\sum_{i=1}^n(x_{ij}-\bar{x}_{j})
+(x_{ik}-\bar{x}_{k})\right)a_{k}-2\lambda a_{j}
+\end{aligned}
+\tag{15.2}\]</span></span> が成り立つ．式<a href="#eq-derivl" class="quarto-xref"><span>15.2</span></a>の右辺第1項は<span class="math inline">\(p\)</span>次元ベクトル<span class="math inline">\(\boldsymbol{X}^\top\boldsymbol{X}\boldsymbol{a}\)</span>の第<span class="math inline">\(j\)</span>成分に等しいことがわかる．以上より，求めるべき<span class="math inline">\(\boldsymbol{a}\)</span>は，方程式<span id="eq-lagrange"><span class="math display">\[
+\boldsymbol{X}^\top\boldsymbol{X}\boldsymbol{a}
+=\lambda\boldsymbol{a}
+\tag{15.3}\]</span></span> の解となることがわかる．特に，<span class="math inline">\(\lambda\)</span>は<span class="math inline">\(p\)</span>次正方行列<span class="math inline">\(\boldsymbol{X}^\top\boldsymbol{X}\)</span>の固有値であり，<span class="math inline">\(\boldsymbol{a}\)</span>は<span class="math inline">\(\lambda\)</span>に対する固有ベクトルとなる．また，式<a href="#eq-lagrange" class="quarto-xref"><span>15.3</span></a>の両辺に左から<span class="math inline">\(\boldsymbol{a}^\top\)</span>をかけると，<span class="math display">\[\begin{equation*}
+\boldsymbol{a}^\top\boldsymbol{X}^\top\boldsymbol{X}\boldsymbol{a}
+=\lambda\boldsymbol{a}^\top\boldsymbol{a}=\lambda\|\boldsymbol{a}\|^{2}
+=\lambda
+\end{equation*}\]</span>を得る．ここで，<span class="math display">\[\begin{equation*}
+\boldsymbol{X}\boldsymbol{a}
+=((\boldsymbol{x}_{1}-\bar{\boldsymbol{x}})\cdot\boldsymbol{a},
+\dotsc,(\boldsymbol{x}_n-\bar{\boldsymbol{x}})\cdot\boldsymbol{a})^\top
+\end{equation*}\]</span>であることに注意すれば，<span class="math display">\[\begin{equation*}
+\boldsymbol{a}^\top\boldsymbol{X}^\top\boldsymbol{X}\boldsymbol{a}
+=(\boldsymbol{X}\boldsymbol{a})^\top\boldsymbol{X}\boldsymbol{a}
+=\|\boldsymbol{X}\boldsymbol{a}\|^{2}
+=f(\boldsymbol{a})
+\end{equation*}\]</span>を得る．このことから，<span class="math inline">\(f(\boldsymbol{a})\)</span>は行列<span class="math inline">\(\boldsymbol{X}^\top\boldsymbol{X}\)</span>の固有値となる．以上をまとめると，制約条件<span class="math inline">\(\|\boldsymbol{a}\|=1\)</span>の下で関数<span class="math inline">\(f(\boldsymbol{a})\)</span>を最大化するようなベクトル<span class="math inline">\(\boldsymbol{a}\)</span>は存在して次の性質をもつ:</p>
+<div class="no-row-height column-margin column-container"><div id="fn3"><p><sup>3</sup>&nbsp;参考文献<span class="citation" data-cites="杉浦1980">(<a href="#ref-杉浦1980" role="doc-biblioref">杉浦光夫 1980年</a>)</span>，I章定理7.3参照.</p></div><div id="fn4"><p><sup>4</sup>&nbsp;参考文献<span class="citation" data-cites="杉浦1985">(<a href="#ref-杉浦1985" role="doc-biblioref">杉浦光夫 1985年</a>)</span>，VI章定理3.1系参照.</p></div></div><ul>
+<li><span class="math inline">\(f(\boldsymbol{a})\)</span>は行列<span class="math inline">\(\boldsymbol{X}^\top\boldsymbol{X}\)</span>の固有値であり，<span class="math inline">\(\boldsymbol{a}\)</span>はこの固有値に対する固有ベクトルである．</li>
+</ul>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-HornJohnson1990" class="csl-entry" role="listitem">
+Horn, Roger A., と Charles R. Johnson. 1990年. <em>Matrix Analysis</em>. Cambridge University Press.
+</div>
+<div id="ref-二木1999" class="csl-entry" role="listitem">
+二木昭人. 1999年. <em>基礎講義 線形代数学</em>. 培風館.
+</div>
+<div id="ref-佐竹1973" class="csl-entry" role="listitem">
+佐竹一郎. 1973年. <em>線型代数学</em>. 裳華房.
+</div>
+<div id="ref-杉浦1980" class="csl-entry" role="listitem">
+杉浦光夫. 1980年. <em>解析入門I</em>. 東京大学出版会.
+</div>
+<div id="ref-杉浦1985" class="csl-entry" role="listitem">
+杉浦光夫. 1985年. <em>解析入門II</em>. 東京大学出版会.
+</div>
+</div>
+</section>
+</section>
+
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./part3_chap02.html" class="pagination-link" aria-label="回帰分析">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">回帰分析</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./part3_chap04.html" class="pagination-link" aria-label="判別分析">
+        <span class="nav-page-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

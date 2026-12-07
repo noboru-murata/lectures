@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>18&nbsp; 時系列解析 – 統計データ解析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./part3_chap05.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part3_chap01.html">多変量解析</a></li><li class="breadcrumb-item"><a href="./part3_chap06.html"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">時系列解析</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">統計データ解析</a> 
+        <div class="sidebar-tools-main">
+    <a href="./statistical_data_analysis.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">表紙</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">R言語の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Rの基本的な操作</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ベクトル・行列の演算と関数</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データの加工・整理と入出力</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">データのプロット</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">モンテカルロ法</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率と統計</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">検定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">分散分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">多変量解析</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">単回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap06.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">時系列解析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#時系列のモデル" id="toc-時系列のモデル" class="nav-link active" data-scroll-target="#時系列のモデル"><span class="header-section-number">18.1</span> 時系列のモデル</a>
+  <ul class="collapse">
+  <li><a href="#ホワイトノイズ" id="toc-ホワイトノイズ" class="nav-link" data-scroll-target="#ホワイトノイズ"><span class="header-section-number">18.1.1</span> ホワイトノイズ</a></li>
+  <li><a href="#トレンドのあるホワイトノイズ" id="toc-トレンドのあるホワイトノイズ" class="nav-link" data-scroll-target="#トレンドのあるホワイトノイズ"><span class="header-section-number">18.1.2</span> トレンドのあるホワイトノイズ</a></li>
+  <li><a href="#ランダムウォーク" id="toc-ランダムウォーク" class="nav-link" data-scroll-target="#ランダムウォーク"><span class="header-section-number">18.1.3</span> ランダムウォーク</a></li>
+  <li><a href="#自己回帰モデル-arモデル" id="toc-自己回帰モデル-arモデル" class="nav-link" data-scroll-target="#自己回帰モデル-arモデル"><span class="header-section-number">18.1.4</span> 自己回帰モデル (ARモデル)</a></li>
+  <li><a href="#移動平均モデル-maモデル" id="toc-移動平均モデル-maモデル" class="nav-link" data-scroll-target="#移動平均モデル-maモデル"><span class="header-section-number">18.1.5</span> 移動平均モデル (MAモデル)</a></li>
+  <li><a href="#自己回帰平均移動モデル-armaモデル" id="toc-自己回帰平均移動モデル-armaモデル" class="nav-link" data-scroll-target="#自己回帰平均移動モデル-armaモデル"><span class="header-section-number">18.1.6</span> 自己回帰平均移動モデル (ARMAモデル)</a></li>
+  </ul></li>
+  <li><a href="#弱定常性と自己共分散自己相関" id="toc-弱定常性と自己共分散自己相関" class="nav-link" data-scroll-target="#弱定常性と自己共分散自己相関"><span class="header-section-number">18.2</span> 弱定常性と自己共分散・自己相関</a>
+  <ul class="collapse">
+  <li><a href="#弱定常性" id="toc-弱定常性" class="nav-link" data-scroll-target="#弱定常性"><span class="header-section-number">18.2.1</span> 弱定常性</a></li>
+  <li><a href="#自己共分散自己相関" id="toc-自己共分散自己相関" class="nav-link" data-scroll-target="#自己共分散自己相関"><span class="header-section-number">18.2.2</span> 自己共分散・自己相関</a></li>
+  </ul></li>
+  <li><a href="#arモデルのあてはめ" id="toc-arモデルのあてはめ" class="nav-link" data-scroll-target="#arモデルのあてはめ"><span class="header-section-number">18.3</span> ARモデルのあてはめ</a></li>
+  <li><a href="#armaモデルのあてはめ" id="toc-armaモデルのあてはめ" class="nav-link" data-scroll-target="#armaモデルのあてはめ"><span class="header-section-number">18.4</span> ARMAモデルのあてはめ</a></li>
+  <li><a href="#予測" id="toc-予測" class="nav-link" data-scroll-target="#予測"><span class="header-section-number">18.5</span> 予測</a></li>
+  <li><a href="#補遺" id="toc-補遺" class="nav-link" data-scroll-target="#補遺"><span class="header-section-number">18.6</span> 補遺</a>
+  <ul class="collapse">
+  <li><a href="#参考文献" id="toc-参考文献" class="nav-link" data-scroll-target="#参考文献"><span class="header-section-number">18.6.1</span> 参考文献</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part3_chap01.html">多変量解析</a></li><li class="breadcrumb-item"><a href="./part3_chap06.html"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">時系列解析</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-part3-chap06" class="quarto-section-identifier"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">時系列解析</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="時系列のモデル" class="level2 page-columns page-full" data-number="18.1">
+<h2 data-number="18.1" class="anchored" data-anchor-id="時系列のモデル"><span class="header-section-number">18.1</span> 時系列のモデル</h2>
+<p>時間軸に沿って観測されたデータを<strong>時系列データ</strong> (time series data) と呼ぶ．時系列データの特徴は，観測の順序に意味があることや，異なる時点間での観測データの間の従属関係が重要であることが挙げられる．時系列解析ではそのような時系列データの特徴を効果的に記述することが目的である．</p>
+<p>統計学では，時系列データは<strong>確率過程</strong> (stochastic process) (時間を添え字として持つ確率変数列: <span class="math inline">\(X_{t},\;t=0,1,\dotsc,T\)</span>（あるいは<span class="math inline">\(t=1,\dotsc,T\)</span>）によってモデル化する．以下に時系列分析で利用されるいくつかの代表的な確率過程およびそのRでのシミュレーション法について述べる．なお，Rには時系列データを表すためのクラス<code>ts</code>が用意されており，例えば関数<code>plot()</code>を適用した際の挙動が通常のベクトルと異なる( <code>ts</code>クラスのデータのプロットはデフォルトで折れ線プロットとなる)．通常のベクトル<code>x</code>は関数<code>ts()</code>を適用することで<code>ts</code>クラスに変換できる．</p>
+<section id="ホワイトノイズ" class="level3 page-columns page-full" data-number="18.1.1">
+<h3 data-number="18.1.1" class="anchored" data-anchor-id="ホワイトノイズ"><span class="header-section-number">18.1.1</span> ホワイトノイズ</h3>
+<p>平均0，分散<span class="math inline">\(\sigma^{2}\)</span>で互いに無相関な確率変数列からなる確率過程を<strong>ホワイトノイズ</strong> (white noise) <span class="math inline">\(\mathrm{WN}(0,\sigma^{2})\)</span>と呼ぶ．平均0で有限の分散を持つ同一の分布に従う独立な確率変数列がホワイトノイズの典型的な例である．<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> このことから，ホワイトノイズのシミュレーションには乱数発生器( <code>rnorm()</code>や適当な自由度の<code>rt()</code>など) で行うことが多い.</p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;ただし，ホワイトノイズは独立な確率変数列になるとは限らない.</p></div></div><div id="fig-ts-wn" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-ts-wn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p1.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">正規分布</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p2.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">自由度4のt分布</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-ts-wn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;18.1: ホワイトノイズの例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>ts-wn.r</code> (図<a href="#fig-ts-wn" class="quarto-xref"><span>18.1</span></a> 参照)</p>
+<p>ホワイトノイズの生成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span>            <span class="co"># 時系列の長さ</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">rnorm</span>(n))    <span class="co"># 正規分布の場合</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="at">col=</span><span class="st">"blue"</span>)  <span class="co"># 時系列として図示される</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">rt</span>(n, <span class="at">df=</span><span class="dv">4</span>)) <span class="co"># 自由度4のt分布の場合</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(y, <span class="at">col=</span><span class="st">"red"</span>)   <span class="co"># 図示</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="do">## lines(x, col="blue") # 前のplotに重ね描き</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="トレンドのあるホワイトノイズ" class="level3 page-columns page-full" data-number="18.1.2">
+<h3 data-number="18.1.2" class="anchored" data-anchor-id="トレンドのあるホワイトノイズ"><span class="header-section-number">18.1.2</span> トレンドのあるホワイトノイズ</h3>
+<p>確率過程<span class="math inline">\(\epsilon_{t}\;t=1,\dotsc,T\)</span>はホワイトノイズを表すとする．<span class="math inline">\(\mu,\alpha\)</span>を定数とするとき，<span class="math display">\[\begin{equation*}
+X_{t}=\mu+\alpha t+\epsilon_{t}
+\end{equation*}\]</span>で与えられる時系列データ<span class="math inline">\(X_{t},\;t=1,\dotsc,T\)</span>を<strong>トレンドのあるホワイトノイズ</strong> (white noise with a trend) と呼ぶ．項“<span class="math inline">\(\mu+\alpha t\)</span>”は<strong>トレンド</strong> (trend) と呼ばれる．トレンドのあるホワイトノイズは，時間とともに平均が変動する時系列モデルの一つである．</p>
+<p>トレンド項としてここでは<span class="math inline">\(t\)</span>の1次式を考えているが，高次の多項式や非線形関数(指数関数，三角関数など)を考えることもある．</p>
+<div id="fig-ts-trend" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-ts-trend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/part3-chap06-p3.svg" class="img-fluid figure-img" style="width:45.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-ts-trend-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;18.2: トレンドのあるホワイトノイズの例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>ts-trend.r</code> (図<a href="#fig-ts-trend" class="quarto-xref"><span>18.2</span></a> 参照)</p>
+<p>トレンドのあるホワイトノイズの生成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span>     <span class="co"># 時系列の長さ</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>mu <span class="ot">&lt;-</span> <span class="dv">1</span>       <span class="co"># トレンドの切片</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="fl">0.01</span> <span class="co"># トレンドの傾き</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">ts</span>(mu <span class="sc">+</span> alpha<span class="sc">*</span>(<span class="dv">1</span><span class="sc">:</span>n) <span class="sc">+</span> <span class="fu">rnorm</span>(n))</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="at">col=</span><span class="st">"orchid"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="ランダムウォーク" class="level3 page-columns page-full" data-number="18.1.3">
+<h3 data-number="18.1.3" class="anchored" data-anchor-id="ランダムウォーク"><span class="header-section-number">18.1.3</span> ランダムウォーク</h3>
+<p><span class="math inline">\(X_{1}\)</span>を定数もしくは確率変数として，式<span class="math display">\[\begin{equation*}
+X_{t}=X_{t-1}+\epsilon_{t},\quad t=2,\dotsc,T
+\end{equation*}\]</span>で帰納的に定義される確率過程<span class="math inline">\(X_{t},\;t=1,\dotsc,T\)</span>を<strong>ランダムウォーク</strong> (random walk) と呼ぶ．ここで<span class="math inline">\(\epsilon_{t},\;t=2,\dotsc,T\)</span> は同一の分布に従う独立な確率変数列 (i.i.d.) である．<span class="math inline">\(\epsilon_{t}\)</span>が分散を持つとき，ランダムウォークは分散が時間とともに増加する時系列モデルの一つである．</p>
+<div id="fig-ts-rw" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-ts-rw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/part3-chap06-p4.svg" class="img-fluid figure-img" style="width:45.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-ts-rw-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;18.3: ランダムウォークの例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>ts-rw.r</code> (図<a href="#fig-ts-rw" class="quarto-xref"><span>18.3</span></a> 参照)</p>
+<p>ランダムウォークのシミュレーション</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># 時系列の長さ</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>x0 <span class="ot">&lt;-</span> <span class="dv">1</span>   <span class="co"># 初期値</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>epsilon <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n<span class="dv">-1</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>for文によって生成する方法</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">double</span>(n))</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>x[<span class="dv">1</span>] <span class="ot">&lt;-</span> x0</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span>n) x[i] <span class="ot">&lt;-</span> x[i<span class="dv">-1</span>] <span class="sc">+</span> epsilon[i<span class="dv">-1</span>]</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="at">col=</span><span class="st">"brown"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>関数diffinvを使う方法 (こちらの方が速い)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">diffinv</span>(epsilon, <span class="at">xi=</span>x0))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">abs</span>(x <span class="sc">-</span> y)) <span class="co"># xとyは全く同じ系列</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0</code></pre>
+<p>参考．diffは階差(差分)，diffinvはその逆関数(和分)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>(<span class="dv">0</span><span class="sc">:</span><span class="dv">10</span>)<span class="sc">^</span><span class="dv">2</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1]   0   1   4   9  16  25  36  49  64  81 100</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">diff</span>((<span class="dv">0</span><span class="sc">:</span><span class="dv">10</span>)<span class="sc">^</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1]  1  3  5  7  9 11 13 15 17 19</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">diffinv</span>(<span class="fu">diff</span>((<span class="dv">0</span><span class="sc">:</span><span class="dv">10</span>)<span class="sc">^</span><span class="dv">2</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1]   0   1   4   9  16  25  36  49  64  81 100</code></pre>
+</section>
+<section id="自己回帰モデル-arモデル" class="level3 page-columns page-full" data-number="18.1.4">
+<h3 data-number="18.1.4" class="anchored" data-anchor-id="自己回帰モデル-arモデル"><span class="header-section-number">18.1.4</span> 自己回帰モデル (ARモデル)</h3>
+<p><span class="math inline">\(\epsilon_{t},\;t=p+1,\dotsc,T\)</span>を<span class="math inline">\(\mathrm{WN}(0,\sigma^{2})\)</span>とする．<span class="math inline">\(a_{1},\dotsc,a_{p}\)</span>を定数とする．<span class="math inline">\(X_{1},\dotsc,X_{p}\)</span>が初期値として与えられたとき，<span class="math display">\[\begin{equation*}
+X_{t}=a_{1}X_{t-1}+\cdots+a_{p}X_{t-p}+\epsilon_{t},\quad t=p+1,\dotsc,T
+\end{equation*}\]</span>で帰納的に定まる確率過程を<strong>次数<span class="math inline">\(p\)</span>の自己回帰過程</strong> (autoregressive process of order <span class="math inline">\(p\)</span>) と呼び，このモデルを<strong>次数<span class="math inline">\(p\)</span>の自己回帰モデル</strong>もしくは<strong>AR(p)モデル</strong>と呼ぶ (ARは autoregressive の略)．とくに<span class="math inline">\(p=1\)</span>，<span class="math inline">\(a_{1}=1\)</span>でさらに<span class="math inline">\(\epsilon_{t},\;t=2,...,T\)</span>が独立で同一の分布に従う場合，ランダムウォークとなるため，AR過程はランダムウォークの一般化と考えられる.</p>
+<div id="fig-ts-ar" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-ts-ar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/part3-chap06-p5.svg" class="img-fluid figure-img" style="width:45.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-ts-ar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;18.4: 自己回帰過程の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>ts-ar.r</code> (図<a href="#fig-ts-ar" class="quarto-xref"><span>18.4</span></a> 参照)</p>
+<p>AR(2)モデルのシミュレーション</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span>            <span class="co"># 時系列の長さ</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.669</span>, <span class="fl">0.263</span>) <span class="co"># ARの係数</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>epsilon <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n<span class="dv">-2</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>x0 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">2</span>)       <span class="co"># 初期値</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>for文で生成する方法</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">double</span>(n))</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>x[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="ot">&lt;-</span> x0</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">3</span><span class="sc">:</span>n) x[i] <span class="ot">&lt;-</span> a<span class="sc">%*%</span>x[i<span class="dv">-1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">+</span> epsilon[i<span class="dv">-2</span>]</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="at">col=</span><span class="st">"orange"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>関数filterを使う方法 (こちらの方が速い)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">c</span>(x0, <span class="fu">filter</span>(epsilon, <span class="at">filter=</span>a, <span class="at">method=</span><span class="st">"r"</span>,</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">init=</span><span class="fu">rev</span>(x0))))</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">abs</span>(x <span class="sc">-</span> y)) <span class="co"># ほぼ0 (数値計算上の問題)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 3.23859e-13</code></pre>
+<p>参考．関数filterは時系列に対する線形フィルタ</p>
+<p>methodで”c”(convolution)を選ぶとmoving average</p>
+<p>“r”(recursive)を選ぶとautoregressionの変換になる</p>
+<p>それぞれの変換を行うときの係数をfilterで指定する</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">2</span>,<span class="dv">1</span>) <span class="co"># a_1, a_2</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>x.init <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>) <span class="co"># x_2, x_1 (時間順に注意)</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>ep <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">6</span>,<span class="dv">7</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>(x <span class="ot">&lt;-</span> <span class="fu">filter</span>(ep, <span class="at">filter=</span>a, <span class="at">method=</span><span class="st">"r"</span>, <span class="at">init=</span>x.init))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Time Series:
+Start = 1 
+End = 3 
+Frequency = 1 
+[1]  6 -6 25</code></pre>
+<p>filterの出力結果の確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>a[<span class="dv">1</span>]<span class="sc">*</span>x.init[<span class="dv">1</span>]<span class="sc">+</span>a[<span class="dv">2</span>]<span class="sc">*</span>x.init[<span class="dv">2</span>]<span class="sc">+</span>ep[<span class="dv">1</span>] <span class="co"># x_3</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>a[<span class="dv">1</span>]<span class="sc">*</span>x[<span class="dv">1</span>]<span class="sc">+</span>a[<span class="dv">2</span>]<span class="sc">*</span>x.init[<span class="dv">1</span>]<span class="sc">+</span>ep[<span class="dv">2</span>]      <span class="co"># x_4</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] -6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>a[<span class="dv">1</span>]<span class="sc">*</span>x[<span class="dv">2</span>]<span class="sc">+</span>a[<span class="dv">2</span>]<span class="sc">*</span>x[<span class="dv">1</span>]<span class="sc">+</span>ep[<span class="dv">3</span>]           <span class="co"># x_5</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 25</code></pre>
+</section>
+<section id="移動平均モデル-maモデル" class="level3 page-columns page-full" data-number="18.1.5">
+<h3 data-number="18.1.5" class="anchored" data-anchor-id="移動平均モデル-maモデル"><span class="header-section-number">18.1.5</span> 移動平均モデル (MAモデル)</h3>
+<p><span class="math inline">\(\epsilon_{t},\;t=q+1,\dotsc,T\)</span>を<span class="math inline">\(\mathrm{WN}(0,\sigma^{2})\)</span>とする．<span class="math inline">\(b_{1},\dotsc,b_{q}\)</span>を定数とする．<span class="math inline">\(X_{1},\dotsc,X_{q}\)</span>が初期値として与えられたとき，<span class="math display">\[\begin{equation*}
+X_{t}
+=\epsilon_{t}+b_{1}\epsilon_{t-1}+\cdots+b_{q}\epsilon_{t-q},
+\quad t=q+1,\dotsc,T
+\end{equation*}\]</span>で定まる確率過程を<strong>次数<span class="math inline">\(q\)</span>の移動平均過程</strong> (moving average process of order <span class="math inline">\(q\)</span>) と呼び，このモデルを<strong>次数<span class="math inline">\(q\)</span>の移動平均モデル</strong>もしくは<strong>MA(q)モデル</strong>と呼ぶ (MAは moving average の略)．</p>
+<div id="fig-ts-ma" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-ts-ma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/part3-chap06-p6.svg" class="img-fluid figure-img" style="width:45.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-ts-ma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;18.5: 移動平均過程の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>ts-ma.r</code> (図<a href="#fig-ts-ma" class="quarto-xref"><span>18.5</span></a> 参照)</p>
+<p>MA(2)モデルのシミュレーション</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span>            <span class="co"># 時系列の長さ</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.438</span>, <span class="fl">0.078</span>) <span class="co"># MAの係数</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>epsilon <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>x0 <span class="ot">&lt;-</span> epsilon[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]   <span class="co"># 初期値は(epsilon1, epsilon2)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>for文で生成する方法</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">double</span>(n))</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>x[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="ot">&lt;-</span> x0</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">3</span><span class="sc">:</span>n) x[i] <span class="ot">&lt;-</span> b <span class="sc">%*%</span> epsilon[i<span class="dv">-1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">+</span> epsilon[i]</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="at">col=</span><span class="st">"seagreen"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>関数filterを使う方法</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">filter</span>(epsilon, <span class="at">filter=</span><span class="fu">c</span>(<span class="dv">1</span>,b), <span class="at">method=</span><span class="st">"c"</span>,</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">sides=</span><span class="dv">1</span>)) <span class="co"># sides=1は過去の方向のみ行う</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>y[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="ot">&lt;-</span> x0 <span class="co"># 初期値の書き換え (計算できないのでNA)</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">abs</span>(x <span class="sc">-</span> y)) <span class="co"># ほぼ0 (数値計算上の問題)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 4.216592e-14</code></pre>
+</section>
+<section id="自己回帰平均移動モデル-armaモデル" class="level3 page-columns page-full" data-number="18.1.6">
+<h3 data-number="18.1.6" class="anchored" data-anchor-id="自己回帰平均移動モデル-armaモデル"><span class="header-section-number">18.1.6</span> 自己回帰平均移動モデル (ARMAモデル)</h3>
+<p><span class="math inline">\(a_{1},\dotsc,a_{p},b_{1},\dotsc,b_{q}\)</span>を定数とする．<span class="math inline">\(X_{1},\dotsc,X_{\max\{p,q\}}\)</span>が初期値として与えられたとき，<span class="math display">\[\begin{equation*}
+X_{t}
+=a_{1}X_{t-1}+\cdots+a_{p}X_{t-p}
++b_{1}\epsilon_{t-1}+\cdots+b_{q}\epsilon_{t-q}+\epsilon_{t},
+\quad t=\max\{p,q\}+1,\dotsc,T
+\end{equation*}\]</span>で帰納的に定まる確率過程を<strong>次数<span class="math inline">\((p,q)\)</span>の自己回帰平均移動モデル</strong>もしくは<strong>ARMA(<span class="math inline">\(p,q\)</span>)モデル</strong>と呼ぶ．ARMA(<span class="math inline">\(p,0\)</span>)モデルはAR(<span class="math inline">\(p\)</span>)モデルであり，ARMA(<span class="math inline">\(0,q\)</span>)モデルはMA(<span class="math inline">\(q\)</span>)モデルであるから，ARMAモデルはARモデルとMAモデルの一般化である．ARMAモデルは単純な形ながら異なる時点間の観測データの従属構造を柔軟に記述できるため，基本的な時系列モデルとして広く利用されている.</p>
+<div id="fig-ts-arma" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-ts-arma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/part3-chap06-p7.svg" class="img-fluid figure-img" style="width:45.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-ts-arma-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;18.6: 自己回帰移動平均過程の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>ts-arma.r</code> (図<a href="#fig-ts-arma" class="quarto-xref"><span>18.6</span></a> 参照)</p>
+<p>ARMA(2,1)モデルのシミュレーション</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span>          <span class="co"># 時系列の長さ</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="sc">-</span><span class="fl">0.64</span>) <span class="co"># ARの係数</span></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.5</span>          <span class="co"># MAの係数</span></span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>epsilon <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>x0 <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">2</span>)     <span class="co"># 初期値</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>for文で生成する方法</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">double</span>(n))</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>x[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="ot">&lt;-</span> x0</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">3</span><span class="sc">:</span>n) x[i] <span class="ot">&lt;-</span> a<span class="sc">%*%</span>x[i<span class="dv">-1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">+</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>                  b<span class="sc">*</span>epsilon[i<span class="dv">-1</span>] <span class="sc">+</span> epsilon[i]</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="at">col=</span><span class="st">"navyblue"</span>)</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="do">## arima.simで生成する方法 (初期値の指定はできない)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>関数arima.simのノイズの既定値は標準正規列</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="fu">list</span>(<span class="at">ar=</span>a, <span class="at">ma=</span>b), n)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(y, <span class="at">col =</span> <span class="st">"deeppink"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="弱定常性と自己共分散自己相関" class="level2 page-columns page-full" data-number="18.2">
+<h2 data-number="18.2" class="anchored" data-anchor-id="弱定常性と自己共分散自己相関"><span class="header-section-number">18.2</span> 弱定常性と自己共分散・自己相関</h2>
+<section id="弱定常性" class="level3" data-number="18.2.1">
+<h3 data-number="18.2.1" class="anchored" data-anchor-id="弱定常性"><span class="header-section-number">18.2.1</span> 弱定常性</h3>
+<p>確率過程<span class="math inline">\(X_{t},\;t=1,\dotsc,T\)</span>が次の2つの性質をもつとき，<strong>弱定常</strong> (weakly stationary) であるという:</p>
+<ol type="1">
+<li><span class="math inline">\(X_{t}\)</span>の平均は時点<span class="math inline">\(t\)</span>によらない.</li>
+<li><span class="math inline">\(X_{t}\)</span>と<span class="math inline">\(X_{t+h}\)</span>の共分散は時点<span class="math inline">\(t\)</span>によらず時差<span class="math inline">\(h\)</span>のみで定まる．とくに，<span class="math inline">\(X_{t}\)</span>の分散は時点<span class="math inline">\(t\)</span>によらない(<span class="math inline">\(h=0\)</span>の場合を考えればよい).</li>
+</ol>
+<p>定常でない確率過程は<strong>非定常</strong> (non-stationary) であるという．前節で説明した確率過程の定常性は以下のようにまとめられる.</p>
+<ul>
+<li><strong>定常過程</strong>ホワイトノイズ，MAモデル</li>
+<li><strong>非定常過程</strong>トレンドのあるホワイトノイズ，ランダムウォーク</li>
+<li><strong>定常にも非定常にもなりうる確率過程</strong> ARモデル，ARMAモデル</li>
+</ul>
+<p>非定常過程は平均や分散といった基本的な統計量が時間によって変動してしまうため扱いが難しい．そのため，非定常過程の分析の際には対数変換や階差をとる変換等によって定常過程とみなせるように変換したあと分析を実行することが多い(例えばランダムウォークは階差をとればホワイトノイズとなって定常過程となる)．</p>
+</section>
+<section id="自己共分散自己相関" class="level3 page-columns page-full" data-number="18.2.2">
+<h3 data-number="18.2.2" class="anchored" data-anchor-id="自己共分散自己相関"><span class="header-section-number">18.2.2</span> 自己共分散・自己相関</h3>
+<p><span class="math inline">\(X_{t},\;t=1,\dotsc,T\)</span>が定常過程の場合，その定義から<span class="math inline">\(X_{t}\)</span>と<span class="math inline">\(X_{t+h}\)</span>の共分散は時点<span class="math inline">\(t\)</span>によらずラグ(時差; lag)<span class="math inline">\(h\geq0\)</span>のみで定まる．この共分散をラグ<span class="math inline">\(h\)</span>での<strong>自己共分散</strong> (autocovariance) と呼ぶ．また，分散も時点によらないので，<span class="math inline">\(X_{t}\)</span>と<span class="math inline">\(X_{t+h}\)</span>の相関も時点<span class="math inline">\(t\)</span>によらずラグ<span class="math inline">\(h\geq0\)</span>のみで定まる．この相関をラグ<span class="math inline">\(h\)</span>での<strong>自己相関</strong> (autocorrelation) と呼ぶ．通常，ラグ<span class="math inline">\(h\)</span>での自己共分散を観測データ<span class="math inline">\(X_{1},\dotsc,X_{t}\)</span>から推定するには，標本自己共分散<span class="math display">\[\begin{equation*}
+\frac{1}{T}\sum_{t=1}^{T-h}(X_{t}-\bar{X})(X_{t+h}-\bar{X})
+\end{equation*}\]</span>を用いる．ただし，<span class="math inline">\(\bar{X}=\frac{1}{T}\sum_{t=1}^TX_{t}\)</span>は標本平均である．同様に，ラグ<span class="math inline">\(h\)</span>での自己相関を観測データ<span class="math inline">\(X_{1},\dotsc,X_{t}\)</span>から推定するには，標本自己相関<span class="math display">\[\begin{equation*}
+\frac{\sum_{t=1}^{T-h}(X_{t}-\bar{X})(X_{t+h}-\bar{X})}{\sum_{t=1}^T(X_{t}-\bar{X})^{2}}
+\end{equation*}\]</span>を用いる．自己共分散および自己相関は，異なる時点間での観測データの従属関係を要約するための最も基本的な統計量である．Rでは関数<code>acf()</code>によって計算できる．</p>
+<div id="fig-ts-acf" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-ts-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p8.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">ホワイトノイズ</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p9.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">ランダムウォーク</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p10.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">AR(2) その1</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p11.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">AR(2) その2</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p12.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">MA(2) その1</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p13.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">MA(2) その2</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p14.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">ARMA(2,2) その1</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p15.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">ARMA(2,2) その2</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-ts-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;18.7: 自己相関の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>ts-acf.r</code> (図<a href="#fig-ts-acf" class="quarto-xref"><span>18.7</span></a> 参照)</p>
+<p>人工データによるacfの実行例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># 時系列の長さ</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ホワイトノイズ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>wn <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">rnorm</span>(n))</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(wn)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ランダムウォーク</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>rw <span class="ot">&lt;-</span> <span class="fu">diffinv</span>(<span class="fu">rnorm</span>(n<span class="dv">-1</span>)) <span class="co"># 初期値0．diffの逆関数．</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(rw)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="do">## AR(2)モデル</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.669</span>, <span class="fl">0.263</span>) <span class="co"># ARの係数</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="fu">list</span>(<span class="at">ar=</span>a), n)</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(x)</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>a2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="sc">-</span><span class="fl">0.64</span>) <span class="co"># 別のARの係数</span></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>x2 <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="fu">list</span>(<span class="at">ar=</span>a2), n)</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(x2)</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a><span class="do">## MA(2)モデル</span></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.438</span>, <span class="fl">0.078</span>) <span class="co"># MAの係数</span></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="fu">list</span>(<span class="at">ma=</span>b), n)</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(y)</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>b2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.6</span>, <span class="fl">0.3</span>)   <span class="co"># 別のMAの係数</span></span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>y2 <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="fu">list</span>(<span class="at">ma=</span>b2), n)</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(y2) </span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a><span class="do">## ARMA(2,2)モデル</span></span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="fu">list</span>(<span class="at">ar=</span>a, <span class="at">ma=</span>b), n)</span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(z)</span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>z2 <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="fu">list</span>(<span class="at">ar=</span>a2, <span class="at">ma=</span>b2), n) <span class="co"># 別の係数</span></span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(z2)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="fig-ts-eustock" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-ts-eustock-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p16.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">時系列</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p17.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">自己相関</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p18.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">時系列 (対数)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p19.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">自己相関 (対数)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p20.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">時系列 (対数+階差)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p21.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">自己相関 (対数+階差)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-ts-eustock-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;18.8: 株価指数 (France CAC) による例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>ts-eustock.r</code> (図<a href="#fig-ts-eustock" class="quarto-xref"><span>18.8</span></a> 参照)</p>
+<p>datasets::EuStockMarkets による例</p>
+<p>ヨーロッパ各国の株価指数の日次時系列データを集めたデータ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">ts</span>(EuStockMarkets[,<span class="dv">3</span>]) <span class="co"># France CACを分析する</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(y) <span class="co"># 時系列の図示</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(y)  <span class="co"># 自己相関</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>指数的に増えているようなので対数をとってみる</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>ly <span class="ot">&lt;-</span> <span class="fu">log</span>(y)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(ly) <span class="co"># 対数時系列</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(ly)  <span class="co"># 自己相関</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>階差をとってみる</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">diff</span>(ly)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x) <span class="co"># 階差時系列</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(x)  <span class="co"># 自己相関</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ラグ1以上の自己相関はほぼない</p>
+<p>ランダムウォーク的な動きの時系列データであると予想される</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(x,<span class="at">plot=</span><span class="cn">FALSE</span>)<span class="sc">$</span>acf[,,<span class="dv">1</span>] <span class="co"># 自己相関の計算値の出力</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1]  1.0000000000  0.0296846513  0.0033649283
+ [4] -0.0454564783  0.0058038429 -0.0309941937
+ [7]  0.0082795741 -0.0487419482 -0.0313195150
+[10]  0.0238469922 -0.0064111378  0.0145865478
+[13]  0.0220925246  0.0247725391  0.0263304230
+[16] -0.0054466533  0.0097560901 -0.0397751661
+[19] -0.0086775234 -0.0095492995  0.0324935476
+[22] -0.0270460521 -0.0045434243 -0.0272122540
+[25]  0.0006845900 -0.0026809536 -0.0260768140
+[28] -0.0006207087 -0.0247566070  0.0338711657
+[31]  0.0186643921  0.0015907985  0.0223137502</code></pre>
+</section>
+</section>
+<section id="arモデルのあてはめ" class="level2 page-columns page-full" data-number="18.3">
+<h2 data-number="18.3" class="anchored" data-anchor-id="arモデルのあてはめ"><span class="header-section-number">18.3</span> ARモデルのあてはめ</h2>
+<p>Rには，与えられた時系列データに適切な定常ARモデルをあてはめるための関数<code>ar()</code>が用意されている．使い方は以下の実行例を参照されたい．</p>
+<div id="fig-ts-arest" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-ts-arest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p22.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">Lake Erie データ</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p23.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">全データの自己相関</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p24.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">12月データ</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p25.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">12月データの自己相関</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-ts-arest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;18.9: ARモデルのあてはめの例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>ts-arest.r</code> (図<a href="#fig-ts-arest" class="quarto-xref"><span>18.9</span></a> 参照)</p>
+<p>関数arによる自己回帰モデルの推定</p>
+<p>実行例１: 人工データ(前出のモデル)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span>            <span class="co"># 時系列の長さ</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.669</span>, <span class="fl">0.263</span>) <span class="co"># ARの係数</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="fu">list</span>(<span class="at">ar=</span>a), n)</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>p.max <span class="ot">&lt;-</span> <span class="dv">10</span> <span class="co"># あてはめの候補とするARモデルの最大次数</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ar</span>(x, <span class="at">aic=</span><span class="cn">TRUE</span>, <span class="at">order.max=</span>p.max,</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>   <span class="at">method=</span><span class="st">"yule-walker"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+ar(x = x, aic = TRUE, order.max = p.max, method = "yule-walker")
+
+Coefficients:
+     1       2  
+0.6420  0.2812  
+
+Order selected 2  sigma^2 estimated as  1.016</code></pre>
+<p>推定されたモデル: AR(2), a1=0.6420, a2=0.2812</p>
+<p>実行例２：Monthly Lake Erie Levels 1921 – 1970</p>
+<p>Hyndman, R.J. “Time Series Data Library”</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="do">##   (https:://datamarket.com)</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">read.csv</span>(</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">file=</span><span class="st">"data/monthly-lake-erie-levels-1921-1970.csv"</span>,</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">row.names=</span><span class="dv">1</span>),</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">start=</span><span class="fu">c</span>(<span class="dv">1921</span>,<span class="dv">1</span>),<span class="at">frequency=</span><span class="dv">12</span>)</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(mydata) <span class="ot">&lt;-</span> <span class="st">"level"</span></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mydata, <span class="at">col=</span><span class="st">"royalblue"</span>,</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"Monthly Lake Erie Levels"</span>)</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(mydata,<span class="at">na.action=</span>na.pass)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>12月のデータのみ集める</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">window</span>(mydata,</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>            <span class="at">start=</span><span class="fu">c</span>(<span class="dv">1921</span>,<span class="dv">12</span>),<span class="at">end=</span><span class="fu">c</span>(<span class="dv">1970</span>,<span class="dv">12</span>),<span class="at">frequency=</span><span class="dv">1</span>)</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="at">col=</span><span class="st">"navy"</span>)</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(x)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ARモデルをあてはめ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>(arfit <span class="ot">&lt;-</span> <span class="fu">ar</span>(x, <span class="at">aic=</span><span class="cn">TRUE</span>, <span class="at">order.max=</span><span class="dv">10</span>,</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">method=</span><span class="st">"yule-walker"</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+ar(x = x, aic = TRUE, order.max = 10, method = "yule-walker")
+
+Coefficients:
+     1  
+0.7097  
+
+Order selected 1  sigma^2 estimated as  1.479</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="do">## acf(resid(arfit),na.action=na.pass)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>残差はホワイトノイズ的であてはまりは良さそう</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>(<span class="fu">ar</span>(x, <span class="at">aic=</span><span class="cn">TRUE</span>, <span class="at">order.max=</span><span class="dv">10</span>,</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">method=</span><span class="st">"burg"</span>)) <span class="co"># 推定法を変えると結果が少し異なる</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+ar(x = x, aic = TRUE, order.max = 10, method = "burg")
+
+Coefficients:
+     1  
+0.7275  
+
+Order selected 1  sigma^2 estimated as  1.346</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="do">## (ar(x, aic=TRUE, order.max=10,</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="do">##     method="ols")) </span></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a><span class="do">## (ar(as.numeric(x), aic=TRUE, order.max=10,</span></span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a><span class="do">##     method="mle")) </span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>詳細は割愛するが，関数<code>ar()</code>において，ARモデルの次数はAIC(Akaike Information Criterion，赤池情報量規準) と呼ばれるモデルのあてはまりの良さを表す指標が最も小さくなるように選ばれている．</p>
+</section>
+<section id="armaモデルのあてはめ" class="level2 page-columns page-full" data-number="18.4">
+<h2 data-number="18.4" class="anchored" data-anchor-id="armaモデルのあてはめ"><span class="header-section-number">18.4</span> ARMAモデルのあてはめ</h2>
+<p>指定された次数の定常ARMAモデルを与えられた時系列データにあてはめるための関数として<code>arima()</code>が用意されている．ただし，関数<code>ar()</code>と異なり関数<code>arima()</code>には適切な次数を決定する機能は備わっていない．そのため，次数の決定は試行錯誤で行うか，パッケージ<code>forecast</code>のfunauto.arimaを利用するとよい．</p>
+<div id="fig-ts-armaest" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-ts-armaest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p26.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">残差の自己相関 (モデル1)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p27.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">残差の自己相関 (モデル2)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p28.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">残差の自己相関 (モデル3)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p29.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">東京の気温データ</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p30.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">東京の気温データ (4-5月)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p31.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">自己相関</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p32.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">差分の自己相関</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p33.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">残差の自己相関</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-ts-armaest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;18.10: ARMAモデルのあてはめの例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>ts-armaest.r</code> (図<a href="#fig-ts-armaest" class="quarto-xref"><span>18.10</span></a> 参照)</p>
+<p>関数arimaによる自己回帰移動平均モデルの推定</p>
+<p>実行例１: 人工データ(前出のモデル)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span>          <span class="co"># 時系列の長さ</span></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>a <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.8</span>, <span class="sc">-</span><span class="fl">0.64</span>) <span class="co"># ARの係数</span></span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">0.5</span>          <span class="co"># MAの係数</span></span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">arima.sim</span>(<span class="fu">list</span>(<span class="at">ar=</span>a, <span class="at">ma=</span>b), n)</span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>(mod1 <span class="ot">&lt;-</span> <span class="fu">arima</span>(y, <span class="at">order=</span><span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">0</span>, <span class="dv">1</span>))) <span class="co"># ARMA(2,1)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+arima(x = y, order = c(2, 0, 1))
+
+Coefficients:
+         ar1      ar2      ma1  intercept
+      0.7988  -0.6403  -0.5316     0.0157
+s.e.  0.0345   0.0243   0.0423     0.0177
+
+sigma^2 estimated as 1.002:  log likelihood = -1420.56,  aic = 2851.13</code></pre>
+<p>モデルのあてはまり具合を確認するため残差の自己相関をみる</p>
+<p>あてはまりがよければ残差はほぼホワイトノイズになるはず</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(<span class="fu">resid</span>(mod1)) <span class="co"># あてはまりは悪くない</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>(mod2 <span class="ot">&lt;-</span> <span class="fu">arima</span>(y, <span class="at">order=</span><span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">2</span>))) <span class="co"># MA(2)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+arima(x = y, order = c(0, 0, 2))
+
+Coefficients:
+         ma1      ma2  intercept
+      0.0452  -0.5171     0.0159
+s.e.  0.0303   0.0297     0.0190
+
+sigma^2 estimated as 1.295:  log likelihood = -1548.62,  aic = 3105.24</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(<span class="fu">resid</span>(mod2)) <span class="co"># あてはまりは良くない</span></span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="do">## AIC最小化によって次数選択 (forecast::auto.arima)</span></span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a><span class="do">## install.packages("forecast") </span></span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(forecast) <span class="co"># パッケージの読み込み</span></span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>(mod3 <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(y, <span class="at">d=</span><span class="dv">0</span>, <span class="at">D=</span><span class="dv">0</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Series: y 
+ARIMA(3,0,1) with zero mean 
+
+Coefficients:
+         ar1      ar2     ar3      ma1
+      0.8604  -0.6779  0.0495  -0.5827
+s.e.  0.0770   0.0499  0.0568   0.0691
+
+sigma^2 estimated as 1.006:  log likelihood=-1420.58
+AIC=2851.17   AICc=2851.23   BIC=2875.71</code></pre>
+<p>dは原系列の差分を何回とるか決めるパラメーター</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="do">## Dは原系列の周期性(季節性)を取り除くためにとる差分の回数</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="do">## ARMA(3,1)モデルが選ばれる</span></span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(<span class="fu">resid</span>(mod3)) <span class="co"># あてはまりは悪くない</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a><span class="do">## ARMA(3,1)は真のモデルARMA(2,1)を含むモデルなので</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>過剰なモデルではあるがおかしくはない</p>
+<p>実行例２：気候データ</p>
+<p>データの読み込み</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(zoo) <span class="co"># ts と同様だが機能の高い zoo クラスを利用</span></span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>                   <span class="at">fileEncoding=</span><span class="st">"utf8"</span>) </span>
+<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">zoo</span>(mydata<span class="sc">$</span>気温,</span>
+<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>         <span class="fu">seq</span>(<span class="at">from=</span><span class="fu">as.Date</span>(<span class="st">"2018-01-01"</span>),</span>
+<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a>             <span class="at">to=</span><span class="fu">as.Date</span>(<span class="st">"2018-12-31"</span>), <span class="at">by=</span><span class="dv">1</span>))</span>
+<span id="cb57-7"><a href="#cb57-7" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x,<span class="at">col=</span><span class="st">"red"</span>,<span class="at">xlab=</span><span class="st">"month"</span>,<span class="at">ylab=</span><span class="st">"degree"</span>,</span>
+<span id="cb57-8"><a href="#cb57-8" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"Temperature in Tokyo (2018)"</span>)</span>
+<span id="cb57-9"><a href="#cb57-9" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">window</span>(x,<span class="at">start=</span><span class="fu">as.Date</span>(<span class="st">"2018-04-01"</span>),</span>
+<span id="cb57-10"><a href="#cb57-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">end=</span><span class="fu">as.Date</span>(<span class="st">"2018-05-31"</span>)),</span>
+<span id="cb57-11"><a href="#cb57-11" aria-hidden="true" tabindex="-1"></a>     <span class="at">col=</span><span class="st">"red"</span>,<span class="at">xlab=</span><span class="st">"date"</span>,<span class="at">ylab=</span><span class="st">"degree"</span>,</span>
+<span id="cb57-12"><a href="#cb57-12" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"Temperature in Tokyo (2018 April-May)"</span>)</span>
+<span id="cb57-13"><a href="#cb57-13" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(x)       <span class="co"># 減衰が遅いので差分をとった方が良さそう</span></span>
+<span id="cb57-14"><a href="#cb57-14" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(<span class="fu">diff</span>(x)) <span class="co"># 定常に見える</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>差分系列にARMAモデルをあてはめる(ARMA(1,2)が選ばれる)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>(armafit <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(x, <span class="at">d=</span><span class="dv">1</span>, <span class="at">D=</span><span class="dv">0</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Series: x 
+ARIMA(1,1,2) 
+
+Coefficients:
+         ar1      ma1      ma2
+      0.3228  -0.4333  -0.3161
+s.e.  0.1115   0.1083   0.0642
+
+sigma^2 estimated as 4.41:  log likelihood=-785.26
+AIC=1578.52   AICc=1578.63   BIC=1594.11</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">acf</span>(<span class="fu">resid</span>(armafit)) <span class="co"># そこそこあてはまりは良さそう</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="予測" class="level2 page-columns page-full" data-number="18.5">
+<h2 data-number="18.5" class="anchored" data-anchor-id="予測"><span class="header-section-number">18.5</span> 予測</h2>
+<p>推定されたモデルを使って数期先の時系列データの値を予測するには関数<code>predict()</code>を使う．<span class="math inline">\(n\)</span>期先までのデータを予測する場合，オプション<code>n.ahead</code>に<span class="math inline">\(n\)</span>を指定すればよい．</p>
+<div id="fig-ts-predict" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-ts-predict-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p34.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">東京の気候データ</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part3-chap06-p35.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">Lake Erie データ</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-ts-predict-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;18.11: 時系列の予測の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>ts-predict.r</code> (図<a href="#fig-ts-predict" class="quarto-xref"><span>18.11</span></a> 参照)</p>
+<p>気候データによる例</p>
+<p>11月までの気温から12月の気温を予測する</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">fileEncoding=</span><span class="st">"utf8"</span>) </span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">zoo</span>(mydata<span class="sc">$</span>気温,</span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>         <span class="fu">seq</span>(<span class="at">from=</span><span class="fu">as.Date</span>(<span class="st">"2018-01-01"</span>),</span>
+<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">to=</span><span class="fu">as.Date</span>(<span class="st">"2018-12-31"</span>), <span class="at">by=</span><span class="dv">1</span>))</span>
+<span id="cb61-6"><a href="#cb61-6" aria-hidden="true" tabindex="-1"></a>x.train <span class="ot">&lt;-</span> <span class="fu">window</span>(x,<span class="at">end=</span><span class="fu">as.Date</span>(<span class="st">"2018-11-30"</span>))  <span class="co"># 訓練</span></span>
+<span id="cb61-7"><a href="#cb61-7" aria-hidden="true" tabindex="-1"></a>x.test <span class="ot">&lt;-</span> <span class="fu">window</span>(x,<span class="at">start=</span><span class="fu">as.Date</span>(<span class="st">"2018-12-01"</span>)) <span class="co"># 試験</span></span>
+<span id="cb61-8"><a href="#cb61-8" aria-hidden="true" tabindex="-1"></a>(armafit <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(x.train, <span class="at">d=</span><span class="dv">1</span>, <span class="at">D=</span><span class="dv">0</span>)) <span class="co"># ARIMA</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Series: x.train 
+ARIMA(0,1,3) 
+
+Coefficients:
+          ma1      ma2      ma3
+      -0.1229  -0.3734  -0.1287
+s.e.   0.0536   0.0527   0.0517
+
+sigma^2 estimated as 4.378:  log likelihood=-717.09
+AIC=1442.17   AICc=1442.3   BIC=1457.41</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>(armaprd <span class="ot">&lt;-</span> <span class="fu">predict</span>(armafit,</span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">n.ahead=</span><span class="fu">length</span>(x.test))) <span class="co"># 11月の予測</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>$pred
+Time Series:
+Start = 17866 
+End = 17896 
+Frequency = 1 
+ [1] 12.46398 12.50863 12.50067 12.50067 12.50067
+ [6] 12.50067 12.50067 12.50067 12.50067 12.50067
+[11] 12.50067 12.50067 12.50067 12.50067 12.50067
+[16] 12.50067 12.50067 12.50067 12.50067 12.50067
+[21] 12.50067 12.50067 12.50067 12.50067 12.50067
+[26] 12.50067 12.50067 12.50067 12.50067 12.50067
+[31] 12.50067
+
+$se
+Time Series:
+Start = 17866 
+End = 17896 
+Frequency = 1 
+ [1] 2.092345 2.783184 2.976066 3.077794 3.176267
+ [6] 3.271776 3.364576 3.454884 3.542890 3.628763
+[11] 3.712650 3.794684 3.874981 3.953647 4.030779
+[16] 4.106462 4.180775 4.253790 4.325573 4.396184
+[21] 4.465678 4.534107 4.601519 4.667958 4.733464
+[26] 4.798076 4.861829 4.924757 4.986891 5.048261
+[31] 5.108893</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="do">## signif(armaprd$pred, digits=2) # 予測値(小数第2位まで)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>x.test # 実績値</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(x, <span class="at">col=</span><span class="st">"darkgray"</span>, <span class="at">xlab=</span><span class="st">"date"</span>, <span class="at">ylab=</span><span class="st">"temperature"</span>)</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(armaprd,<span class="fu">lines</span>(pred, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">3</span>)) <span class="co"># 予測</span></span>
+<span id="cb66-3"><a href="#cb66-3" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(armaprd,<span class="fu">lines</span>(pred<span class="sc">+</span>se, <span class="co"># +1 sigma</span></span>
+<span id="cb66-4"><a href="#cb66-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">col=</span><span class="st">"orange"</span>, <span class="at">lwd=</span><span class="dv">3</span>)) </span>
+<span id="cb66-5"><a href="#cb66-5" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(armaprd,<span class="fu">lines</span>(pred<span class="sc">-</span>se, <span class="co"># -1 sigma</span></span>
+<span id="cb66-6"><a href="#cb66-6" aria-hidden="true" tabindex="-1"></a>                   <span class="at">col=</span><span class="st">"orange"</span>, <span class="at">lwd=</span><span class="dv">3</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Lake Erie データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">read.csv</span>(</span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">file=</span><span class="st">"data/monthly-lake-erie-levels-1921-1970.csv"</span>,</span>
+<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">row.names=</span><span class="dv">1</span>),</span>
+<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">start=</span><span class="fu">c</span>(<span class="dv">1921</span>,<span class="dv">1</span>),<span class="at">frequency=</span><span class="dv">12</span>)</span>
+<span id="cb67-5"><a href="#cb67-5" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(mydata) <span class="ot">&lt;-</span> <span class="st">"level"</span></span>
+<span id="cb67-6"><a href="#cb67-6" aria-hidden="true" tabindex="-1"></a>x.train <span class="ot">&lt;-</span> <span class="fu">window</span>(mydata,<span class="at">start=</span><span class="fu">c</span>(<span class="dv">1921</span>,<span class="dv">1</span>),</span>
+<span id="cb67-7"><a href="#cb67-7" aria-hidden="true" tabindex="-1"></a>                  <span class="at">end=</span><span class="fu">c</span>(<span class="dv">1967</span>,<span class="dv">12</span>)) <span class="co"># 訓練</span></span>
+<span id="cb67-8"><a href="#cb67-8" aria-hidden="true" tabindex="-1"></a>x.test <span class="ot">&lt;-</span> <span class="fu">window</span>(mydata,<span class="at">start=</span><span class="fu">c</span>(<span class="dv">1968</span>,<span class="dv">1</span>),</span>
+<span id="cb67-9"><a href="#cb67-9" aria-hidden="true" tabindex="-1"></a>                 <span class="at">end=</span><span class="fu">c</span>(<span class="dv">1970</span>,<span class="dv">12</span>))  <span class="co"># 試験</span></span>
+<span id="cb67-10"><a href="#cb67-10" aria-hidden="true" tabindex="-1"></a>(armafit <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(x.train, <span class="at">d=</span><span class="dv">1</span>, <span class="at">D=</span><span class="dv">1</span>)) <span class="co"># SARIMA</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Series: x.train 
+ARIMA(2,1,2)(2,1,0)[12] 
+
+Coefficients:
+         ar1      ar2      ma1     ma2     sar1
+      0.4596  -0.7176  -0.3057  0.7408  -0.7067
+s.e.  0.0928   0.1527   0.0900  0.1589   0.0443
+         sar2
+      -0.3408
+s.e.   0.0400
+
+sigma^2 estimated as 0.2087:  log likelihood=-350.66
+AIC=715.32   AICc=715.53   BIC=745.5</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="#cb69-1" aria-hidden="true" tabindex="-1"></a>(armaprd <span class="ot">&lt;-</span> <span class="fu">predict</span>(armafit, <span class="at">n.ahead=</span><span class="fu">length</span>(x.test))) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>$pred
+          Jan      Feb      Mar      Apr      May
+1968 15.86022 16.03242 16.67169 17.48110 18.12674
+1969 17.16408 17.29593 17.76829 18.62029 19.29307
+1970 18.32072 18.46115 18.91770 19.82571 20.50507
+          Jun      Jul      Aug      Sep      Oct
+1968 18.18089 18.08273 17.76195 17.28977 16.52734
+1969 19.36732 19.35650 19.02273 18.45366 17.63501
+1970 20.55315 20.57228 20.26019 19.69425 19.00683
+          Nov      Dec
+1968 16.41859 16.92554
+1969 17.56046 18.17920
+1970 18.89337 19.40278
+
+$se
+           Jan       Feb       Mar       Apr       May
+1968 0.4567830 0.6974758 0.9007827 1.0498954 1.1604767
+1969 1.9185657 2.0342223 2.1454691 2.2494612 2.3469011
+1970 3.0763903 3.2087495 3.3409521 3.4645921 3.5790733
+           Jun       Jul       Aug       Sep       Oct
+1968 1.2619435 1.3682014 1.4719292 1.5629798 1.6433639
+1969 2.4407454 2.5325425 2.6215678 2.7069003 2.7889869
+1970 3.6901542 3.8013591 3.9108215 4.0156246 4.1160562
+           Nov       Dec
+1968 1.7211806 1.7998863
+1969 2.8689581 2.9472971
+1970 4.2144662 4.3119672</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb71"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mydata, <span class="at">col=</span><span class="st">"royalblue"</span>,<span class="at">main=</span><span class="st">"Monthly Lake Erie Levels"</span>)</span>
+<span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(armaprd,<span class="fu">lines</span>(pred, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">3</span>)) <span class="co"># 予測</span></span>
+<span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(armaprd,<span class="fu">lines</span>(pred<span class="sc">+</span>se, <span class="co"># +1 sigma</span></span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">col=</span><span class="st">"orange"</span>, <span class="at">lwd=</span><span class="dv">3</span>)) </span>
+<span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(armaprd,<span class="fu">lines</span>(pred<span class="sc">-</span>se, <span class="co"># -1 sigma</span></span>
+<span id="cb71-6"><a href="#cb71-6" aria-hidden="true" tabindex="-1"></a>                   <span class="at">col=</span><span class="st">"orange"</span>, <span class="at">lwd=</span><span class="dv">3</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="補遺" class="level2" data-number="18.6">
+<h2 data-number="18.6" class="anchored" data-anchor-id="補遺"><span class="header-section-number">18.6</span> 補遺</h2>
+<section id="参考文献" class="level3" data-number="18.6.1">
+<h3 data-number="18.6.1" class="anchored" data-anchor-id="参考文献"><span class="header-section-number">18.6.1</span> 参考文献</h3>
+<p>本章の参考として，以下の書籍を挙げておく．</p>
+<ul>
+<li>田中勝人 (2006)．現代時系列分析．岩波書店．</li>
+</ul>
+
+
+</section>
+</section>
+
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./part3_chap05.html" class="pagination-link" aria-label="クラスタ分析">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

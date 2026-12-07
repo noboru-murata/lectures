@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>3&nbsp; データの加工・整理と入出力 – 統計データ解析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./part1_chap04.html" rel="next">
+<link href="./part1_chap02.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part1_chap01.html">R言語の基礎</a></li><li class="breadcrumb-item"><a href="./part1_chap03.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データの加工・整理と入出力</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">統計データ解析</a> 
+        <div class="sidebar-tools-main">
+    <a href="./statistical_data_analysis.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">表紙</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">R言語の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Rの基本的な操作</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ベクトル・行列の演算と関数</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap03.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データの加工・整理と入出力</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">データのプロット</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">モンテカルロ法</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率と統計</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">検定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">分散分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">多変量解析</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">単回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">時系列解析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#データの形式" id="toc-データの形式" class="nav-link active" data-scroll-target="#データの形式"><span class="header-section-number">3.1</span> データの形式</a>
+  <ul class="collapse">
+  <li><a href="#値の型" id="toc-値の型" class="nav-link" data-scroll-target="#値の型"><span class="header-section-number">3.1.1</span> 値の型</a></li>
+  <li><a href="#ベクトル" id="toc-ベクトル" class="nav-link" data-scroll-target="#ベクトル"><span class="header-section-number">3.1.2</span> ベクトル</a></li>
+  <li><a href="#行列" id="toc-行列" class="nav-link" data-scroll-target="#行列"><span class="header-section-number">3.1.3</span> 行列</a></li>
+  <li><a href="#配列" id="toc-配列" class="nav-link" data-scroll-target="#配列"><span class="header-section-number">3.1.4</span> 配列</a></li>
+  <li><a href="#データフレーム" id="toc-データフレーム" class="nav-link" data-scroll-target="#データフレーム"><span class="header-section-number">3.1.5</span> データフレーム</a></li>
+  </ul></li>
+  <li><a href="#データの抽出" id="toc-データの抽出" class="nav-link" data-scroll-target="#データの抽出"><span class="header-section-number">3.2</span> データの抽出</a></li>
+  <li><a href="#ファイルを用いたデータの読み書き" id="toc-ファイルを用いたデータの読み書き" class="nav-link" data-scroll-target="#ファイルを用いたデータの読み書き"><span class="header-section-number">3.3</span> ファイルを用いたデータの読み書き</a>
+  <ul class="collapse">
+  <li><a href="#作業ディレクトリの確認と変更" id="toc-作業ディレクトリの確認と変更" class="nav-link" data-scroll-target="#作業ディレクトリの確認と変更"><span class="header-section-number">3.3.1</span> 作業ディレクトリの確認と変更</a></li>
+  <li><a href="#csv形式の操作" id="toc-csv形式の操作" class="nav-link" data-scroll-target="#csv形式の操作"><span class="header-section-number">3.3.2</span> CSV形式の操作</a></li>
+  <li><a href="#rdata形式の操作" id="toc-rdata形式の操作" class="nav-link" data-scroll-target="#rdata形式の操作"><span class="header-section-number">3.3.3</span> RData形式の操作</a></li>
+  </ul></li>
+  <li><a href="#データの整理" id="toc-データの整理" class="nav-link" data-scroll-target="#データの整理"><span class="header-section-number">3.4</span> データの整理</a></li>
+  <li><a href="#補遺" id="toc-補遺" class="nav-link" data-scroll-target="#補遺"><span class="header-section-number">3.5</span> 補遺</a>
+  <ul class="collapse">
+  <li><a href="#参考文献" id="toc-参考文献" class="nav-link" data-scroll-target="#参考文献"><span class="header-section-number">3.5.1</span> 参考文献</a></li>
+  <li><a href="#パッケージ-dplyr-によるデータの操作" id="toc-パッケージ-dplyr-によるデータの操作" class="nav-link" data-scroll-target="#パッケージ-dplyr-によるデータの操作"><span class="header-section-number">3.5.2</span> パッケージ<code>dplyr</code>によるデータの操作</a></li>
+  <li><a href="#条件を指定した行の選択" id="toc-条件を指定した行の選択" class="nav-link" data-scroll-target="#条件を指定した行の選択"><span class="header-section-number">3.5.3</span> 条件を指定した行の選択</a></li>
+  <li><a href="#列の値による行の並べ替え" id="toc-列の値による行の並べ替え" class="nav-link" data-scroll-target="#列の値による行の並べ替え"><span class="header-section-number">3.5.4</span> 列の値による行の並べ替え</a></li>
+  <li><a href="#列の選択" id="toc-列の選択" class="nav-link" data-scroll-target="#列の選択"><span class="header-section-number">3.5.5</span> 列の選択</a></li>
+  <li><a href="#値の整理" id="toc-値の整理" class="nav-link" data-scroll-target="#値の整理"><span class="header-section-number">3.5.6</span> 値の整理</a></li>
+  <li><a href="#列の追加" id="toc-列の追加" class="nav-link" data-scroll-target="#列の追加"><span class="header-section-number">3.5.7</span> 列の追加</a></li>
+  <li><a href="#データフレームの集計" id="toc-データフレームの集計" class="nav-link" data-scroll-target="#データフレームの集計"><span class="header-section-number">3.5.8</span> データフレームの集計</a></li>
+  <li><a href="#行のリサンプリング" id="toc-行のリサンプリング" class="nav-link" data-scroll-target="#行のリサンプリング"><span class="header-section-number">3.5.9</span> 行のリサンプリング</a></li>
+  <li><a href="#データフレームのグループ化" id="toc-データフレームのグループ化" class="nav-link" data-scroll-target="#データフレームのグループ化"><span class="header-section-number">3.5.10</span> データフレームのグループ化</a></li>
+  <li><a href="#その他" id="toc-その他" class="nav-link" data-scroll-target="#その他"><span class="header-section-number">3.5.11</span> その他</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part1_chap01.html">R言語の基礎</a></li><li class="breadcrumb-item"><a href="./part1_chap03.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データの加工・整理と入出力</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-part1-chap03" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データの加工・整理と入出力</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>収集されたデータを整理して実際の解析を行うためには，特定の条件に当て嵌まる行や列の選択，複数の量から計算した統計量によって新たな行を作成，データをグループ化して集計など，様々な操作が要請される．以下では，基本的なデータの型とその操作について解説する．</p>
+<section id="データの形式" class="level2 page-columns page-full" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="データの形式"><span class="header-section-number">3.1</span> データの形式</h2>
+<p>まず，R で用いられる基本的なデータ形式についてもう一度まとめておく．</p>
+<section id="値の型" class="level3" data-number="3.1.1">
+<h3 data-number="3.1.1" class="anchored" data-anchor-id="値の型"><span class="header-section-number">3.1.1</span> 値の型</h3>
+<p>Rでは数値，文字列，真偽値を扱うことができる．どの型であるかを確認する場合には関数<code>mode()</code>や関数<code>typeof()</code> (数値の型などについて少し詳しい)を用いればよい．</p>
+<p><strong>Rscript</strong> <code>data-type.r</code></p>
+<p>値の型</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>(a <span class="ot">&lt;-</span> <span class="fl">2.718</span>)      <span class="co"># 数値 (実数)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 2.718</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mode</span>(a)           <span class="co"># 型を確認 </span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "numeric"</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">typeof</span>(a)         <span class="co"># 型を確認 (内部での詳しい分類)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "double"</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>(b <span class="ot">&lt;-</span> <span class="fl">3.5</span> <span class="sc">+</span> <span class="fl">5.8</span>i) <span class="co"># 数値 (複素数)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 3.5+5.8i</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mode</span>(b)           <span class="co"># 型を確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "complex"</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>(c <span class="ot">&lt;-</span> <span class="st">"alphabet"</span>) <span class="co"># 文字列</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "alphabet"</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mode</span>(c)           <span class="co"># 型を確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "character"</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>(d <span class="ot">&lt;-</span> <span class="cn">FALSE</span>)      <span class="co"># 真偽値 (TRUE/FALSE)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] FALSE</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mode</span>(d)           <span class="co"># 型を確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "logical"</code></pre>
+</section>
+<section id="ベクトル" class="level3 page-columns page-full" data-number="3.1.2">
+<h3 data-number="3.1.2" class="anchored" data-anchor-id="ベクトル"><span class="header-section-number">3.1.2</span> ベクトル</h3>
+<p>1つ，または複数の値を並べたものがベクトルである．規則的な系列を生成するために関数<code>seq()</code>や関数<code>req()</code>など，いろいろな方法が用意されている．ベクトルの長さを知るためには関数<code>length()</code>を用いる．</p>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-data-vector" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-data-vector-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/part1-chap03-p1.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-data-vector-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;3.1: ベクトルデータの表示の例
+</figcaption>
+</figure>
+</div></div><p><strong>Rscript</strong> <code>data-vector.r</code> (図<a href="#fig-data-vector" class="quarto-xref"><span>3.1</span></a> 参照)</p>
+<p>ベクトルの例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>(a <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">5</span>,<span class="dv">7</span>,<span class="dv">11</span>)) <span class="co"># 要素を指定</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1]  2  3  5  7 11</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>(b <span class="ot">&lt;-</span> <span class="fl">7.5</span><span class="sc">:</span><span class="dv">1</span>) <span class="co"># 差1の等差数列 (seq(7.5,1,by=-1)と同じ)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 7.5 6.5 5.5 4.5 3.5 2.5 1.5</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>(c <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">3</span>),<span class="at">length.out=</span><span class="dv">7</span>)) <span class="co"># 長さ7まで繰り返し</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 2 3 2 3 2 3 2</code></pre>
+<p>データ例 datasets::co2 (詳細は help(co2) を参照)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(co2)   <span class="co"># 長さを確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 468</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(co2,<span class="at">n=</span><span class="dv">8</span>) <span class="co"># 最初の8個を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 315.42 316.31 316.50 317.56 318.13 318.00 316.39
+[8] 314.65</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(co2)     <span class="co"># グラフ表示 (ベクトル+時系列の情報)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="行列" class="level3 page-columns page-full" data-number="3.1.3">
+<h3 data-number="3.1.3" class="anchored" data-anchor-id="行列"><span class="header-section-number">3.1.3</span> 行列</h3>
+<p>行列は2次元状に値を並べたものであり，次節で説明する配列の2次元版と考えることができる．行列は，関数<code>matrix()</code>によって1つのベクトルを並べ替える，あるいは関数<code>cbind()</code>や関数<code>rbind()</code>によって複数のベクトルを連結して作成することができる．行列の次元(サイズ)を知るためには関数<code>dim()</code>を用い，行数および列数を求めるにはそれぞれ関数<code>nrow()</code>，関数<code>ncol()</code>を用いる．また，関数<code>rownames()</code>および関数<code>colnames()</code>を用いて行と列に名前を付けることができる．</p>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-data-matrix" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-data-matrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/part1-chap03-p2.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-data-matrix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;3.2: 行列データの表示の例
+</figcaption>
+</figure>
+</div></div><p><strong>Rscript</strong> <code>data-matrix.r</code> (図<a href="#fig-data-matrix" class="quarto-xref"><span>3.2</span></a> 参照)</p>
+<p>行列の例 (ベクトルから行列を作成)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>(A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>,<span class="at">nrow=</span><span class="dv">2</span>,<span class="at">ncol=</span><span class="dv">3</span>)) <span class="co"># 列ごとに並べる</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>     [,1] [,2] [,3]
+[1,]    1    3    5
+[2,]    2    4    6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>(B <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>),<span class="fu">c</span>(<span class="dv">3</span>,<span class="dv">4</span>),<span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">6</span>))) <span class="co"># 列で結合する</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>     [,1] [,2] [,3]
+[1,]    1    3    5
+[2,]    2    4    6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>(C <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>,<span class="at">nrow=</span><span class="dv">2</span>,<span class="at">ncol=</span><span class="dv">3</span>,</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>             <span class="at">byrow=</span><span class="cn">TRUE</span>)) <span class="co"># 行ごとに並べる</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>     [,1] [,2] [,3]
+[1,]    1    2    3
+[2,]    4    5    6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>(D <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>),<span class="fu">c</span>(<span class="dv">4</span>,<span class="dv">5</span>,<span class="dv">6</span>))) <span class="co"># 行で結合する</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>     [,1] [,2] [,3]
+[1,]    1    2    3
+[2,]    4    5    6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(D) <span class="co"># 大きさを確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 2 3</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>(<span class="fu">rownames</span>(D) <span class="ot">&lt;-</span> LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(D)]) <span class="co"># 行に名前を付ける</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "A" "B"</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>(<span class="fu">colnames</span>(D) <span class="ot">&lt;-</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(D)]) <span class="co"># 列に名前を付ける</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "a" "b" "c"</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>D <span class="co"># Dの内容を確認する</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  a b c
+A 1 2 3
+B 4 5 6</code></pre>
+<p>データ例 datasets::volcano (詳細は help(volcano))</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(volcano)     <span class="co"># 大きさを確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 87 61</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>volcano[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>,<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>] <span class="co"># 左上の3行5列を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>     [,1] [,2] [,3] [,4] [,5]
+[1,]  100  100  101  101  101
+[2,]  101  101  102  102  102
+[3,]  102  102  103  103  103</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">image</span>(volcano)   <span class="co"># 濃淡図として表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="配列" class="level3 page-columns page-full" data-number="3.1.4">
+<h3 data-number="3.1.4" class="anchored" data-anchor-id="配列"><span class="header-section-number">3.1.4</span> 配列</h3>
+<p>行列を一般化したものとして配列が用意されており，関数<code>array()</code>を用いてベクトルを並べ替え作成することができる．次元を知るためには行列と同様に関数<code>dim()</code>を用いる．</p>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-data-array" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-data-array-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/part1-chap03-p3.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-data-array-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;3.3: 配列データの表示の例
+</figcaption>
+</figure>
+</div></div><p><strong>Rscript</strong> <code>data-array.r</code> (図<a href="#fig-data-array" class="quarto-xref"><span>3.3</span></a> 参照)</p>
+<p>配列の例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>(A <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">13</span>,<span class="at">dim=</span><span class="fu">c</span>(<span class="dv">3</span>,<span class="dv">4</span>,<span class="dv">2</span>))) <span class="co"># 3x4x2次の配列</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>, , 1
+
+     [,1] [,2] [,3] [,4]
+[1,]    1    4    7   10
+[2,]    2    5    8   11
+[3,]    3    6    9   12
+
+, , 2
+
+     [,1] [,2] [,3] [,4]
+[1,]   13    3    6    9
+[2,]    1    4    7   10
+[3,]    2    5    8   11</code></pre>
+<p>データ例 datasets::Titanic (詳細は help(Titanic))</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(Titanic)  <span class="co"># 大きさを確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 4 2 2 2</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>Titanic       <span class="co"># データを表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>, , Age = Child, Survived = No
+
+      Sex
+Class  Male Female
+  1st     0      0
+  2nd     0      0
+  3rd    35     17
+  Crew    0      0
+
+, , Age = Adult, Survived = No
+
+      Sex
+Class  Male Female
+  1st   118      4
+  2nd   154     13
+  3rd   387     89
+  Crew  670      3
+
+, , Age = Child, Survived = Yes
+
+      Sex
+Class  Male Female
+  1st     5      1
+  2nd    11     13
+  3rd    13     14
+  Crew    0      0
+
+, , Age = Adult, Survived = Yes
+
+      Sex
+Class  Male Female
+  1st    57    140
+  2nd    14     80
+  3rd    75     76
+  Crew  192     20</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Titanic) <span class="co"># タイル図として表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="データフレーム" class="level3 page-columns page-full" data-number="3.1.5">
+<h3 data-number="3.1.5" class="anchored" data-anchor-id="データフレーム"><span class="header-section-number">3.1.5</span> データフレーム</h3>
+<p>データフレームは表を取り扱うためのデータ形式で，行列と同様な2次元の配列と考えることができる．関数<code>data.frame()</code>によってベクトルを連結して作成する，あるいは行列を変換して作成するなど，さまざまな形式のデータから変換して作成する方法が用意されている．また，データフレームの中から必要な部分集合を取り出すために，関数<code>subset()</code>が用意されている．行列と同様に行名，列名をつけることができるが，行名には関数<code>rownames()</code>を，列名には関数<code>names()</code>を用いる．</p>
+<div id="fig-data-data-frame" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-data-data-frame-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part1-chap03-p4.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">散布図</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part1-chap03-p5.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">時系列のグラフ</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-data-data-frame-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;3.4: データフレームの表示の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>data-data.frame.r</code> (図<a href="#fig-data-data-frame" class="quarto-xref"><span>3.4</span></a> 参照)</p>
+<p>データフレームの例 (ベクトルから行列を作成)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>(A <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">height=</span><span class="fu">c</span>(<span class="dv">172</span>,<span class="dv">158</span>,<span class="dv">160</span>),</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>                 <span class="at">weight=</span><span class="fu">c</span>(<span class="dv">60</span>,<span class="dv">53</span>,<span class="dv">51</span>)))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  height weight
+1    172     60
+2    158     53
+3    160     51</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>(B <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>,<span class="at">nrow=</span><span class="dv">4</span>,<span class="at">ncol=</span><span class="dv">2</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>     [,1] [,2]
+[1,]    1    5
+[2,]    2    6
+[3,]    3    7
+[4,]    4    8</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>(C <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(B)) <span class="co"># 行列から作ることもできる</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  X1 X2
+1  1  5
+2  2  6
+3  3  7
+4  4  8</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>(<span class="fu">rownames</span>(C) <span class="ot">&lt;-</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(C)]) <span class="co"># 行名を付ける</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "a" "b" "c" "d"</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>(<span class="fu">names</span>(C) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Left"</span>,<span class="st">"Right"</span>)) <span class="co"># 列名を付ける</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "Left"  "Right"</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>C <span class="co"># 内容を確認する    </span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Left Right
+a    1     5
+b    2     6
+c    3     7
+d    4     8</code></pre>
+<p>データ例 datasets::airquality (help(airquality))</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(airquality)      <span class="co"># 大きさを確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 153   6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(airquality)    <span class="co"># 列の名前を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "Ozone"   "Solar.R" "Wind"    "Temp"    "Month"  
+[6] "Day"    </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(airquality,<span class="at">n=</span><span class="dv">5</span>) <span class="co"># 最初の5つのデータを表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Ozone Solar.R Wind Temp Month Day
+1    41     190  7.4   67     5   1
+2    36     118  8.0   72     5   2
+3    12     149 12.6   74     5   3
+4    18     313 11.5   62     5   4
+5    NA      NA 14.3   56     5   5</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(airquality)     <span class="co"># 散布図を表示</span></span>
+<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ts.plot</span>(airquality)  <span class="co"># 時系列として表示</span></span>
+<span id="cb76-3"><a href="#cb76-3" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(airquality, Ozone<span class="sc">&gt;</span><span class="dv">100</span>) <span class="co"># 条件を満たす部分集合</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Ozone Solar.R Wind Temp Month Day
+30    115     223  5.7   79     5  30
+62    135     269  4.1   84     7   1
+86    108     223  8.0   85     7  25
+99    122     255  4.0   89     8   7
+101   110     207  8.0   90     8   9
+117   168     238  3.4   81     8  25
+121   118     225  2.3   94     8  29</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(airquality, Ozone<span class="sc">&gt;</span><span class="dv">100</span>, <span class="at">select=</span>Wind<span class="sc">:</span>Day) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Wind Temp Month Day
+30   5.7   79     5  30
+62   4.1   84     7   1
+86   8.0   85     7  25
+99   4.0   89     8   7
+101  8.0   90     8   9
+117  3.4   81     8  25
+121  2.3   94     8  29</code></pre>
+<p>実際のデータ解析においては，より複雑な操作を行う必要もあり，そうした操作に対応するためのパッケージも多数ある．中でも最近よく使われるパッケージ<code>dplyr</code>については補遺にて詳しく解説する．</p>
+<div id="exr-part1-chap03-1" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 3.1</strong></span> いろいろな形式のデータを作成してみよう．</p>
+<ol type="1">
+<li>関数<code>c()</code>，<code>seq()</code>，<code>rep()</code>，<code>matrix()</code>，<code>array()</code>，<code>data.frame()</code> などの使い方を，関数<code>help()</code>を用いて調べなさい．</li>
+<li>データの形式を調べる関数<code>is.XXX</code>や，データの形式を変換する関数<code>as.XXX</code>について調べなさい．</li>
+<li>関数<code>data()</code>を用いて，R にどのようなデータ集合が用意されているか調べなさい．</li>
+</ol>
+</div>
+</section>
+</section>
+<section id="データの抽出" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="データの抽出"><span class="header-section-number">3.2</span> データの抽出</h2>
+<p>データから必要な部分集合を取り出すためには，添え字を指定するのが最も基本的な方法である．添え字の指定の仕方には，番号を指定する以外に，論理値で指定する方法がある．この場合，<code>TRUE</code>は要素の「選択」を，<code>FALSE</code>は要素の「除外」を意味する．また，前にも述べたように，要素に名前が付けられている場合は，その名前によってアクセス可能である．また，マイナス記号をつけて添え字番号を指定すると, その添え字番号の要素を除外する.</p>
+<p><strong>Rscript</strong> <code>data-select.r</code></p>
+<p>ベクトルの要素の指定</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">9</span>, <span class="dv">8</span>, <span class="dv">3</span>, <span class="dv">6</span>)</span>
+<span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">2</span>)]     <span class="co"># 5番目と2番目の要素をこの順で抽出</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 8 1</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb82"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a>x[<span class="sc">-</span><span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">7</span>)]  <span class="co"># 2,3,7番目以外の要素を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 4 9 8 3</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb84"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a>(idx <span class="ot">&lt;-</span> x<span class="sc">&gt;</span><span class="dv">3</span>)  <span class="co"># 3より大きい要素はTRUE, 3以下はFALSE</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1]  TRUE FALSE FALSE  TRUE  TRUE FALSE  TRUE</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb86"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(idx)    <span class="co"># TRUEに対応する要素の番号を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 1 4 5 7</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb88"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a>x[idx]        <span class="co"># 3より大きい要素(TRUE)をすべて表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 4 9 8 6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb90"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a>x[x<span class="sc">&gt;</span><span class="dv">3</span>]        <span class="co"># 上と同じ</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 4 9 8 6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb92"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb92-1"><a href="#cb92-1" aria-hidden="true" tabindex="-1"></a>x[<span class="fu">which</span>(idx)] <span class="co"># 上と同じ</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 4 9 8 6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb94"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>x[<span class="sc">-</span><span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">3</span>,<span class="dv">7</span>)]  <span class="co"># 2,3,7番目以外の要素を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 4 9 8 3</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb96"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">5</span>)] <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>) <span class="co"># 2番目と5番目の要素を0と1に置換</span></span>
+<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>x</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 4 0 2 9 1 3 6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb98"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb98-1"><a href="#cb98-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(x) <span class="ot">&lt;-</span> letters[<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(x)]</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>xの要素にアルファベットを順に名前をつける</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb99"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb99-1"><a href="#cb99-1" aria-hidden="true" tabindex="-1"></a>x <span class="co"># 名前と内容を確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>a b c d e f g 
+4 0 2 9 1 3 6 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb101"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb101-1"><a href="#cb101-1" aria-hidden="true" tabindex="-1"></a>x[<span class="fu">c</span>(<span class="st">"b"</span>,<span class="st">"e"</span>)] <span class="co"># 2番目と5番目の要素</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>b e 
+0 1 </code></pre>
+<p>データフレームの要素の指定</p>
+<p>データ例 datasets::airquality (help(airquality))</p>
+<p>データにNA(欠損)があるので注意</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb103"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb103-1"><a href="#cb103-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(airquality)   <span class="co"># 大きさを確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 153   6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb105"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb105-1"><a href="#cb105-1" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(airquality) <span class="co"># 列名を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "Ozone"   "Solar.R" "Wind"    "Temp"    "Month"  
+[6] "Day"    </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb107"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb107-1"><a href="#cb107-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(airquality)  <span class="co"># 最初の6行を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Ozone Solar.R Wind Temp Month Day
+1    41     190  7.4   67     5   1
+2    36     118  8.0   72     5   2
+3    12     149 12.6   74     5   3
+4    18     313 11.5   62     5   4
+5    NA      NA 14.3   56     5   5
+6    28      NA 14.9   66     5   6</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb109"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb109-1"><a href="#cb109-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(airquality)   <span class="co"># オブジェクトの構造を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>'data.frame':   153 obs. of  6 variables:
+ $ Ozone  : int  41 36 12 18 NA 28 23 19 8 NA ...
+ $ Solar.R: int  190 118 149 313 NA NA 299 99 19 194 ...
+ $ Wind   : num  7.4 8 12.6 11.5 14.3 14.9 8.6 13.8 20.1 8.6 ...
+ $ Temp   : int  67 72 74 62 56 66 65 59 61 69 ...
+ $ Month  : int  5 5 5 5 5 5 5 5 5 5 ...
+ $ Day    : int  1 2 3 4 5 6 7 8 9 10 ...</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb111"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb111-1"><a href="#cb111-1" aria-hidden="true" tabindex="-1"></a>airquality<span class="sc">$</span>Ozone<span class="sc">&gt;</span><span class="dv">100</span> <span class="co"># Ozoneが100を超えるかどうか</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  [1] FALSE FALSE FALSE FALSE    NA FALSE FALSE FALSE
+  [9] FALSE    NA FALSE FALSE FALSE FALSE FALSE FALSE
+ [17] FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE
+ [25]    NA    NA    NA FALSE FALSE  TRUE FALSE    NA
+ [33]    NA    NA    NA    NA    NA FALSE    NA FALSE
+ [41] FALSE    NA    NA FALSE    NA    NA FALSE FALSE
+ [49] FALSE FALSE FALSE    NA    NA    NA    NA    NA
+ [57]    NA    NA    NA    NA    NA  TRUE FALSE FALSE
+ [65]    NA FALSE FALSE FALSE FALSE FALSE FALSE    NA
+ [73] FALSE FALSE    NA FALSE FALSE FALSE FALSE FALSE
+ [81] FALSE FALSE    NA    NA FALSE  TRUE FALSE FALSE
+ [89] FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE
+ [97] FALSE FALSE  TRUE FALSE  TRUE    NA    NA FALSE
+[105] FALSE FALSE    NA FALSE FALSE FALSE FALSE FALSE
+[113] FALSE FALSE    NA FALSE  TRUE FALSE    NA FALSE
+[121]  TRUE FALSE FALSE FALSE FALSE FALSE FALSE FALSE
+[129] FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE
+[137] FALSE FALSE FALSE FALSE FALSE FALSE FALSE FALSE
+[145] FALSE FALSE FALSE FALSE FALSE    NA FALSE FALSE
+[153] FALSE</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb113"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb113-1"><a href="#cb113-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(airquality<span class="sc">$</span>Ozone<span class="sc">&gt;</span><span class="dv">100</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1]  30  62  86  99 101 117 121</code></pre>
+<p>Ozoneが100を超える行の番号を抽出</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb115"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb115-1"><a href="#cb115-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(airquality<span class="sc">$</span>Ozone<span class="sc">&gt;</span><span class="dv">100</span> <span class="sc">&amp;</span> airquality<span class="sc">$</span>Wind<span class="sc">&lt;=</span><span class="dv">5</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1]  62  99 117 121</code></pre>
+<p>複数の条件の AND</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb117"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb117-1"><a href="#cb117-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">with</span>(airquality, Ozone<span class="sc">&gt;</span><span class="dv">100</span> <span class="sc">&amp;</span> Wind<span class="sc">&lt;=</span><span class="dv">5</span>)) <span class="co"># 同上</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1]  62  99 117 121</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb119"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb119-1"><a href="#cb119-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">with</span>(airquality, Ozone<span class="sc">&gt;</span><span class="dv">100</span> <span class="sc">|</span> Wind<span class="sc">&lt;=</span><span class="dv">5</span>)) <span class="co"># OR</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1]  30  53  54  62  66  86  98  99 101 117 121 126 127</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb121"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb121-1"><a href="#cb121-1" aria-hidden="true" tabindex="-1"></a>airquality[<span class="fu">which</span>(airquality<span class="sc">$</span>Ozone<span class="sc">&gt;</span><span class="dv">100</span>), ] <span class="co"># 行の抽出</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Ozone Solar.R Wind Temp Month Day
+30    115     223  5.7   79     5  30
+62    135     269  4.1   84     7   1
+86    108     223  8.0   85     7  25
+99    122     255  4.0   89     8   7
+101   110     207  8.0   90     8   9
+117   168     238  3.4   81     8  25
+121   118     225  2.3   94     8  29</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb123"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb123-1"><a href="#cb123-1" aria-hidden="true" tabindex="-1"></a><span class="do">## airquality[airquality$Ozone&gt;100, ] # NAのため不可</span></span>
+<span id="cb123-2"><a href="#cb123-2" aria-hidden="true" tabindex="-1"></a>airquality[<span class="fu">which</span>(airquality<span class="sc">$</span>Ozone<span class="sc">&gt;</span><span class="dv">100</span>),</span>
+<span id="cb123-3"><a href="#cb123-3" aria-hidden="true" tabindex="-1"></a>           <span class="fu">c</span>(<span class="st">"Month"</span>,<span class="st">"Day"</span>)] <span class="co"># 特定の列のみ表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Month Day
+30      5  30
+62      7   1
+86      7  25
+99      8   7
+101     8   9
+117     8  25
+121     8  29</code></pre>
+<p>データフレームから必要な部分集合を取り出す際に複雑な条件を指定する場合，添え字を指定するのではコードが読みにくくなってしまう．そのような場合にも対応できるように関数<code>subset()</code>が用意されている．関数<code>subset()</code>の基本的な書式は</p>
+<pre><code>subset(x, subset, select, drop=FALSE)</code></pre>
+<p>である．<code>x</code>にデータフレームを指定し，<code>subset</code>に抽出したい行に関する条件を，<code>select</code>に抽出したい列に関する条件をそれぞれ指定し，<code>drop</code>は結果が1行または1列のデータフレームになる場合にベクトルとして返すか否かを指定するオプションである．</p>
+<p><strong>Rscript</strong> <code>data-subset.r</code></p>
+<p>関数subsetの使い方</p>
+<p>subset(dataframe, subset=条件, select=列)</p>
+<p>Ozoneが100を超える行を抽出</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb126"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb126-1"><a href="#cb126-1" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(airquality, <span class="at">subset =</span> Ozone<span class="sc">&gt;</span><span class="dv">100</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Ozone Solar.R Wind Temp Month Day
+30    115     223  5.7   79     5  30
+62    135     269  4.1   84     7   1
+86    108     223  8.0   85     7  25
+99    122     255  4.0   89     8   7
+101   110     207  8.0   90     8   9
+117   168     238  3.4   81     8  25
+121   118     225  2.3   94     8  29</code></pre>
+<p>Ozoneが100を超える行で列名がWindとDay</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb128"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb128-1"><a href="#cb128-1" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(airquality, Ozone<span class="sc">&gt;</span><span class="dv">100</span>, <span class="at">select=</span><span class="fu">c</span>(Wind,Day)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Wind Day
+30   5.7  30
+62   4.1   1
+86   8.0  25
+99   4.0   7
+101  8.0   9
+117  3.4  25
+121  2.3  29</code></pre>
+<p>Ozoneが100を超える行で列名がWindからDayまで</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb130"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb130-1"><a href="#cb130-1" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(airquality, Ozone<span class="sc">&gt;</span><span class="dv">100</span>, <span class="at">select=</span>Wind<span class="sc">:</span>Day) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Wind Temp Month Day
+30   5.7   79     5  30
+62   4.1   84     7   1
+86   8.0   85     7  25
+99   4.0   89     8   7
+101  8.0   90     8   9
+117  3.4   81     8  25
+121  2.3   94     8  29</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb132"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb132-1"><a href="#cb132-1" aria-hidden="true" tabindex="-1"></a><span class="do">## Ozoneに欠測(NA)がなく, かつDayが1か2 (AND)</span></span>
+<span id="cb132-2"><a href="#cb132-2" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(airquality, <span class="sc">!</span><span class="fu">is.na</span>(Ozone) <span class="sc">&amp;</span> Day <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Ozone Solar.R Wind Temp Month Day
+1      41     190  7.4   67     5   1
+2      36     118  8.0   72     5   2
+62    135     269  4.1   84     7   1
+63     49     248  9.2   85     7   2
+93     39      83  6.9   81     8   1
+94      9      24 13.8   81     8   2
+124    96     167  6.9   91     9   1
+125    78     197  5.1   92     9   2</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb134"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb134-1"><a href="#cb134-1" aria-hidden="true" tabindex="-1"></a><span class="do">## Ozoneが100以上か，またはWindが5以下 (OR)</span></span>
+<span id="cb134-2"><a href="#cb134-2" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(airquality, Ozone<span class="sc">&gt;</span><span class="dv">100</span> <span class="sc">|</span> Wind <span class="sc">&lt;=</span> <span class="dv">5</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Ozone Solar.R Wind Temp Month Day
+30    115     223  5.7   79     5  30
+53     NA      59  1.7   76     6  22
+54     NA      91  4.6   76     6  23
+62    135     269  4.1   84     7   1
+66     64     175  4.6   83     7   5
+86    108     223  8.0   85     7  25
+98     66      NA  4.6   87     8   6
+99    122     255  4.0   89     8   7
+101   110     207  8.0   90     8   9
+117   168     238  3.4   81     8  25
+121   118     225  2.3   94     8  29
+126    73     183  2.8   93     9   3
+127    91     189  4.6   93     9   4</code></pre>
+<p>Dayが1の行について，Temp以外の列を抽出</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb136"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb136-1"><a href="#cb136-1" aria-hidden="true" tabindex="-1"></a><span class="fu">subset</span>(airquality, Day <span class="sc">==</span> <span class="dv">1</span>, <span class="at">select =</span> <span class="sc">-</span>Temp) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Ozone Solar.R Wind Month Day
+1      41     190  7.4     5   1
+32     NA     286  8.6     6   1
+62    135     269  4.1     7   1
+93     39      83  6.9     8   1
+124    96     167  6.9     9   1</code></pre>
+<p>その他，データフレームを特定のグループ分けに基づいて分割・結合するための関数<code>split()</code> , <code>merge()</code>が用意されている(詳しい使い方はヘルプを参照)．また，より高度なデータフレームの加工を実行するための関数群がパッケージ<code>dplyr</code>に用意されている．</p>
+<div id="exr-part1-chap03-2" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 3.2</strong></span> データセット<code>datasets::airquality</code> (1973年5月から9月までのニューヨークの大気の状態に関するデータ) から以下の条件を満たすデータを取り出せ．</p>
+<ol type="1">
+<li>7月のオゾン濃度( <code>Ozone</code> )</li>
+<li>日射量( <code>Solar.R</code> )に欠測( <code>NA</code> )がないデータの月( <code>Month</code> )と日( <code>Day</code> )</li>
+<li>風速( <code>Wind</code> )が時速10マイル以上で, 気温( <code>Temp</code> )が華氏80度以上の日のデータ</li>
+</ol>
+</div>
+</section>
+<section id="ファイルを用いたデータの読み書き" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="ファイルを用いたデータの読み書き"><span class="header-section-number">3.3</span> ファイルを用いたデータの読み書き</h2>
+<p>実際の解析の過程においては，収集されたデータを読み込んだり，整理したデータを保存したりする必要が生じる．Rでは一般に用いられるCSV形式(comma separated values)のテキストファイルと，Rの内部表現を用いたバイナリーファイル(ここではRData形式と呼ぶ)をサポートしている．以下では，データフレームを対象として，それぞれの形式でファイルの読み書きを行うための関数を纏める．</p>
+<section id="作業ディレクトリの確認と変更" class="level3" data-number="3.3.1">
+<h3 data-number="3.3.1" class="anchored" data-anchor-id="作業ディレクトリの確認と変更"><span class="header-section-number">3.3.1</span> 作業ディレクトリの確認と変更</h3>
+<p>Rの実行は特定のフォルダ(ディレクトリ)上で行われており，そのフォルダを<strong>作業ディレクトリ</strong>と呼ぶ．Rのコード内でファイル名を指定した場合，特に指定しない限り作業ディレクトリに存在するものとして扱われる．現在の作業ディレクトリは関数<code>getwd()</code>で確認できる．作業ディレクトリの変更には関数<code>setwd()</code>を利用するか，RStudio 上部の「Session」という項目から「Set Working Directory」を選び，その中の「Choose Directory…」という項目を選択すれば変更する作業ディレクトリを指定することができる．</p>
+<p><strong>Rscript</strong> <code>data-wd.r</code></p>
+<p>作業ディレクトリの確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb138"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb138-1"><a href="#cb138-1" aria-hidden="true" tabindex="-1"></a><span class="do">## (環境によって実行結果が異なるため，実行結果は省略)</span></span>
+<span id="cb138-2"><a href="#cb138-2" aria-hidden="true" tabindex="-1"></a><span class="fu">getwd</span>()</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>作業ディレクトリの移動</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb139"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb139-1"><a href="#cb139-1" aria-hidden="true" tabindex="-1"></a><span class="do">## (環境によって指定の仕方も異なるので注意)</span></span>
+<span id="cb139-2"><a href="#cb139-2" aria-hidden="true" tabindex="-1"></a><span class="fu">setwd</span>(<span class="st">"~/Documents"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ホームディレクトリ(~)下の”Documents”フォルダに移動</p>
+</section>
+<section id="csv形式の操作" class="level3" data-number="3.3.2">
+<h3 data-number="3.3.2" class="anchored" data-anchor-id="csv形式の操作"><span class="header-section-number">3.3.2</span> CSV形式の操作</h3>
+<p>1つのデータフレームをCSV形式のファイルへ書き出すには関数<code>write.csv()</code>を用いる．書き出し後のファイルは特に指定しない限り作業ディレクトリ下に保存される．</p>
+<p><strong>Rscript</strong> <code>data-write.csv.r</code></p>
+<p>関数write.csvの使い方</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb140"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb140-1"><a href="#cb140-1" aria-hidden="true" tabindex="-1"></a>(myData <span class="ot">&lt;-</span> <span class="fu">subset</span>(airquality, <span class="co"># データフレームの作成</span></span>
+<span id="cb140-2"><a href="#cb140-2" aria-hidden="true" tabindex="-1"></a>                  Ozone<span class="sc">&gt;</span><span class="dv">90</span>, <span class="at">select=</span><span class="sc">-</span>Temp)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Ozone Solar.R Wind Month Day
+30    115     223  5.7     5  30
+62    135     269  4.1     7   1
+69     97     267  6.3     7   8
+70     97     272  5.7     7   9
+86    108     223  8.0     7  25
+99    122     255  4.0     8   7
+101   110     207  8.0     8   9
+117   168     238  3.4     8  25
+121   118     225  2.3     8  29
+124    96     167  6.9     9   1
+127    91     189  4.6     9   4</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb142"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb142-1"><a href="#cb142-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(myData) <span class="co"># 大きさを確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 11  5</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb144"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb144-1"><a href="#cb144-1" aria-hidden="true" tabindex="-1"></a><span class="fu">write.csv</span>(myData,<span class="at">file=</span><span class="st">"myData.csv"</span>) <span class="co"># 書き出し</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>CSV形式のファイルから読み込むには関数<code>read.csv()</code>を用いる．読み込むファイルは，ディレクトリを明示的に指定しない限り，作業ディレクトリに保存しておかなくてはいけない．</p>
+<p><strong>Rscript</strong> <code>data-read.csv.r</code></p>
+<p>関数read.csvの使い方</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb145"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb145-1"><a href="#cb145-1" aria-hidden="true" tabindex="-1"></a>(newdata <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">file=</span><span class="st">"myData.csv"</span>, <span class="co"># 読み込み</span></span>
+<span id="cb145-2"><a href="#cb145-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">row.names=</span><span class="dv">1</span>)) <span class="co"># 1列目を行の名前</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Ozone Solar.R Wind Month Day
+30    115     223  5.7     5  30
+62    135     269  4.1     7   1
+69     97     267  6.3     7   8
+70     97     272  5.7     7   9
+86    108     223  8.0     7  25
+99    122     255  4.0     8   7
+101   110     207  8.0     8   9
+117   168     238  3.4     8  25
+121   118     225  2.3     8  29
+124    96     167  6.9     9   1
+127    91     189  4.6     9   4</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb147"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb147-1"><a href="#cb147-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(newdata) <span class="co"># 大きさを確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 11  5</code></pre>
+<p>東京都の気候データによる例 (tokyo_weather.csv)</p>
+<p>気象庁のホームページより取得</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb149"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb149-1"><a href="#cb149-1" aria-hidden="true" tabindex="-1"></a><span class="do">## https://www.data.jma.go.jp/gmd/risk/obsdl/</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>地点・東京における平均気温(℃)・降水量(mm)など</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb150"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb150-1"><a href="#cb150-1" aria-hidden="true" tabindex="-1"></a>myData <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb150-2"><a href="#cb150-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">fileEncoding=</span><span class="st">"utf8"</span>) <span class="co"># 文字コード</span></span>
+<span id="cb150-3"><a href="#cb150-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(myData)     <span class="co"># データの最初の6行を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    年 月 日 曜日 気温 降水量 日射量 降雪量 風速
+1 2018  1  1   月  6.2      0  11.59      0  2.7
+2 2018  1  2   火  6.1      0  11.89      0  3.2
+3 2018  1  3   水  4.9      0  11.77      0  5.2
+4 2018  1  4   木  4.7      0  11.99      0  2.8
+5 2018  1  5   金  3.7      0   4.07      0  1.8
+6 2018  1  6   土  4.6      0  11.54      0  1.9
+  最多風向   気圧 湿度 雲量 天気概況.昼. 天気概況.夜.
+1   北北西 1009.7   55  1.0           晴           晴
+2     北西 1011.2   42  0.3         快晴           晴
+3     北西 1010.3   43  0.8         快晴         快晴
+4   北北西 1015.0   41  0.8         快晴       晴後曇
+5       北 1012.3   60 10.0     曇一時雨     晴一時曇
+6     北西 1008.4   57  1.5           晴           晴</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb152"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb152-1"><a href="#cb152-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(myData)      <span class="co"># 大きさを確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 365  15</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb154"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb154-1"><a href="#cb154-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colnames</span>(myData) <span class="co"># 列名を確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1] "年"           "月"           "日"          
+ [4] "曜日"         "気温"         "降水量"      
+ [7] "日射量"       "降雪量"       "風速"        
+[10] "最多風向"     "気圧"         "湿度"        
+[13] "雲量"         "天気概況.昼." "天気概況.夜."</code></pre>
+<p>オプションとして与えられている<code>row.names=1</code>は，第1列を読み込んだデータフレームの各行の名前に割り当てることを意味している．また日本語を含むファイルを読み込む場合は，ファイルを作成したアプリケーションやデータの配布元の情報に応じて，用いられている文字コードを指定する必要がある．良く用いられる文字コードとしては<code>utf8</code>と<code>sjis</code>がある．</p>
+</section>
+<section id="rdata形式の操作" class="level3" data-number="3.3.3">
+<h3 data-number="3.3.3" class="anchored" data-anchor-id="rdata形式の操作"><span class="header-section-number">3.3.3</span> RData形式の操作</h3>
+<p>RData形式のファイルへの書き出しは関数<code>save()</code>を用いる．関数<code>write.csv()</code>と同様に，書き出し後のファイルは特に指定しない限り作業ディレクトリ下に保存される. CSV形式と異なり，複数のデータフレームを1つのファイルに同時に保存することもできる．</p>
+<p><strong>Rscript</strong> <code>data-save.r</code></p>
+<p>関数saveの使い方</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb156"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb156-1"><a href="#cb156-1" aria-hidden="true" tabindex="-1"></a>(myDat1 <span class="ot">&lt;-</span> <span class="fu">subset</span>(airquality, Temp<span class="sc">&gt;</span><span class="dv">95</span>, <span class="at">select=</span><span class="sc">-</span>Ozone)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Solar.R Wind Temp Month Day
+120     203  9.7   97     8  28
+122     237  6.3   96     8  30</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb158"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb158-1"><a href="#cb158-1" aria-hidden="true" tabindex="-1"></a>(myDat2 <span class="ot">&lt;-</span> <span class="fu">subset</span>(airquality, Temp<span class="sc">&lt;</span><span class="dv">60</span>, <span class="at">select=</span><span class="sc">-</span>Ozone)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>   Solar.R Wind Temp Month Day
+5       NA 14.3   56     5   5
+8       99 13.8   59     5   8
+15      65 13.2   58     5  15
+18      78 18.4   57     5  18
+21       8  9.7   59     5  21
+25      66 16.6   57     5  25
+26     266 14.9   58     5  26
+27      NA  8.0   57     5  27</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb160"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb160-1"><a href="#cb160-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(myDat1) <span class="co"># 大きさを確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 2 5</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb162"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb162-1"><a href="#cb162-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(myDat2) <span class="co"># 大きさを確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 8 5</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb164"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb164-1"><a href="#cb164-1" aria-hidden="true" tabindex="-1"></a><span class="fu">save</span>(myDat1,myDat2,<span class="at">file=</span><span class="st">"mydata.rdata"</span>) <span class="co"># 書き出し</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>RData形式のファイルからの読み込みは関数<code>load()</code>を用いる．関数<code>read.csv()</code>と同様に，読み込むファイルはディレクトリを明示的に指定しない限り，作業ディレクトリに置かなくてはならない．</p>
+<p><strong>Rscript</strong> <code>data-load.r</code></p>
+<p>関数loadの使い方</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb165"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb165-1"><a href="#cb165-1" aria-hidden="true" tabindex="-1"></a>(myDat1 <span class="ot">&lt;-</span> <span class="fu">subset</span>(airquality, Ozone <span class="sc">&gt;</span> <span class="dv">120</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Ozone Solar.R Wind Temp Month Day
+62    135     269  4.1   84     7   1
+99    122     255  4.0   89     8   7
+117   168     238  3.4   81     8  25</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb167"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb167-1"><a href="#cb167-1" aria-hidden="true" tabindex="-1"></a><span class="fu">load</span>(<span class="at">file=</span><span class="st">"mydata.rdata"</span>) <span class="co"># 読み込み</span></span>
+<span id="cb167-2"><a href="#cb167-2" aria-hidden="true" tabindex="-1"></a>myDat1 <span class="co"># saveしたときの名前で読み込まれ上書きされる</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Solar.R Wind Temp Month Day
+120     203  9.7   97     8  28
+122     237  6.3   96     8  30</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb169"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb169-1"><a href="#cb169-1" aria-hidden="true" tabindex="-1"></a>myDat2</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>   Solar.R Wind Temp Month Day
+5       NA 14.3   56     5   5
+8       99 13.8   59     5   8
+15      65 13.2   58     5  15
+18      78 18.4   57     5  18
+21       8  9.7   59     5  21
+25      66 16.6   57     5  25
+26     266 14.9   58     5  26
+27      NA  8.0   57     5  27</code></pre>
+<p>関数<code>save()</code>では，データフレームの名前と内容が保存されるので，保存された名前が自動的に用いられる．したがって読み込む際には変数名の重複に注意が必要である．</p>
+<div id="exr-part1-chap03-3" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 3.3</strong></span> ファイル操作に慣れよう．</p>
+<ol type="1">
+<li>関数<code>write.csv()</code>で書き出したファイルの中身を適当なアプリケーションで確認しなさい．</li>
+<li>適当に作成したデータフレームをファイルに書き出しなさい．</li>
+<li>表を整理するにはExcelなどの表計算ソフトを用いるのが簡便であり，多くの表計算ソフトはCSV形式でもデータが保存できるようになっている．自身の利用するソフトにおいてCSV形式で保存する方法を調べなさい．</li>
+<li>Excel形式のファイルを直接読み込むパッケージもいくつかある．どのようなパッケージがあるか調べなさい．</li>
+</ol>
+</div>
+</section>
+</section>
+<section id="データの整理" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="データの整理"><span class="header-section-number">3.4</span> データの整理</h2>
+<p>与えられたデータの総和や平均，最大値・最小値を求めたい状況は頻繁にある．R にはこれらの操作を簡便に実行するための関数としてそれぞれ<code>sum()</code>，<code>mean()</code>，<code>max()</code>，<code>min()</code>が用意されている．</p>
+<p><strong>Rscript</strong> <code>data-summary.r</code></p>
+<p>データの集計</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb171"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb171-1"><a href="#cb171-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>) <span class="co"># 1から100までの整数の総和</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 5050</code></pre>
+<p>気候データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb173"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb173-1"><a href="#cb173-1" aria-hidden="true" tabindex="-1"></a>myData <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb173-2"><a href="#cb173-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">fileEncoding=</span><span class="st">"utf8"</span>) </span>
+<span id="cb173-3"><a href="#cb173-3" aria-hidden="true" tabindex="-1"></a>temp <span class="ot">&lt;-</span> myData<span class="sc">$</span>気温 <span class="co"># 気温を取り出す</span></span>
+<span id="cb173-4"><a href="#cb173-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(temp) <span class="co"># 平均気温の計算</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 16.83973</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb175"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb175-1"><a href="#cb175-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(temp)  <span class="co"># 最大値</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 32.2</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb177"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb177-1"><a href="#cb177-1" aria-hidden="true" tabindex="-1"></a><span class="fu">min</span>(temp)  <span class="co"># 最小値</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0</code></pre>
+<p>行列もしくはデータフレームが与えられた際には，列(あるいは行)ごとに平均などの統計量を計算したい状況が頻繁にある．そのような計算に便利な関数として関数<code>apply()</code>がある．関数<code>apply()</code>は基本的に以下のような書式で利用する:</p>
+<pre><code>apply(X, MARGIN, FUN)  </code></pre>
+<p>ここで，引数<code>X</code>にデータフレームを指定し，<code>MARGIN</code>には行ごとの計算には1を，列ごとの計算には2を指定する．引数<code>FUN</code>には求めたい統計量を計算するための関数を指定する.</p>
+<p>なお，総和や平均の場合には，列・行ごとに計算するための専用の関数が用意されており，それらを利用することもできる．</p>
+<p><strong>Rscript</strong> <code>data-apply.r</code></p>
+<p>行・列ごとの計算</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb180"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb180-1"><a href="#cb180-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">100</span>, <span class="dv">4</span>, <span class="dv">25</span>)</span>
+<span id="cb180-2"><a href="#cb180-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(x)           <span class="co"># xの成分の和を計算する(mean等も同様)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 5050</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb182"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb182-1"><a href="#cb182-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rowSums</span>(x)       <span class="co"># 行ごとの総和</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 1225 1250 1275 1300</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb184"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb184-1"><a href="#cb184-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(x, <span class="dv">1</span>, sum) <span class="co"># 上と同じ</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 1225 1250 1275 1300</code></pre>
+<p>気候データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb186"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb186-1"><a href="#cb186-1" aria-hidden="true" tabindex="-1"></a>myDat1 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb186-2"><a href="#cb186-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">fileEncoding=</span><span class="st">"utf8"</span>) </span>
+<span id="cb186-3"><a href="#cb186-3" aria-hidden="true" tabindex="-1"></a>myDat2 <span class="ot">&lt;-</span> <span class="fu">subset</span>(myData, <span class="co"># 必要な列だけ選択</span></span>
+<span id="cb186-4"><a href="#cb186-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">select=</span><span class="fu">c</span>(気温,降水量,日射量,風速))</span>
+<span id="cb186-5"><a href="#cb186-5" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(myDat2)      <span class="co"># 列ごとの平均</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>     気温    降水量    日射量      風速 
+16.839726  3.960274 13.928740  2.954795 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb188"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb188-1"><a href="#cb188-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(myDat2, <span class="dv">2</span>, max) <span class="co"># 列ごとの最大値</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>気温 降水量 日射量   風速 
+32.2   58.0   29.7    7.4 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb190"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb190-1"><a href="#cb190-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sapply</span>(myDat2, max)   <span class="co"># 上と同じ</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>気温 降水量 日射量   風速 
+32.2   58.0   29.7    7.4 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb192"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb192-1"><a href="#cb192-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(myDat2, <span class="dv">2</span>, min) <span class="co"># 列ごとの最小値</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>気温 降水量 日射量   風速 
+0.00   0.00   0.92   1.20 </code></pre>
+<p>自作関数の適用</p>
+<p>列ごとに平均より大きいデータ数(TRUE=1/FALSE=0)を計算</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb194"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb194-1"><a href="#cb194-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(myDat2, <span class="dv">2</span>, <span class="cf">function</span>(x){<span class="fu">sum</span>(x<span class="sc">&gt;</span><span class="fu">mean</span>(x))}) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>気温 降水量 日射量   風速 
+ 194     70    162    137 </code></pre>
+<p>データフレームの各行をいくつかのグループにまとめて，グループごとの統計量を計算したい状況も頻繁に生じる．この場合に便利なのが関数<code>aggregate()</code>である．関数<code>aggregate()</code>は基本的に以下のような書式で利用する:</p>
+<pre><code>aggregate(X, BY, FUN)</code></pre>
+<p>ここで，引数<code>X</code>にデータフレームを指定し，<code>BY</code>には各行が属するグループを指定するベクトルをリストで与える(複数可)．引数<code>FUN</code>には求めたい統計量を計算するための関数を指定する．なお<code>X</code>がベクトルの場合には関数<code>tapply()</code>も利用可能である．</p>
+<p><strong>Rscript</strong> <code>data-aggregate.r</code></p>
+<p>気候データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb197"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb197-1"><a href="#cb197-1" aria-hidden="true" tabindex="-1"></a>myDat1 <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb197-2"><a href="#cb197-2" aria-hidden="true" tabindex="-1"></a>                   <span class="at">fileEncoding=</span><span class="st">"utf8"</span>) </span>
+<span id="cb197-3"><a href="#cb197-3" aria-hidden="true" tabindex="-1"></a>myDat2 <span class="ot">&lt;-</span> <span class="fu">subset</span>(myData,</span>
+<span id="cb197-4"><a href="#cb197-4" aria-hidden="true" tabindex="-1"></a>                 <span class="at">select=</span><span class="fu">c</span>(気温,降水量,日射量,風速))</span>
+<span id="cb197-5"><a href="#cb197-5" aria-hidden="true" tabindex="-1"></a>myDat3 <span class="ot">&lt;-</span> <span class="fu">subset</span>(myData,</span>
+<span id="cb197-6"><a href="#cb197-6" aria-hidden="true" tabindex="-1"></a>                 <span class="at">select=</span><span class="fu">c</span>(月,気温,降水量,日射量,風速))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>月ごとの各変数の平均値を求める</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb198"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb198-1"><a href="#cb198-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(myDat2, </span>
+<span id="cb198-2"><a href="#cb198-2" aria-hidden="true" tabindex="-1"></a>          <span class="at">by=</span><span class="fu">list</span>(月<span class="ot">=</span>myDat1<span class="sc">$</span>月), <span class="co"># 条件に合う行を選択</span></span>
+<span id="cb198-3"><a href="#cb198-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">FUN=</span>mean) <span class="co"># 各列に適用する関数</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>   月      気温     降水量    日射量     風速
+1   1  4.654839  1.5645161 10.286452 2.638710
+2   2  5.353571  0.7142857 12.147500 2.550000
+3   3 11.461290  7.0967742 14.414516 3.012903
+4   4 17.010000  3.6333333 17.507333 3.486667
+5   5 19.803226  5.3387097 18.650645 3.270968
+6   6 22.376667  5.1833333 16.897000 3.166667
+7   7 28.254839  3.4516129 19.777097 3.519355
+8   8 28.061290  2.7903226 18.361613 3.464516
+9   9 22.856667 12.1666667 10.791667 3.006667
+10 10 19.112903  1.9838710 10.872581 2.603226
+11 11 13.973333  2.1000000  9.460333 2.140000
+12 12  8.332258  1.4193548  7.771613 2.558065</code></pre>
+<p>以下のコードも同じ結果を返す</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb200"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb200-1"><a href="#cb200-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>( . <span class="sc">~</span> 月, <span class="at">data=</span>myDat3, <span class="at">FUN=</span>mean)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>   月      気温     降水量    日射量     風速
+1   1  4.654839  1.5645161 10.286452 2.638710
+2   2  5.353571  0.7142857 12.147500 2.550000
+3   3 11.461290  7.0967742 14.414516 3.012903
+4   4 17.010000  3.6333333 17.507333 3.486667
+5   5 19.803226  5.3387097 18.650645 3.270968
+6   6 22.376667  5.1833333 16.897000 3.166667
+7   7 28.254839  3.4516129 19.777097 3.519355
+8   8 28.061290  2.7903226 18.361613 3.464516
+9   9 22.856667 12.1666667 10.791667 3.006667
+10 10 19.112903  1.9838710 10.872581 2.603226
+11 11 13.973333  2.1000000  9.460333 2.140000
+12 12  8.332258  1.4193548  7.771613 2.558065</code></pre>
+<p>月および降水の有無でグループ分け</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb202"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb202-1"><a href="#cb202-1" aria-hidden="true" tabindex="-1"></a><span class="fu">aggregate</span>(myDat2, <span class="at">FUN=</span>mean,</span>
+<span id="cb202-2"><a href="#cb202-2" aria-hidden="true" tabindex="-1"></a>          <span class="at">by=</span><span class="fu">list</span>(月<span class="ot">=</span>myDat3<span class="sc">$</span>月, </span>
+<span id="cb202-3"><a href="#cb202-3" aria-hidden="true" tabindex="-1"></a>                  降水の有無<span class="ot">=</span>(myDat3<span class="sc">$</span>降水量<span class="sc">&gt;</span><span class="dv">0</span>))) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>   月 降水の有無      気温    降水量    日射量     風速
+1   1      FALSE  4.507407  0.000000 11.236296 2.670370
+2   2      FALSE  5.568182  0.000000 13.554545 2.577273
+3   3      FALSE 12.336842  0.000000 18.645789 2.826316
+4   4      FALSE 17.162500  0.000000 19.947500 3.462500
+5   5      FALSE 20.871429  0.000000 22.742381 3.276190
+6   6      FALSE 23.855556  0.000000 22.627222 3.577778
+7   7      FALSE 28.829167  0.000000 21.814583 3.445833
+8   8      FALSE 28.642857  0.000000 21.210952 3.495238
+9   9      FALSE 24.236364  0.000000 15.609091 3.136364
+10 10      FALSE 19.278947  0.000000 11.855789 2.589474
+11 11      FALSE 13.657895  0.000000 11.116842 2.205263
+12 12      FALSE  8.516667  0.000000  8.971250 2.645833
+13  1       TRUE  5.650000 12.125000  3.875000 2.425000
+14  2       TRUE  4.566667  3.333333  6.988333 2.450000
+15  3       TRUE 10.075000 18.333333  7.715000 3.308333
+16  4       TRUE 16.400000 18.166667  7.746667 3.583333
+17  5       TRUE 17.560000 16.550000 10.058000 3.260000
+18  6       TRUE 20.158333 12.958333  8.301667 2.550000
+19  7       TRUE 26.285714 15.285714 12.791429 3.771429
+20  8       TRUE 26.840000  8.650000 12.378000 3.400000
+21  9       TRUE 22.057895 19.210526  8.002632 2.931579
+22 10       TRUE 18.850000  5.125000  9.315833 2.625000
+23 11       TRUE 14.518182  5.727273  6.599091 2.027273
+24 12       TRUE  7.700000  6.285714  3.658571 2.257143</code></pre>
+<div id="exr-part1-chap03-4" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 3.4</strong></span> R に含まれるデータセット<code>datasets::airquality</code>を用いてデータの整理をしてみよう．</p>
+<ol type="1">
+<li>月日以外の変数ごとに平均，最大値および最小値を求めよ．</li>
+<li>月ごとの平均，最大値および最小値を求めよ．</li>
+</ol>
+</div>
+</section>
+<section id="補遺" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="補遺"><span class="header-section-number">3.5</span> 補遺</h2>
+<section id="参考文献" class="level3" data-number="3.5.1">
+<h3 data-number="3.5.1" class="anchored" data-anchor-id="参考文献"><span class="header-section-number">3.5.1</span> 参考文献</h3>
+<p>この章に関連する参考書としては以下を挙げておく．</p>
+<ul>
+<li>金明哲 (2017)．Rによるデータサイエンス(第2版)．森北出版．</li>
+<li>U. リゲス (石田基広訳) (2012)．Rの基礎とプログラミング技法．丸善出版．</li>
+<li>奥村晴彦 (2016)．Rで楽しむ統計．共立出版．</li>
+<li>山本義郎，藤野友和，久保田貴文 (2015)．Rによるデータマイニング入門．オーム社．</li>
+</ul>
+</section>
+<section id="パッケージ-dplyr-によるデータの操作" class="level3" data-number="3.5.2">
+<h3 data-number="3.5.2" class="anchored" data-anchor-id="パッケージ-dplyr-によるデータの操作"><span class="header-section-number">3.5.2</span> パッケージ<code>dplyr</code>によるデータの操作</h3>
+<p>先に紹介した関数<code>subset()</code>を含め，R の基本パッケージにはデータを整理するための簡単な機能を提供する関数が用意されているので，これらの関数を組み合わせて希望の操作を行うことが可能である．しかしながら，複雑な操作を行う場合にはプログラムが繁雑となるので，より強力な関数群を集めたパッケージがいくつか用意されている．その1つとしてパッケージ<code>dplyr</code>がある．以下では，その基本的な使い方を紹介する．</p>
+<p>まず，以下のようにしてパッケージ<code>dplyr</code>を読み込んでおく．</p>
+<p><strong>Rscript</strong> <code>dplyr-require.r</code></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb204"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb204-1"><a href="#cb204-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr) <span class="co"># パッケージdplyrを読み込む</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="条件を指定した行の選択" class="level3" data-number="3.5.3">
+<h3 data-number="3.5.3" class="anchored" data-anchor-id="条件を指定した行の選択"><span class="header-section-number">3.5.3</span> 条件を指定した行の選択</h3>
+<p>特定の条件を満たす行を選択するには関数<code>dplyr::filter()</code>を用いる．単に行の番号を指定して選択するには関数<code>dplyr::slice()</code>を用いればよい．</p>
+<p><strong>Rscript</strong> <code>dplyr-filter.r</code></p>
+<p>dplyr::filter (条件で絞り込む)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb205"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb205-1"><a href="#cb205-1" aria-hidden="true" tabindex="-1"></a><span class="fu">filter</span>(airquality, Temp<span class="sc">&gt;</span><span class="dv">80</span>, Ozone<span class="sc">&gt;</span><span class="dv">90</span>) <span class="co"># 条件のand</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>   Ozone Solar.R Wind Temp Month Day
+1    135     269  4.1   84     7   1
+2     97     267  6.3   92     7   8
+3     97     272  5.7   92     7   9
+4    108     223  8.0   85     7  25
+5    122     255  4.0   89     8   7
+6    110     207  8.0   90     8   9
+7    168     238  3.4   81     8  25
+8    118     225  2.3   94     8  29
+9     96     167  6.9   91     9   1
+10    91     189  4.6   93     9   4</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb207"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb207-1"><a href="#cb207-1" aria-hidden="true" tabindex="-1"></a><span class="fu">filter</span>(airquality, Day<span class="sc">==</span><span class="dv">5</span> <span class="sc">|</span> Day<span class="sc">==</span><span class="dv">10</span>)  <span class="co"># 条件のor</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>   Ozone Solar.R Wind Temp Month Day
+1     NA      NA 14.3   56     5   5
+2     NA     194  8.6   69     5  10
+3     NA     220  8.6   85     6   5
+4     39     323 11.5   87     6  10
+5     64     175  4.6   83     7   5
+6     85     175  7.4   89     7  10
+7     35      NA  7.4   85     8   5
+8     NA     222  8.6   92     8  10
+9     47      95  7.4   87     9   5
+10    24     259  9.7   73     9  10</code></pre>
+<p>dplyr::slice (行番号で絞り込む)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb209"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb209-1"><a href="#cb209-1" aria-hidden="true" tabindex="-1"></a><span class="fu">slice</span>(airquality,<span class="fu">seq</span>(<span class="dv">2</span>,<span class="dv">16</span>,<span class="at">by=</span><span class="dv">2</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Ozone Solar.R Wind Temp Month Day
+1    36     118  8.0   72     5   2
+2    18     313 11.5   62     5   4
+3    28      NA 14.9   66     5   6
+4    19      99 13.8   59     5   8
+5    NA     194  8.6   69     5  10
+6    16     256  9.7   69     5  12
+7    14     274 10.9   68     5  14
+8    14     334 11.5   64     5  16</code></pre>
+</section>
+<section id="列の値による行の並べ替え" class="level3" data-number="3.5.4">
+<h3 data-number="3.5.4" class="anchored" data-anchor-id="列の値による行の並べ替え"><span class="header-section-number">3.5.4</span> 列の値による行の並べ替え</h3>
+<p>特定の列に入っている値の昇順，あるいは降順に並べ替えるには関数<code>dplyr::arrange()</code>を用いる．特に指定がなければ昇順で並べ替えが行われるが，降順で並べ替えたい場合には関数<code>dplyr::desc()</code>の中に入れて列を指定すればよい．また，順次操作を行う操作を簡略化するために演算子<code>\%&gt;\%</code>が用意されている．</p>
+<p><strong>Rscript</strong> <code>dplyr-arrange.r</code></p>
+<p>dplyr::arrange (指定した変数の順に並べ替える)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb211"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb211-1"><a href="#cb211-1" aria-hidden="true" tabindex="-1"></a><span class="fu">arrange</span>(airquality, Temp, Wind) <span class="sc">%&gt;%</span> <span class="co"># 結果を次に渡す</span></span>
+<span id="cb211-2"><a href="#cb211-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">head</span>(<span class="dv">8</span>) <span class="co"># 先頭の8行を表示．並べ替えの基本は昇順</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Ozone Solar.R Wind Temp Month Day
+1    NA      NA 14.3   56     5   5
+2    NA      NA  8.0   57     5  27
+3    NA      66 16.6   57     5  25
+4     6      78 18.4   57     5  18
+5    18      65 13.2   58     5  15
+6    NA     266 14.9   58     5  26
+7     1       8  9.7   59     5  21
+8    19      99 13.8   59     5   8</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb213"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb213-1"><a href="#cb213-1" aria-hidden="true" tabindex="-1"></a><span class="fu">arrange</span>(airquality, Temp, <span class="fu">desc</span>(Wind)) <span class="sc">%&gt;%</span> </span>
+<span id="cb213-2"><a href="#cb213-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">head</span>(<span class="dv">8</span>) <span class="co"># Windを降順に指定</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Ozone Solar.R Wind Temp Month Day
+1    NA      NA 14.3   56     5   5
+2     6      78 18.4   57     5  18
+3    NA      66 16.6   57     5  25
+4    NA      NA  8.0   57     5  27
+5    NA     266 14.9   58     5  26
+6    18      65 13.2   58     5  15
+7    19      99 13.8   59     5   8
+8     1       8  9.7   59     5  21</code></pre>
+</section>
+<section id="列の選択" class="level3" data-number="3.5.5">
+<h3 data-number="3.5.5" class="anchored" data-anchor-id="列の選択"><span class="header-section-number">3.5.5</span> 列の選択</h3>
+<p>特定の列または列の集合を選択するには関数<code>dplyr::select()</code>を用いる．列の指定に仕方には，必要とする列を指定する方法と，不要な列を除く方法がある．また，選択と同時に列名を変更することもできる．なお，選択せずに名前のみを変更するには関数<code>dplyr::rename()</code>を用いる．</p>
+<p><strong>Rscript</strong> <code>dplyr-select.r</code></p>
+<p>dplyr::select (列を選択する)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb215"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb215-1"><a href="#cb215-1" aria-hidden="true" tabindex="-1"></a><span class="fu">select</span>(airquality, Temp, Wind, Ozone) <span class="sc">%&gt;%</span> </span>
+<span id="cb215-2"><a href="#cb215-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">head</span>(<span class="dv">8</span>) <span class="co"># 列記する場合</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Temp Wind Ozone
+1   67  7.4    41
+2   72  8.0    36
+3   74 12.6    12
+4   62 11.5    18
+5   56 14.3    NA
+6   66 14.9    28
+7   65  8.6    23
+8   59 13.8    19</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb217"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb217-1"><a href="#cb217-1" aria-hidden="true" tabindex="-1"></a><span class="fu">select</span>(airquality, Ozone<span class="sc">:</span>Temp) <span class="sc">%&gt;%</span></span>
+<span id="cb217-2"><a href="#cb217-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">head</span>(<span class="dv">8</span>) <span class="co"># 最初と最後の列を指定する場合</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Ozone Solar.R Wind Temp
+1    41     190  7.4   67
+2    36     118  8.0   72
+3    12     149 12.6   74
+4    18     313 11.5   62
+5    NA      NA 14.3   56
+6    28      NA 14.9   66
+7    23     299  8.6   65
+8    19      99 13.8   59</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb219"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb219-1"><a href="#cb219-1" aria-hidden="true" tabindex="-1"></a><span class="fu">select</span>(airquality, <span class="sc">-</span>(Month<span class="sc">:</span>Day)) <span class="sc">%&gt;%</span></span>
+<span id="cb219-2"><a href="#cb219-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">head</span>(<span class="dv">8</span>) <span class="co"># 削除する場合</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Ozone Solar.R Wind Temp
+1    41     190  7.4   67
+2    36     118  8.0   72
+3    12     149 12.6   74
+4    18     313 11.5   62
+5    NA      NA 14.3   56
+6    28      NA 14.9   66
+7    23     299  8.6   65
+8    19      99 13.8   59</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb221"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb221-1"><a href="#cb221-1" aria-hidden="true" tabindex="-1"></a><span class="fu">select</span>(airquality, <span class="at">TempInF=</span>Temp) <span class="sc">%&gt;%</span></span>
+<span id="cb221-2"><a href="#cb221-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">head</span>(<span class="dv">8</span>) <span class="co"># 名前を変更する場合</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  TempInF
+1      67
+2      72
+3      74
+4      62
+5      56
+6      66
+7      65
+8      59</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb223"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb223-1"><a href="#cb223-1" aria-hidden="true" tabindex="-1"></a><span class="fu">rename</span>(airquality, <span class="at">TempInF=</span>Temp) <span class="sc">%&gt;%</span></span>
+<span id="cb223-2"><a href="#cb223-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">head</span>(<span class="dv">8</span>) <span class="co"># 指定箇所だけ名前を変更する場合</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Ozone Solar.R Wind TempInF Month Day
+1    41     190  7.4      67     5   1
+2    36     118  8.0      72     5   2
+3    12     149 12.6      74     5   3
+4    18     313 11.5      62     5   4
+5    NA      NA 14.3      56     5   5
+6    28      NA 14.9      66     5   6
+7    23     299  8.6      65     5   7
+8    19      99 13.8      59     5   8</code></pre>
+</section>
+<section id="値の整理" class="level3" data-number="3.5.6">
+<h3 data-number="3.5.6" class="anchored" data-anchor-id="値の整理"><span class="header-section-number">3.5.6</span> 値の整理</h3>
+<p>関数<code>dplyr::distinct()</code>を用いると，各列でどのような値が使われているかを知ることができる．こうした集計は特にカテゴリカル変数の場合に重要となり，複数の列での組み合わせにも対応している．</p>
+<p><strong>Rscript</strong> <code>dplyr-distinct.r</code></p>
+<p>dplyr::distinct (異なる値を取り出す)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb225"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb225-1"><a href="#cb225-1" aria-hidden="true" tabindex="-1"></a><span class="fu">distinct</span>(airquality, Month) <span class="co"># どの月が対象か調べる</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Month
+1     5
+2     6
+3     7
+4     8
+5     9</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb227"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb227-1"><a href="#cb227-1" aria-hidden="true" tabindex="-1"></a><span class="fu">distinct</span>(airquality, Ozone, Temp) <span class="sc">%&gt;%</span></span>
+<span id="cb227-2"><a href="#cb227-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">head</span>(<span class="dv">8</span>) <span class="co"># OzoneとTempの異なる組み合わせ</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Ozone Temp
+1    41   67
+2    36   72
+3    12   74
+4    18   62
+5    NA   56
+6    28   66
+7    23   65
+8    19   59</code></pre>
+<p>dplyr::count (異なる値がいくつあるか数える)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb229"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb229-1"><a href="#cb229-1" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(airquality, Month) <span class="co"># 各月のデータ数を調べる</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code># A tibble: 5 x 2
+  Month     n
+  &lt;int&gt; &lt;int&gt;
+1     5    31
+2     6    30
+3     7    31
+4     8    31
+5     9    30</code></pre>
+</section>
+<section id="列の追加" class="level3" data-number="3.5.7">
+<h3 data-number="3.5.7" class="anchored" data-anchor-id="列の追加"><span class="header-section-number">3.5.7</span> 列の追加</h3>
+<p>新しい量を計算して，新たな列を加えるには関数<code>dplyr::mutate()</code>を用いる．新たな列のみで他の列を保持する必要がない場合には関数<code>dplyr::transmute()</code>を用いればよい．</p>
+<p><strong>Rscript</strong> <code>dplyr-mutate.r</code></p>
+<p>dplyr::mutate (新しい列を作成する)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb231"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb231-1"><a href="#cb231-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mutate</span>(airquality, <span class="at">TempC=</span>(Temp<span class="dv">-32</span>)<span class="sc">/</span><span class="fl">1.8</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb231-2"><a href="#cb231-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">head</span>(<span class="dv">8</span>) <span class="co"># 華氏を摂氏に変換して追加</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Ozone Solar.R Wind Temp Month Day    TempC
+1    41     190  7.4   67     5   1 19.44444
+2    36     118  8.0   72     5   2 22.22222
+3    12     149 12.6   74     5   3 23.33333
+4    18     313 11.5   62     5   4 16.66667
+5    NA      NA 14.3   56     5   5 13.33333
+6    28      NA 14.9   66     5   6 18.88889
+7    23     299  8.6   65     5   7 18.33333
+8    19      99 13.8   59     5   8 15.00000</code></pre>
+<p>dplyr::transmute (新しい列を作成する)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb233"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb233-1"><a href="#cb233-1" aria-hidden="true" tabindex="-1"></a><span class="fu">transmute</span>(airquality,</span>
+<span id="cb233-2"><a href="#cb233-2" aria-hidden="true" tabindex="-1"></a>          <span class="at">TempF=</span>Temp,<span class="at">TempC=</span>(Temp<span class="dv">-32</span>)<span class="sc">/</span><span class="fl">1.8</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb233-3"><a href="#cb233-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">head</span>(<span class="dv">8</span>) <span class="co"># 元の列を保持しない</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  TempF    TempC
+1    67 19.44444
+2    72 22.22222
+3    74 23.33333
+4    62 16.66667
+5    56 13.33333
+6    66 18.88889
+7    65 18.33333
+8    59 15.00000</code></pre>
+</section>
+<section id="データフレームの集計" class="level3" data-number="3.5.8">
+<h3 data-number="3.5.8" class="anchored" data-anchor-id="データフレームの集計"><span class="header-section-number">3.5.8</span> データフレームの集計</h3>
+<p>データフレームの各行での集計値を得るには関数<code>dplyr::summarize()</code>を用いる．どのような集計を行うかは適切な関数を指定する必要がある．</p>
+<p><strong>Rscript</strong> <code>dplyr-summarize.r</code></p>
+<p>dplyr::summarize (データフレームを集計する)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb235"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb235-1"><a href="#cb235-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summarize</span>(airquality,</span>
+<span id="cb235-2"><a href="#cb235-2" aria-hidden="true" tabindex="-1"></a>          <span class="at">mean    =</span> <span class="fu">mean</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>),</span>
+<span id="cb235-3"><a href="#cb235-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">min     =</span> <span class="fu">min</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>),</span>
+<span id="cb235-4"><a href="#cb235-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">median  =</span> <span class="fu">median</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>),</span>
+<span id="cb235-5"><a href="#cb235-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">max     =</span> <span class="fu">max</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>      mean min median max
+1 42.12931   1   31.5 168</code></pre>
+</section>
+<section id="行のリサンプリング" class="level3" data-number="3.5.9">
+<h3 data-number="3.5.9" class="anchored" data-anchor-id="行のリサンプリング"><span class="header-section-number">3.5.9</span> 行のリサンプリング</h3>
+<p>データフレームの中からランダムに行をリサンプリングするには関数<code>dplyr::sample\_n()</code>または<code>dplyr::sample\_frac()</code>を用いる．関数<code>dplyr::sample\_n()</code>は全体の中から指定した個数を，関数<code>dplyr::sample\_frac()</code>は全体の中の指定して割合をリサンプリングする．これらはブートストラップ法(bootstrap method)や交差検証法(cross-validation method)などに利用される．</p>
+<p><strong>Rscript</strong> <code>dplyr-sample.r</code></p>
+<p>dplyr::sample_n (個数を指定してサンプリングする)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb237"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb237-1"><a href="#cb237-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sample_n</span>(airquality, <span class="at">size=</span><span class="dv">10</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>   Ozone Solar.R Wind Temp Month Day
+1     32     236  9.2   81     7   3
+2     13     112 11.5   71     9  15
+3     NA     150  6.3   77     6  21
+4     44     192 11.5   86     8  12
+5     34     307 12.0   66     5  17
+6     29     127  9.7   82     6   7
+7     40     314 10.9   83     7   6
+8     20      37  9.2   65     6  18
+9     80     294  8.6   86     7  24
+10    24     238 10.3   68     9  19</code></pre>
+<p>dplyr::sample_frac (比率を指定してサンプリングする)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb239"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb239-1"><a href="#cb239-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sample_frac</span>(airquality, <span class="at">size=</span><span class="fl">0.05</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Ozone Solar.R Wind Temp Month Day
+1    NA     138  8.0   83     6  30
+2   115     223  5.7   79     5  30
+3   108     223  8.0   85     7  25
+4    14     274 10.9   68     5  14
+5    NA     220  8.6   85     6   5
+6    59     254  9.2   81     7  31
+7    23      14  9.2   71     9  22
+8    24     238 10.3   68     9  19</code></pre>
+<p>なお，復元抽出を行う場合には関数<code>sample()</code>と同様にオプション<code>replace=TRUE</code>を付ければよい．</p>
+</section>
+<section id="データフレームのグループ化" class="level3" data-number="3.5.10">
+<h3 data-number="3.5.10" class="anchored" data-anchor-id="データフレームのグループ化"><span class="header-section-number">3.5.10</span> データフレームのグループ化</h3>
+<p>関数<code>dplyr::group\_by()</code>を用いると，特定の行でグループ化して，その集計を求めることができる．この関数は，上記の関数と組み合わせ，集計途中を保存しながら次の関数に引き渡すようにして用いることが多い．</p>
+<p><strong>Rscript</strong> <code>dplyr-groupby.r</code></p>
+<p>dplyr::group_by (指定した変数でグループ化する)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb241"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb241-1"><a href="#cb241-1" aria-hidden="true" tabindex="-1"></a>air_month <span class="ot">&lt;-</span> <span class="fu">group_by</span>(airquality, Month) <span class="co"># 月ごと</span></span>
+<span id="cb241-2"><a href="#cb241-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summarize</span>(air_month,</span>
+<span id="cb241-3"><a href="#cb241-3" aria-hidden="true" tabindex="-1"></a>          <span class="at">count   =</span> <span class="fu">n</span>(), <span class="co"># 各月の日数を求める</span></span>
+<span id="cb241-4"><a href="#cb241-4" aria-hidden="true" tabindex="-1"></a>          <span class="at">mean    =</span> <span class="fu">mean</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>),</span>
+<span id="cb241-5"><a href="#cb241-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">min     =</span> <span class="fu">min</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>),</span>
+<span id="cb241-6"><a href="#cb241-6" aria-hidden="true" tabindex="-1"></a>          <span class="at">median  =</span> <span class="fu">median</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>),</span>
+<span id="cb241-7"><a href="#cb241-7" aria-hidden="true" tabindex="-1"></a>          <span class="at">max     =</span> <span class="fu">max</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code># A tibble: 5 x 6
+  Month count  mean   min median   max
+  &lt;int&gt; &lt;int&gt; &lt;dbl&gt; &lt;int&gt;  &lt;dbl&gt; &lt;int&gt;
+1     5    31  23.6     1     18   115
+2     6    30  29.4    12     23    71
+3     7    31  59.1     7     60   135
+4     8    31  60.0     9     52   168
+5     9    30  31.4     7     23    96</code></pre>
+<p>演算子%&gt;%を用いることで変数を用いずに簡略化できる</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb243"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb243-1"><a href="#cb243-1" aria-hidden="true" tabindex="-1"></a>airquality <span class="sc">%&gt;%</span></span>
+<span id="cb243-2"><a href="#cb243-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(Month) <span class="sc">%&gt;%</span></span>
+<span id="cb243-3"><a href="#cb243-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(</span>
+<span id="cb243-4"><a href="#cb243-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">count   =</span> <span class="fu">n</span>(), </span>
+<span id="cb243-5"><a href="#cb243-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">mean    =</span> <span class="fu">mean</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>),</span>
+<span id="cb243-6"><a href="#cb243-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">min     =</span> <span class="fu">min</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>),</span>
+<span id="cb243-7"><a href="#cb243-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">median  =</span> <span class="fu">median</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>),</span>
+<span id="cb243-8"><a href="#cb243-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">max     =</span> <span class="fu">max</span>(Ozone, <span class="at">na.rm=</span><span class="cn">TRUE</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code># A tibble: 5 x 6
+  Month count  mean   min median   max
+  &lt;int&gt; &lt;int&gt; &lt;dbl&gt; &lt;int&gt;  &lt;dbl&gt; &lt;int&gt;
+1     5    31  23.6     1     18   115
+2     6    30  29.4    12     23    71
+3     7    31  59.1     7     60   135
+4     8    31  60.0     9     52   168
+5     9    30  31.4     7     23    96</code></pre>
+<div id="exr-part1-chap03-5" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 3.5</strong></span> データフレームを整理してみよう．</p>
+<ol type="1">
+<li>関数<code>data()</code>で調べた適当なデータフレームを整理しなさい．</li>
+<li>開発者たちによる解説は<code>vignette("dbplyr")</code>で読むことができる．パッケージ<code>nycflights13</code>をインストールして例を確認しなさい．</li>
+</ol>
+</div>
+</section>
+<section id="その他" class="level3" data-number="3.5.11">
+<h3 data-number="3.5.11" class="anchored" data-anchor-id="その他"><span class="header-section-number">3.5.11</span> その他</h3>
+<p>CSV形式でない通常のテキストファイルを読み込むための関数として<code>read.table()</code>がある. ファイルの大きさが大きい場合, 読み込みや書き出しに非常に時間がかかることがある. その場合, ファイル操作を高速化したパッケージ群がいくつか開発されているため, それらを利用するのが便利である. 例えば, 大規模データの読み込みにはパッケージ<code>data.table</code>の関数<code>fread()</code>が便利である. CSVファイルの書き出しにはパッケージ<code>readr</code>の関数<code>write\_csv()</code>が便利である.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./part1_chap02.html" class="pagination-link" aria-label="ベクトル・行列の演算と関数">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ベクトル・行列の演算と関数</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./part1_chap04.html" class="pagination-link" aria-label="データのプロット">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">データのプロット</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

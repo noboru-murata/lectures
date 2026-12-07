@@ -1,0 +1,21 @@
+id: statistical-data-analysis
+title: 統計データ解析
+kind: book
+lang: ja
+authors:
+- name: 吉田朋広 (東京大学)
+- name: 小池祐太 (東京大学)
+- name: 村田 昇 (早稲田大学・東京大学)
+order: 5
+license: CC-BY-NC-4.0
+publish:
+  notes: false
+  figures_cleared: true
+items:
+- kind: web
+  path: index.html
+  label: web 版
+- kind: book-pdf
+  path: statistical_data_analysis.pdf
+  label: PDF
+updated: '2026-12-07'

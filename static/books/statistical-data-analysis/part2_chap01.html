@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; 極限定理 – 統計データ解析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./part2_chap02.html" rel="next">
+<link href="./part1_chap05.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part2_chap01.html">確率と統計</a></li><li class="breadcrumb-item"><a href="./part2_chap01.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">極限定理</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">統計データ解析</a> 
+        <div class="sidebar-tools-main">
+    <a href="./statistical_data_analysis.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">表紙</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">R言語の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Rの基本的な操作</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ベクトル・行列の演算と関数</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データの加工・整理と入出力</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">データのプロット</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">モンテカルロ法</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率と統計</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap01.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">検定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">分散分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">多変量解析</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">単回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">時系列解析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#確率論の基礎事項の復習" id="toc-確率論の基礎事項の復習" class="nav-link active" data-scroll-target="#確率論の基礎事項の復習"><span class="header-section-number">6.1</span> 確率論の基礎事項の復習</a>
+  <ul class="collapse">
+  <li><a href="#確率変数" id="toc-確率変数" class="nav-link" data-scroll-target="#確率変数"><span class="header-section-number">6.1.1</span> 確率変数</a></li>
+  <li><a href="#平均と分散" id="toc-平均と分散" class="nav-link" data-scroll-target="#平均と分散"><span class="header-section-number">6.1.2</span> 平均と分散</a></li>
+  <li><a href="#独立性と同分布性" id="toc-独立性と同分布性" class="nav-link" data-scroll-target="#独立性と同分布性"><span class="header-section-number">6.1.3</span> 独立性と同分布性</a></li>
+  </ul></li>
+  <li><a href="#大数の法則" id="toc-大数の法則" class="nav-link" data-scroll-target="#大数の法則"><span class="header-section-number">6.2</span> 大数の法則</a></li>
+  <li><a href="#中心極限定理" id="toc-中心極限定理" class="nav-link" data-scroll-target="#中心極限定理"><span class="header-section-number">6.3</span> 中心極限定理</a></li>
+  <li><a href="#重複対数の法則" id="toc-重複対数の法則" class="nav-link" data-scroll-target="#重複対数の法則"><span class="header-section-number">6.4</span> 重複対数の法則</a></li>
+  <li><a href="#少数の法則" id="toc-少数の法則" class="nav-link" data-scroll-target="#少数の法則"><span class="header-section-number">6.5</span> 少数の法則</a></li>
+  <li><a href="#補遺" id="toc-補遺" class="nav-link" data-scroll-target="#補遺"><span class="header-section-number">6.6</span> 補遺</a>
+  <ul class="collapse">
+  <li><a href="#参考文献" id="toc-参考文献" class="nav-link" data-scroll-target="#参考文献"><span class="header-section-number">6.6.1</span> 参考文献</a></li>
+  <li><a href="#ggplot2-によるシミュレーション例" id="toc-ggplot2-によるシミュレーション例" class="nav-link" data-scroll-target="#ggplot2-によるシミュレーション例"><span class="header-section-number">6.6.2</span> <code>ggplot2</code>によるシミュレーション例</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part2_chap01.html">確率と統計</a></li><li class="breadcrumb-item"><a href="./part2_chap01.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">極限定理</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-part2-chap01" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">極限定理</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>データ解析の際に，分析の対象としたい集団全体のデータが入手できることは多くの場合稀である．例えばテレビ番組の視聴率を厳密に調べようとした場合，全世帯の視聴状況を確認しなくてはならないが，こうした調査を行うことは現実的には困難であろう．また，データ解析の目的が「将来の予測」や「集団の背後にある共通の法則の発見」であった場合，「(現時点では手に入らない)将来のデータ」や「(必ずしも現時点の集団に含まれているとは限らない)実現する可能性のあるデータ」が対象としたい集団に含まれてしまうため，目的にかなうような集団全体のデータの入手はそもそも不可能である．このような理由から，多くの場合分析対象の集団の一部のデータのみを対象としてデータ解析を行い，その結果を敷衍して集団全体の性質についての知見を得る必要が生じる．そのための方法論を体系的に研究する分野を<strong>推測統計</strong>と呼ぶ．</p>
+<p>分析対象の集団の一部から解析のためのデータ収集を行う際，データの集め方に偏りがあると，データ解析の結果から集団全体の性質を推測することが難しくなることは直感的には理解できるであろう．具体的な例で説明すると，日本全体の平均気温を計測したい場合に，沖縄県の各地点の気温のみ計測してデータとしてしまうと，得られたデータから計算された平均気温は真に知りたい値より明らかに高くなってしまうため，何らかの方法で補正する必要が生じる．このような問題を回避するためには，データを「ランダムに」収集すれば良いことは，直感的にも経験的にも理解できるであろう．しかし，「ランダムに」データを収集することでなぜ問題が解決できるのかということの数学的・論理的な根拠は，実際にはそれほど自明でない．この問いに厳密な意味での解答を与えるためには，数学の一分野である「(測度論的)確率論」を学習する必要があるが，そのためには位相空間論や測度論・関数解析など他の数学の分野にも習熟する必要がある．本講義ではそのような問題を避けて，ランダムネスによって上述のサンプリングの問題などのデータ解析上の困難が解決できることを直感的に理解するために，乱数を使ったシミュレーションによってランダムネスから結論される種々の数学的結果を観察する.</p>
+<section id="確率論の基礎事項の復習" class="level2 page-columns page-full" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="確率論の基礎事項の復習"><span class="header-section-number">6.1</span> 確率論の基礎事項の復習</h2>
+<p>本節は次節以降の極限定理の説明で必要となる，高校数学で学習する範囲の確率論の基礎事項を復習する.</p>
+<section id="確率変数" class="level3 page-columns page-full" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="確率変数"><span class="header-section-number">6.1.1</span> 確率変数</h3>
+<p>数学的には，乱数は<strong>確率変数</strong>という概念でモデル化される．確率変数とは，値がランダムに決定される変数で，すべての実数<span class="math inline">\(a\leq b\)</span>に対して，その値が区間<span class="math inline">\([a,b]\)</span>に含まれる確率があらかじめ定められているような変数のことをいう．<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;この定義は数学的には厳密性を欠くが，本講義ではこの定義を採用する．</p></div></div><p><span class="math inline">\(X\)</span>が確率変数ならば，定義より<span class="math inline">\(X\)</span>が区間<span class="math inline">\([a,b]\;(a\leq b)\)</span>に含まれる確率が定まるから，その確率を<span class="math inline">\(\mathrm{Pr}(a\leq X\leq b)\)</span>で表すことにする．特に<span class="math inline">\(a=b\)</span>のとき<span class="math inline">\(\mathrm{Pr}(a\leq X\leq b)\)</span>は<span class="math inline">\(X=a\)</span>となる確率を表すから，それを<span class="math inline">\(\mathrm{Pr}(X=a)\)</span>で表すことにする.</p>
+<p>以下本章では，記述の簡単のために主として有限個の値のみをとる確率変数のみ考える．無限個の値，特に連続的な値をとる確率変数については次章で説明する．</p>
+</section>
+<section id="平均と分散" class="level3" data-number="6.1.2">
+<h3 data-number="6.1.2" class="anchored" data-anchor-id="平均と分散"><span class="header-section-number">6.1.2</span> 平均と分散</h3>
+<p><span class="math inline">\(X\)</span>を(とりうる値が有限個である)確率変数として，<span class="math inline">\(X\)</span>の取りうる値を<span class="math inline">\(x_{1},x_{2},\dotsc,x_{N}\)</span>とする．このとき，以下で定義される量<span class="math display">\[\begin{equation*}
+\mathbb{E}[X]
+\coloneqq
+\sum_{i=1}^{N}x_{i}\mathrm{Pr}(X=x_{i})
+\end{equation*}\]</span>を<span class="math inline">\(X\)</span>の<strong>平均</strong>もしくは<strong>期待値</strong>と呼ぶ．<span class="math inline">\(\mathbb{E}[X]\)</span>は<span class="math inline">\(X\)</span>の「理論上の平均値」に対応する量とみなせる．より一般に，<span class="math inline">\(X\)</span>の関数<span class="math inline">\(\varphi(X)\)</span>に対して<span class="math inline">\(\varphi(X)\)</span>の期待値を<span class="math display">\[\begin{equation*}
+\mathbb{E}[\varphi(X)]
+\coloneqq
+\sum_{i=1}^{N}\varphi(x_{i})\mathrm{Pr}(X=x_{i})
+\end{equation*}\]</span>で定義する．例えば整数<span class="math inline">\(p\)</span>に対して<span class="math display">\[\begin{equation*}
+\mathbb{E}[X^p]
+=
+\sum_{i=1}^{N}x_{i}^p\mathrm{Pr}(X=x_{i})
+\end{equation*}\]</span>といったものを考えることができるが，これは<span class="math inline">\(X\)</span>の<span class="math inline">\(p\)</span>次の<strong>モーメント</strong>と呼ばれる量となる．</p>
+<p>測定誤差の大きさによって統計的推定の精度は左右されるため，確率変数の値のばらつき具合を定量化する指標が必要である．そのような指標の1つとして，平均からのばらつき具合を定量化した指標<span class="math display">\[\begin{equation*}
+\mathrm{Var}(X)
+\coloneqq
+\mathbb{E}[(X-E[X])^{2}]
+=\sum_{i=1}^{N}(x_{i}-\mathbb{E}[X])^{2}\mathrm{Pr}(X=x_{i})
+\end{equation*}\]</span>があり，これを<span class="math inline">\(X\)</span>の<strong>分散</strong>と呼ぶ．分散はもとの確率変数を二乗したスケールをもつため，平均と単位をあわせる意味で分散の平方根<span class="math display">\[\begin{equation*}
+\sqrt{\mathrm{Var}(X)}
+\end{equation*}\]</span>を考えることがある．この量を<span class="math inline">\(X\)</span>の<strong>標準偏差</strong>と呼ぶ.</p>
+<p>分散の計算には次の恒等式が便利である: <span id="eq-variance"><span class="math display">\[
+\mathrm{Var}(X)=\mathbb{E}[X^{2}]-(\mathbb{E}[X])^{2}
+\tag{6.1}\]</span></span> </p>
+<div id="exr-part2-chap01-1" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 6.1</strong></span> 式<a href="#eq-variance" class="quarto-xref"><span>6.1</span></a>の成立を確認せよ(<span class="math inline">\(\sum_{i=1}^{N}\mathrm{Pr}(X=x_{i})=1\)</span>に注意).</p>
+</div>
+</section>
+<section id="独立性と同分布性" class="level3" data-number="6.1.3">
+<h3 data-number="6.1.3" class="anchored" data-anchor-id="独立性と同分布性"><span class="header-section-number">6.1.3</span> 独立性と同分布性</h3>
+<p>統計の文脈では，確率変数は観測データの一つ一つに対応する．統計学では多数の観測データを扱うため，確率変数の列<span class="math inline">\(X_{1},X_{2},\dotsc,X_{n}\)</span>に対する考察が重要となる．以下「<span class="math inline">\(X_{1}\)</span>が<span class="math inline">\(x_{1}\)</span>という値をとり，<span class="math inline">\(X_{2}\)</span>が<span class="math inline">\(x_{2}\)</span>という値をとり，<span class="math inline">\(\dotsc\)</span>，<span class="math inline">\(X_{n}\)</span>が<span class="math inline">\(x_{n}\)</span>という値をとる」という事象が起きる確率を，記号<span class="math display">\[\begin{equation*}
+\mathrm{Pr}(X_{1}=x_{1},X_{2}=x_{2},\dotsc,X_{n}=x_{n})
+\end{equation*}\]</span>で表す．観測データが「ランダムに」サンプリングされた状況を表現するために，次の概念を導入する.</p>
+<div id="def-part2-chap01-1" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 6.1 (確率変数列の独立性)</strong></span> 確率変数列<span class="math inline">\(X_{1},X_{2},\dotsc,X_{n}\)</span>が<strong>独立</strong>であるとは，任意の<span class="math inline">\(n\)</span>個の実数<span class="math inline">\(x_{1},x_{2},\dotsc,x_{n}\)</span>に対して<span class="math display">\[\begin{equation*}
+\begin{multlined}
+\mathrm{Pr}(X_{1}=x_{1},X_{2}=x_{2},\dotsc,X_{n}=x_{n})\\
+=
+\mathrm{Pr}(X_{1}=x_{1})\cdot\mathrm{Pr}(X_{2}=x_{2})
+\dotsm\mathrm{Pr}(X_{n}=x_{n})
+\end{multlined}
+\end{equation*}\]</span>が成り立つことをいう.</p>
+</div>
+<p><span class="math inline">\(X_{1},X_{2},\dotsc,X_{n}\)</span>が独立であるというのは，直感的にはすべての<span class="math inline">\(i=1,\dotsc,n\)</span>について，<span class="math inline">\(X_{i}\)</span>がとる値は<span class="math inline">\(X_{1},\dotsc,X_{i{-}1},X_{i{+}1},\dotsc,X_{n}\)</span>がとる値と無関係に定まるということである．</p>
+<p>独立性と並んで重要な概念に，確率変数列の同分布性がある．これは，観測データが同一の法則に従って生成された集団からサンプルされたということを数学的に表現した概念である．</p>
+<div id="def-part2-chap01-2" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 6.2 (確率変数列の同分布性)</strong></span> 確率変数列<span class="math inline">\(X_{1},X_{2},\dotsc,X_{n}\)</span>が<strong>同分布</strong>であるとは，任意の実数<span class="math inline">\(x\)</span>に対して<span class="math display">\[\begin{equation*}
+\mathrm{Pr}(X_{1}=x)=\mathrm{Pr}(X_{2}=x)=\dotsb=\mathrm{Pr}(X_{n}=x)
+\end{equation*}\]</span>が成り立つことをいう．</p>
+</div>
+<p>独立かつ同分布な確率変数列を<strong>独立同分布</strong>もしくは<strong>i.i.d.</strong>であるという(i.i.d.はindependent and identically distributedの略)．</p>
+</section>
+</section>
+<section id="大数の法則" class="level2 page-columns page-full" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="大数の法則"><span class="header-section-number">6.2</span> 大数の法則</h2>
+<p>分析対象の集団の平均値を求めたい場合，分析対象の一部を「ランダムに」収集したデータのみを用いて(標本)平均を計算しても，データのサンプル数が十分大きければ，その標本の平均値は集団全体の平均値に近い値であることは，経験則としてよく知られている．例えば視聴率の調査などがそうである．また，表裏の出方に偏りがないコインを繰り返し投げ続けると，投げた回数に対して表が出た回数の割合は理論上の平均値<span class="math inline">\(1/2\)</span>に近づいて行くであろう．このように，同一の法則に従って生成された(と仮定された)集団に対して「ランダムな」観測を多数繰り返すと，観測値の平均は「真の平均値」(集団全体の平均値や理論上の平均値のこと)に近づくことは経験上よく知られている．この法則を数学的に定式化した定理は<strong>大数の法則</strong>として知られている．</p>
+<p>数学的には「サンプル数が十分大きい」という状況を「サンプル数を無限大にしたときの極限」として定式化する．従って確率変数の無限列<span class="math inline">\(X_{1},X_{2},\dotsc\)</span>を考察する必要が生じる．この場合の独立性および同分布性を再定義しておく．</p>
+<div id="def-part2-chap01-3" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 6.3 (無限列の場合の独立性と同分布性)</strong></span> &nbsp;</p>
+<ol type="1">
+<li><span class="math inline">\(X_{1},X_{2},\dotsc\)</span>が<strong>独立</strong>であるとは，任意の正整数<span class="math inline">\(n\)</span>に対して <span class="math inline">\(X_{1},X_{2},\dotsc,X_{n}\)</span>が独立であることをいう．</li>
+<li><span class="math inline">\(X_{1},X_{2},\dotsc\)</span>が<strong>同分布</strong>であるとは，任意の正整数<span class="math inline">\(n\)</span>に対して <span class="math inline">\(X_{1},X_{2},\dotsc,X_{n}\)</span>が同分布であることをいう．</li>
+<li><span class="math inline">\(X_{1},X_{2},\dotsc\)</span>が<strong>独立同分布</strong>もしくは<strong>i.i.d.</strong>であるとは，<span class="math inline">\(X_{1},X_{2},\dotsc\)</span> が独立かつ同分布であることをいう．</li>
+</ol>
+</div>
+<p>以上の定義のもと，大数の法則は以下のように述べられる．</p>
+<div id="thm-part2-chap01-1" class="theorem">
+<p><span class="theorem-title"><strong>定理 6.1 (大数の強法則)</strong></span> <span class="math inline">\(X_{1},X_{2},\dotsc\)</span>を独立同分布な確率変数列とし，その平均を<span class="math inline">\(\mu\)</span>とする．このとき<span class="math inline">\(X_{1},\dotsc,X_{n}\)</span>の標本平均<span class="math display">\[\begin{equation*}
+\bar{X}_{n}\coloneqq \frac{1}{n}\sum_{i=1}^{n}X_{i}
+\end{equation*}\]</span>が<span class="math inline">\(n\to\infty\)</span>のとき<span class="math inline">\(\mu\)</span>に収束する確率は1である．このことを「<span class="math inline">\(\bar{X}_{n}\)</span> は<span class="math inline">\(n\to\infty\)</span>のとき<span class="math inline">\(\mu\)</span>に<strong>概収束</strong>する」という．</p>
+</div>
+<div id="fig-mc-lln" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-mc-lln-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p1.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">サンプル数(n)と標本平均の関係</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p2.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">標本平均の分布 (<span class="math inline">\(n=10\)</span>)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p3.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">標本平均の分布 (<span class="math inline">\(n=100\)</span>)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p4.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">標本平均の分布 (<span class="math inline">\(n=1000\)</span>)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-mc-lln-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.1: 大数の法則．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>mc-lln.r</code> (図<a href="#fig-mc-lln" class="quarto-xref"><span>6.1</span></a> 参照)</p>
+<p>大数の法則</p>
+<p>偶数が出る確率が奇数の出る確率の2倍となるサイコロを</p>
+<p>振ったときに出る目の平均値を実験で確かめる</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)    <span class="co"># 乱数のシード値の指定</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>omega <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>     <span class="co"># サイコロの出る目の集合</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">3</span>) <span class="co"># 出現確率の比(奇数1:偶数2)</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>(mu <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(omega, p)) <span class="co"># 理論上の平均</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 3.666667</code></pre>
+<p>1回の実験</p>
+<p>サンプル数を大きくすると</p>
+<p>標本平均が理論上の平均に近づくことを確認する</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># 実験回数の最大値</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">sample</span>(omega, <span class="at">size=</span>n, <span class="at">prob=</span>p, <span class="at">replace=</span><span class="cn">TRUE</span>)<span class="co"># 実験</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>xbar <span class="ot">&lt;-</span> <span class="fu">cumsum</span>(x)<span class="sc">/</span>(<span class="dv">1</span><span class="sc">:</span>n) <span class="co"># サンプル数ごとの標本平均の計算</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="do">## help(cumsum)参照</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(xbar, <span class="at">type=</span><span class="st">"l"</span>, <span class="at">col=</span><span class="st">"blue"</span>, <span class="at">lwd=</span><span class="dv">2</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"sample size"</span>, <span class="at">ylab=</span><span class="fu">expression</span>(<span class="fu">bar</span>(X)[n]), </span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"Law of Large Numbers"</span>) <span class="co"># 標本平均の推移</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span>mu, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lty=</span><span class="st">"dotted"</span>, <span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># 理論値</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"bottomright"</span>, <span class="at">inset=</span><span class="dv">1</span><span class="sc">/</span><span class="dv">20</span>, <span class="co"># 右下に配置</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">legend=</span><span class="fu">c</span>(<span class="fu">expression</span>(<span class="fu">bar</span>(X)[n]),<span class="fu">expression</span>(mu)), </span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">col=</span><span class="fu">c</span>(<span class="st">"blue"</span>,<span class="st">"red"</span>),</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>       <span class="at">lty=</span><span class="fu">c</span>(<span class="st">"solid"</span>,<span class="st">"dotted"</span>), <span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># 凡例の追加</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>複数回の実験</p>
+<p>サンプル数が大きければ</p>
+<p>標本平均は理論平均に近い値を取ることの確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>myMean <span class="ot">&lt;-</span> <span class="cf">function</span>(n) <span class="co"># n回振って標本平均を計算する関数</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(<span class="fu">sample</span>(omega, <span class="at">size=</span>n, <span class="at">prob=</span>p, <span class="at">replace=</span><span class="cn">TRUE</span>))</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># Monte-Carlo実験の繰り返し回数</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(n <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">10</span>,<span class="dv">100</span>,<span class="dv">1000</span>)){ <span class="co"># サンプル数を変えて実験</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    xbars <span class="ot">&lt;-</span> <span class="fu">replicate</span>(mc, <span class="fu">myMean</span>(n)) <span class="co"># mc回繰り返し</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">hist</span>(xbars, <span class="at">breaks=</span><span class="dv">20</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">col=</span><span class="st">"azure"</span>, <span class="at">border=</span><span class="st">"lightblue"</span>,</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">xlim=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">6</span>), <span class="at">ylim=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">150</span>), <span class="co"># 描画範囲を指定</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">xlab=</span><span class="fu">expression</span>(<span class="fu">bar</span>(X)[n]), </span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">main=</span><span class="fu">paste0</span>(<span class="st">"n="</span>,n)) <span class="co"># 回数をタイトルに表示</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">abline</span>(<span class="at">v=</span>mu, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">lty=</span><span class="st">"dotted"</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">abline</span>(<span class="at">h=</span><span class="dv">0</span>, <span class="at">col=</span><span class="st">"grey"</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">lty=</span><span class="st">"solid"</span>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="exr-part2-chap01-2" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 6.2</strong></span> 大数の法則について調べてみよう．</p>
+<ol type="1">
+<li>様々な乱数を用いて，大数の法則を確認してみなさい．</li>
+<li>概収束，確率収束，平均収束，法則収束といった言葉を調べてみなさい．</li>
+</ol>
+</div>
+</section>
+<section id="中心極限定理" class="level2 page-columns page-full" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="中心極限定理"><span class="header-section-number">6.3</span> 中心極限定理</h2>
+<p>前節で説明した大数の法則は，サンプル数<span class="math inline">\(n\)</span>を大きくするに従い標本平均<span class="math inline">\(\bar{X}_{n}\)</span>が真の平均<span class="math inline">\(\mu\)</span>に限りなく近づくことを保証している．言い換えると「推定誤差」<span class="math inline">\(\bar{X}_{n}-\mu\)</span>は<span class="math inline">\(n\)</span>を大きくすると限りなく0に近づく．しかし，実際に推定誤差<span class="math inline">\(\bar{X}_{n}-\mu\)</span>がどの程度の大きさになるのか定量的に評価する手段は与えていない．統計学では，推定誤差がある区間<span class="math inline">\([\alpha,\beta]\)</span>に入る確率<span id="eq-error"><span class="math display">\[
+\mathrm{Pr}(\alpha\leq \bar{X}_{n}-\mu\leq \beta)
+\tag{6.2}\]</span></span> を計算することによって推定誤差を定量的に評価する(詳しい手順については「推定」の章で説明する)．確率<a href="#eq-error" class="quarto-xref"><span>6.2</span></a>の正確な計算は一般には困難であるが，サンプル数が十分大きい場合には，ある関数の定積分で近似できることが知られている．このことを具体的に述べたのが次の<strong>中心極限定理</strong>である．</p>
+<div id="thm-part2-chap01-2" class="theorem">
+<p><span class="theorem-title"><strong>定理 6.2 (中心極限定理)</strong></span> <span class="math inline">\(X_{1},X_{2},\dotsc\)</span>を独立同分布な確率変数列とし，その平均を<span class="math inline">\(\mu\)</span>，標準偏差を<span class="math inline">\(\sigma\)</span>とする．このとき，すべての実数<span class="math inline">\(a&lt;b\)</span>に対して<span class="math display">\[\begin{equation*}
+\mathrm{Pr}\left(a\leq\frac{\sqrt{n}(\bar{X}_{n}-\mu)}{\sigma}\leq b\right)
+\to\frac{1}{\sqrt{2\pi}}\int_a^be^{-\frac{x^{2}}{2}}dx\quad
+(n\to\infty)
+\end{equation*}\]</span>が成り立つ.</p>
+</div>
+<p>中心極限定理より，サンプル数<span class="math inline">\(n\)</span>が十分大きければ，確率<span class="math display">\[\begin{equation*}
+\mathrm{Pr}\left(a\frac{\sigma}{\sqrt{n}}
+\leq\bar{X}_{n}-\mu
+\leq b\frac{\sigma}{\sqrt{n}}\right)
+\end{equation*}\]</span>は定積分<span id="eq-gauss-int"><span class="math display">\[
+\frac{1}{\sqrt{2\pi}}\int_{a}^{b}e^{-\frac{x^{2}}{2}}dx
+\tag{6.3}\]</span></span> によって近似できる．積分<a href="#eq-gauss-int" class="quarto-xref"><span>6.3</span></a>の被積分関数<span class="math inline">\(\phi(x)=\frac{1}{\sqrt{2\pi}}e^{-\frac{x^{2}}{2}}\)</span>は<strong>標準正規密度(関数)</strong>と呼ばれており，R では関数<code>dnorm()</code>で計算できる．また，定積分<a href="#eq-gauss-int" class="quarto-xref"><span>6.3</span></a>の値は関数<code>pnorm()</code>を用いてコマンド<code>pnorm(b)-pnorm(a)</code>で計算できる．</p>
+<div id="rem-part2-chap01-1" class="proof remark">
+<p><span class="proof-title"><em>注意 6.1</em>. </span>詳細は次章で説明するが，各実数<span class="math inline">\(a\leq b\)</span>について区間<span class="math inline">\([a,b]\)</span>に値が入る確率が定積分<a href="#eq-gauss-int" class="quarto-xref"><span>6.3</span></a>で与えられるような確率変数を<strong>標準正規確率変数</strong>と呼び，標準正規確率変数の値の分布の仕方を<strong>標準正規分布</strong>と呼ぶ．中心極限定理の意味するところは，<span class="math inline">\(X_{i}\)</span>の分布が何であってもサンプル数<span class="math inline">\(n\)</span>が十分大きければ，標本平均を正規化した量<span class="math inline">\(\sqrt{n}(\bar{X}_{n}-\mu)/\sigma\)</span>の分布は標準正規分布で近似できるということである．</p>
+</div>
+<p>中心極限定理のシミュレーションによる確認は，ヒストグラムによる可視化を用いる方法がよく利用される．これは，<span class="math inline">\(\sqrt{n}(\bar{X}_{n}-\mu)/\sigma\)</span>をシミュレーションした際のヒストグラムのビン<span class="math inline">\([a,b]\)</span>における高さが<span class="math display">\[\begin{equation*}
+\frac{1}{b-a}\mathrm{Pr}\left(a\leq
+\frac{\sqrt{n}(\bar{X}_{n}-\mu)}{\sigma}\leq b \right)
+\end{equation*}\]</span>で与えられることを利用する(関数<code>hist()</code>でオプション<code>freq</code>を<code>FALSE</code>に指定した場合)．ビンの幅<span class="math inline">\(b-a\)</span>が十分小さければ，中心極限定理が正しい限りビン<span class="math inline">\([a,b]\)</span>におけるヒストグラムの高さは<span class="math inline">\(\phi(a)\)</span>で近似できるはずである．従って<span class="math inline">\(\sqrt{n}(\bar{X}_{n}-\mu)/\sigma\)</span>のヒストグラムに標準正規密度<span class="math inline">\(\phi(x)\)</span>を重ね書きすることで，近似の度合いを評価することができる．</p>
+<div id="fig-mc-clt" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-mc-clt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p5.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">統計量の分布 (<span class="math inline">\(n=1\)</span>)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p6.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">統計量の分布 (<span class="math inline">\(n=10\)</span>)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p7.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">統計量の分布 (<span class="math inline">\(n=100\)</span>)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p8.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">統計量の分布 (<span class="math inline">\(n=1000\)</span>)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-mc-clt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.2: 中心極限定理．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>mc-clt.r</code> (図<a href="#fig-mc-clt" class="quarto-xref"><span>6.2</span></a> 参照)</p>
+<p>中心極限定理</p>
+<p>偶数が出る確率が奇数の出る確率の2倍となるサイコロを</p>
+<p>振ったときに出る目の標本平均の分布を実験で確かめる</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">234</span>)    <span class="co"># 乱数のシード値の指定</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>omega <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>     <span class="co"># サイコロの出る目の集合</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">3</span>) <span class="co"># 出現確率の比(奇数1:偶数2)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>(mu <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(omega, p)) <span class="co"># 理論上の平均</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 3.666667</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>(sigma <span class="ot">&lt;-</span> <span class="fu">sqrt</span>( <span class="co"># 理論上の標準偏差(分散の平方根)</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>     <span class="fu">weighted.mean</span>(omega<span class="sc">^</span><span class="dv">2</span>,p)<span class="sc">-</span>mu<span class="sc">^</span><span class="dv">2</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 1.699673</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>myMean <span class="ot">&lt;-</span> <span class="cf">function</span>(n) <span class="co"># n回振って標本平均を計算する関数</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(<span class="fu">sample</span>(omega, <span class="at">size=</span>n, <span class="at">prob=</span>p, <span class="at">replace=</span><span class="cn">TRUE</span>))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># Monte-Carlo実験の繰り返し回数</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(n <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">10</span>,<span class="dv">100</span>,<span class="dv">1000</span>)){ <span class="co"># サンプル数を変えて実験</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    xbars <span class="ot">&lt;-</span> <span class="fu">replicate</span>(mc, <span class="fu">myMean</span>(n)) <span class="co"># mc回繰り返し</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">hist</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(xbars <span class="sc">-</span> mu)<span class="sc">/</span>sigma, <span class="at">breaks=</span><span class="dv">25</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">freq=</span><span class="cn">FALSE</span>, <span class="co"># 密度で表示</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">xlim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">3</span>, <span class="dv">3</span>), <span class="at">ylim=</span><span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">0.55</span>),  </span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">col=</span><span class="st">"orange"</span>, <span class="at">border=</span><span class="st">"orchid"</span>,</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">xlab=</span><span class="fu">expression</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">bar</span>(X)[n]<span class="sc">-</span>mu)<span class="sc">/</span>sigma),</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>         <span class="at">main=</span><span class="fu">paste0</span>(<span class="st">"n="</span>,n))</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">curve</span>(dnorm, <span class="at">add=</span><span class="cn">TRUE</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>) <span class="co"># 理論曲線</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="exr-part2-chap01-3" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 6.3</strong></span> 様々な乱数を用いて，中心極限定理を確認してみなさい．</p>
+</div>
+</section>
+<section id="重複対数の法則" class="level2 page-columns page-full" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="重複対数の法則"><span class="header-section-number">6.4</span> 重複対数の法則</h2>
+<p>これ以外の興味深いものとして，標本平均の振幅の挙動に関して<strong>重複対数の法則</strong>が知られている.</p>
+<div id="thm-lil" class="theorem">
+<p><span class="theorem-title"><strong>定理 6.3 (重複対数の法則)</strong></span> <span class="math inline">\(X_{1},X_{2},\dotsc\)</span>を独立同分布な確率変数列とし，その平均を<span class="math inline">\(\mu\)</span>，標準偏差を<span class="math inline">\(\sigma\)</span>とする．このとき, <span class="math display">\[\begin{align*}
+&amp;\limsup_{n\to\infty}
+\frac{\sqrt{n}(\bar{X}_{n}-\mu)}
+{\sqrt{2\sigma^{2}\log\log n}}
+=1\quad\text{a.s.},
+&amp;\text{(上極限)}\\
+&amp;\liminf_{n\to\infty}
+\frac{\sqrt{n}(\bar{X}_{n}-\mu)}
+{\sqrt{2\sigma^{2}\log\log n}}
+=-1\quad\text{a.s.},
+&amp;\text{(下極限)}
+\end{align*}\]</span> が成り立つ．より一般に，列<span class="math display">\[\begin{equation*}
+\frac{\sqrt{n}(\bar{X}_{n}-\mu)}{\sqrt{2\sigma^{2}\log\log n}}\quad
+(n=3,4,\dotsc)
+\end{equation*}\]</span>のある部分列の収束先となるような実数全体の集合を<span class="math inline">\(C\)</span>とすると，<span class="math inline">\(C\)</span>が閉区間<span class="math inline">\([-1,1]\)</span>に一致する確率は1である.</p>
+</div>
+<p>定理<a href="#thm-lil" class="quarto-xref"><span>6.3</span></a>の後半の主張<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>は<strong>Hartman-Wintnerの定理</strong>として知られている．</p>
+<div class="no-row-height column-margin column-container"><div id="fn2"><p><sup>2</sup>&nbsp;重複対数は<span class="math inline">\(n\ge3(&gt;e)\)</span>でしか計算できないことに注意．</p></div></div><div id="fig-mc-lil" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-mc-lil-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/part2-chap01-p9.png" class="img-fluid figure-img" style="width:45.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-mc-lil-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.3: 重複対数の法則．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>mc-lil.r</code> (図<a href="#fig-mc-lil" class="quarto-xref"><span>6.3</span></a> 参照)</p>
+<p>重複対数の法則</p>
+<p>偶数が出る確率が奇数の出る確率の2倍となるサイコロを</p>
+<p>振ったときに出る目の標本平均の重複対数の法則の確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">345</span>)    <span class="co"># 乱数のシード値の指定</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>omega <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>     <span class="co"># サイコロの出る目の集合</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">3</span>) <span class="co"># 出現確率の比(奇数1:偶数2)</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>(mu <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(omega, p)) <span class="co"># 理論上の平均</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 3.666667</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>(v <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(omega<span class="sc">^</span><span class="dv">2</span>, p)<span class="sc">-</span>mu<span class="sc">^</span><span class="dv">2</span>) <span class="co"># 理論上の分散</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 2.888889</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span>  <span class="co"># サンプル数</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># Monte-Carlo実験の繰り返し回数</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">matrix</span>( <span class="co"># 複数のパスを同時に計算</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(omega, <span class="at">size=</span>n<span class="sc">*</span>mc, <span class="at">prob=</span>p, <span class="at">replace=</span><span class="cn">TRUE</span>),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    n, mc) <span class="co"># 各列が1つの実験に対応するように整理</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>n0 <span class="ot">&lt;-</span> <span class="dv">3</span> <span class="co"># n&gt;=n0からプロット</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(n0<span class="sc">:</span>n)<span class="sc">*</span>(<span class="fu">apply</span>(x,<span class="dv">2</span>,<span class="st">"cumsum"</span>)[n0<span class="sc">:</span>n,]<span class="sc">/</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>                 (n0<span class="sc">:</span>n)<span class="sc">-</span>mu)<span class="sc">/</span><span class="fu">sqrt</span>(<span class="dv">2</span><span class="sc">*</span>v<span class="sc">*</span><span class="fu">log</span>(<span class="fu">log</span>(n0<span class="sc">:</span>n)))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>列ごとに計算</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">matplot</span>(n0<span class="sc">:</span>n, y, <span class="at">type=</span><span class="st">"l"</span>, <span class="at">lty=</span><span class="dv">1</span>, <span class="at">col=</span><span class="st">"lightblue"</span>,</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab=</span><span class="fu">expression</span>(n),</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">ylab=</span><span class="fu">expression</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">bar</span>(X)[n]<span class="sc">-</span>mu)<span class="sc">/</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">sqrt</span>(<span class="dv">2</span><span class="sc">*</span>sigma<span class="sc">^</span><span class="dv">2</span><span class="sc">*</span><span class="fu">log</span>(<span class="fu">log</span>(n)))),</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">main=</span><span class="st">"Law of the Iterated Logarithm"</span>) </span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>), <span class="at">lty=</span><span class="st">"dotted"</span>, <span class="co"># y=+/-1のプロット</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="exr-part2-chap01-4" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 6.4</strong></span> 様々な乱数を用いて，重複対数の法則を確認してみなさい．</p>
+</div>
+</section>
+<section id="少数の法則" class="level2 page-columns page-full" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="少数の法則"><span class="header-section-number">6.5</span> 少数の法則</h2>
+<p>少数の法則とは，滅多に起こらない事象が起こる回数の分布に関する法則である．例えば，ある製品の不良品率<span class="math inline">\(p\)</span>はとても小さいとする．1日に<span class="math inline">\(n\)</span>個(非常に多数とする)生産するとき，不良品の個数を<span class="math inline">\(S_{n}\)</span>と書くことにする．不良品は平均的には1日<span class="math inline">\(\lambda=np\)</span>個発生するが，日によって不良品の個数<span class="math inline">\(S_{n}\)</span>には多少のばらつきが生じる．従って<span class="math inline">\(S_{n}\)</span>は確率変数であるが，<span class="math inline">\(S_{n}\)</span>がとる値の確率法則は，強度<span class="math inline">\(\lambda\)</span>の<strong>Poisson分布</strong>で近似できることが知られている．これを正確に述べたのが次の<strong>少数の法則</strong>である.</p>
+<div id="thm-part2-chap01-4" class="theorem">
+<p><span class="theorem-title"><strong>定理 6.4 (少数の法則)</strong></span> <span class="math inline">\(X_{1},X_{2},\dotsc,X_{n}\)</span>を独立な確率変数列とし，各<span class="math inline">\(i=1,2,\dotsc,n\)</span>について<span class="math inline">\(X_{i}\)</span>は確率<span class="math inline">\(p_{n,i}\)</span>で1を，確率<span class="math inline">\(1-p_{n,i}\)</span>で0をとるとする: <span class="math display">\[\begin{equation*}
+\mathrm{Pr}(X_{i}=1)=p_{n,i},\quad
+\mathrm{Pr}(X_{i}=0)=1-p_{n,i}\quad
+(i=1,2,\dotsc,n).
+\end{equation*}\]</span> このとき，ある正の実数<span class="math inline">\(\lambda\)</span>が存在して，<span class="math inline">\(n\to\infty\)</span>のとき<span class="math display">\[\begin{equation*}
+\max_{i=1,2,\dotsc,n}p_{n,i}\to0,\quad
+\sum_{i=1}^{n}p_{n,i}\to\lambda
+\end{equation*}\]</span>が成り立つならば，任意の0以上の整数<span class="math inline">\(k\)</span>に対して<span class="math display">\[\begin{equation*}
+\mathrm{Pr}\left(\sum_{i=1}^{n}X_{i}=k\right)
+\to e^{-\lambda}\frac{\lambda^k}{k!}\quad
+(n\to\infty)
+\end{equation*}\]</span>が成り立つ．</p>
+</div>
+<p>上の定理において，<span class="math inline">\(\sum_{i=1}^{n}X_{i}\)</span>が本小節冒頭の例の<span class="math inline">\(S_{n}\)</span>に対応する．</p>
+<div id="rem-part2-chap01-2" class="proof remark">
+<p><span class="proof-title"><em>注意 6.2</em>. </span>詳細は次章で説明するが，取りうる値が0以上の整数全体で，値が整数<span class="math inline">\(k\geq0\)</span>となる確率が<span id="eq-dpois"><span class="math display">\[
+\mathrm{Pr}(X=k)
+=e^{-\lambda}\frac{\lambda^k}{k!}
+\tag{6.4}\]</span></span> で与えられる確率変数<span class="math inline">\(X\)</span>を強度<span class="math inline">\(\lambda\)</span>の<strong>Poisson型確率変数</strong>と呼び，その値の分布の仕方を強度<span class="math inline">\(\lambda\)</span>のPoisson分布と呼ぶ．式<a href="#eq-dpois" class="quarto-xref"><span>6.4</span></a>は関数<code>dpois()</code>で計算できる．</p>
+</div>
+<div id="fig-mc-lsn" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-mc-lsn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/part2-chap01-p10.svg" class="img-fluid figure-img" style="width:45.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-mc-lsn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.4: 少数の法則．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>mc-lsn.r</code> (図<a href="#fig-mc-lsn" class="quarto-xref"><span>6.4</span></a> 参照)</p>
+<p>少数の法則</p>
+<p>大きさ1の2項分布を使う</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">456</span>) <span class="co"># 乱数のシード値の指定</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">5000</span>     <span class="co"># 1日の総生産量</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fl">0.002</span>    <span class="co"># 不良品の発生確率</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">5</span><span class="sc">*</span><span class="dv">50</span><span class="sc">*</span><span class="dv">2</span>  <span class="co"># 実験回数(週5日x50週間x2年操業に対応)</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">replicate</span>(mc, <span class="fu">sum</span>(<span class="fu">rbinom</span>(n,<span class="dv">1</span>,p))) <span class="co"># 不良品数</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>(myData <span class="ot">&lt;-</span> <span class="fu">table</span>(x)) <span class="co"># 不良品数の度数分布表を作成</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>x
+ 2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 
+ 3  5  6 17 28 43 60 54 68 64 54 25 34 15 11  7  3  1 
+20 
+ 2 </code></pre>
+<p>それぞれの不良品数が生じた日数の割合のグラフを作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">family =</span> <span class="st">"HiraginoSans-W4"</span>) <span class="co"># 日本語フォントの指定</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(myData<span class="sc">/</span>mc, <span class="at">type=</span><span class="st">"h"</span>, <span class="at">col=</span><span class="st">"royalblue"</span>, <span class="at">lwd=</span><span class="dv">6</span>, </span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"不良品数"</span>, <span class="at">ylab=</span><span class="st">"発生割合"</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(<span class="fu">min</span>(x)<span class="sc">:</span><span class="fu">max</span>(x)<span class="sc">+</span><span class="fl">0.4</span>, <span class="fu">dpois</span>(<span class="fu">min</span>(x)<span class="sc">:</span><span class="fu">max</span>(x),n<span class="sc">*</span>p),</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>      <span class="at">type=</span><span class="st">"h"</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">6</span>) <span class="co"># 理論上の割合</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="at">inset=</span><span class="dv">1</span><span class="sc">/</span><span class="dv">20</span>, <span class="co"># 右上に配置</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">legend=</span><span class="fu">c</span>(<span class="st">"観測値"</span>, <span class="st">"理論値"</span>), </span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">col=</span><span class="fu">c</span>(<span class="st">"royalblue"</span>, <span class="st">"red"</span>), <span class="at">lwd=</span><span class="dv">4</span>) <span class="co"># 凡例</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="exr-part2-chap01-5" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 6.5</strong></span> 少数の法則について調べてみよう．</p>
+<ol type="1">
+<li>どのような事例がこの法則にあてはまるか調べてみなさい．</li>
+<li>個々の確率が比較的大きな場合に個数の分布がどのようなになるか調べてみなさい．</li>
+</ol>
+</div>
+</section>
+<section id="補遺" class="level2 page-columns page-full" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="補遺"><span class="header-section-number">6.6</span> 補遺</h2>
+<section id="参考文献" class="level3" data-number="6.6.1">
+<h3 data-number="6.6.1" class="anchored" data-anchor-id="参考文献"><span class="header-section-number">6.6.1</span> 参考文献</h3>
+<p>確率論に関する参考文献をいくつか追記しておく．</p>
+<ul>
+<li>Billingsley, Patrick (1999)．Convergence of probability meausres．Wiley．</li>
+<li>福島正俊 (2006)．確率論 (第5版)．裳華房．</li>
+<li>U. リゲス (石田基広訳) (2012)．Rの基礎とプログラミング技法．丸善出版．</li>
+<li>竹村彰通 (2007)．統計 (第2版)．共立出版．</li>
+</ul>
+</section>
+<section id="ggplot2-によるシミュレーション例" class="level3 page-columns page-full" data-number="6.6.2">
+<h3 data-number="6.6.2" class="anchored" data-anchor-id="ggplot2-によるシミュレーション例"><span class="header-section-number">6.6.2</span> <code>ggplot2</code>によるシミュレーション例</h3>
+<p>以下にはパッケージ<code>ggplot2</code>を用いて視覚化したシミュレーションの例を掲載しておく．</p>
+<div id="fig-mcg-lln" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-mcg-lln-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p11.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">サンプル数と標本平均の関係</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p12.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">標本平均の分布(<span class="math inline">\(n=10\)</span>)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p13.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">標本平均の分布(<span class="math inline">\(n=100\)</span>)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap01-p14.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">標本平均の分布(<span class="math inline">\(n=1000\)</span>)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-mcg-lln-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.5: 大数の法則．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>mcg-lln.r</code> (図<a href="#fig-mcg-lln" class="quarto-xref"><span>6.5</span></a> 参照)</p>
+<p>大数の法則 (ggplot2での描画)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse) <span class="co"># パッケージの読み込み</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)      <span class="co"># 乱数のシード値の指定</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>omega <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>       <span class="co"># サイコロの出る目の集合</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">3</span>)   <span class="co"># 出現確率の比 (奇数1:偶数2)</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>(mu <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(omega, p)) <span class="co"># 理論平均</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 3.666667</code></pre>
+<p>1回の実験</p>
+<p>サンプル数を大きくすると標本平均が理論上の平均に近づく</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># 実験回数の最大値</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">sample</span>(omega, <span class="at">size=</span>n, <span class="at">prob=</span>p, <span class="at">replace=</span><span class="cn">TRUE</span>)<span class="co"># 実験</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>myData <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">n=</span><span class="dv">1</span><span class="sc">:</span>n, <span class="co"># サンプル数ごとの標本平均</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>                     <span class="at">xbar=</span><span class="fu">cumsum</span>(x)<span class="sc">/</span>(<span class="dv">1</span><span class="sc">:</span>n)) </span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(myData,<span class="fu">aes</span>(<span class="at">x=</span>n, <span class="at">y=</span>xbar)) <span class="sc">+</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">colour=</span><span class="st">"obs"</span>)) <span class="sc">+</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_hline</span>(<span class="fu">aes</span>(<span class="at">yintercept=</span>mu,<span class="at">colour=</span><span class="st">"true"</span>)) <span class="sc">+</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"sample size"</span>, <span class="at">y=</span><span class="fu">expression</span>(<span class="fu">bar</span>(X)[n]),</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">title=</span><span class="st">"Law of Large Numbers"</span>) <span class="sc">+</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_color_manual</span>(<span class="at">name=</span><span class="cn">NULL</span>,</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>          <span class="at">values=</span><span class="fu">c</span>(<span class="st">"obs"</span><span class="ot">=</span><span class="st">"blue"</span>,<span class="st">"true"</span><span class="ot">=</span><span class="st">"red"</span>)) <span class="sc">+</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="fu">c</span>(.<span class="dv">95</span>,.<span class="dv">05</span>),</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>          <span class="at">legend.justification=</span><span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>複数回の実験</p>
+<p>サンプル数が大きければ標本平均は理論平均に近い値を取る</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>myMean <span class="ot">&lt;-</span> <span class="cf">function</span>(n) <span class="co"># n回振って標本平均を計算する関数</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(<span class="fu">sample</span>(omega, <span class="at">size=</span>n, <span class="at">prob=</span>p, <span class="at">replace=</span><span class="cn">TRUE</span>))</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># Monte-Carlo実験の繰り返し回数</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(n <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">10</span>,<span class="dv">100</span>,<span class="dv">1000</span>)){ <span class="co"># サンプル数を変えて実験</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    myData <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">xbar=</span><span class="fu">replicate</span>(mc, <span class="fu">myMean</span>(n))) <span class="co"># mc回繰り返し</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    gg <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(myData, <span class="fu">aes</span>(<span class="at">x=</span>xbar)) <span class="sc">+</span> </span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y=</span>..density..), <span class="co"># 密度表示</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>                       <span class="at">binwidth=</span><span class="fl">0.1</span>,</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>                       <span class="at">colour=</span><span class="st">"azure"</span>,</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>                       <span class="at">fill=</span><span class="st">"lightblue"</span>, <span class="at">alpha=</span>.<span class="dv">6</span>) <span class="sc">+</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_density</span>(<span class="at">colour=</span><span class="st">"blue"</span>, <span class="at">alpha=</span>.<span class="dv">3</span>) <span class="sc">+</span> <span class="co">#概形</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_vline</span>(<span class="at">xintercept=</span>mu, <span class="at">colour=</span><span class="st">"red"</span>) <span class="sc">+</span> </span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>        <span class="fu">xlim</span>(<span class="dv">1</span>,<span class="dv">6</span>) <span class="sc">+</span> <span class="co"># 描画範囲を指定</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">x=</span><span class="fu">expression</span>(<span class="fu">bar</span>(X)[n]),</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a>             <span class="at">title=</span><span class="fu">paste</span>(<span class="st">"n ="</span>, n))</span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span>(gg) <span class="co"># 表示</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="fig-mcg-clt" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-mcg-clt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap01-p15.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap01-p16.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap01-p17.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-mcg-clt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.6: 中心極限定理．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>mcg-clt.r</code> (図<a href="#fig-mcg-clt" class="quarto-xref"><span>6.6</span></a> 参照)</p>
+<p>中心極限定理 (ggplot2での描画)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse) <span class="co"># パッケージの読み込み</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">234</span>)      <span class="co"># 乱数のシード値の指定</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>omega <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>       <span class="co"># サイコロの出る目の集合</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">3</span>)   <span class="co"># 出現確率の比 (奇数1:偶数2)</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>(mu <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(omega, p)) <span class="co"># 理論平均と標準偏差</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 3.666667</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>(sigma <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">weighted.mean</span>(omega<span class="sc">^</span><span class="dv">2</span>,p)<span class="sc">-</span>mu<span class="sc">^</span><span class="dv">2</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 1.699673</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>myMean <span class="ot">&lt;-</span> <span class="cf">function</span>(n) <span class="co"># n回振って標本平均を計算する関数</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(<span class="fu">sample</span>(omega, <span class="at">size=</span>n, <span class="at">prob=</span>p, <span class="at">replace=</span><span class="cn">TRUE</span>))</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># Monte-Carlo実験の繰り返し回数</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(n <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">10</span>,<span class="dv">100</span>,<span class="dv">1000</span>)){ <span class="co"># サンプル数を変えて実験</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>    myData <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">xbar=</span><span class="fu">replicate</span>(mc, <span class="fu">myMean</span>(n))) <span class="co"># mc回繰り返し</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    gg <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(myData,</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>                 <span class="fu">aes</span>(<span class="at">x=</span><span class="fu">sqrt</span>(n)<span class="sc">*</span>(xbar<span class="sc">-</span>mu)<span class="sc">/</span>sigma)) <span class="sc">+</span> </span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y=</span>..density..),</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>                       <span class="at">colour=</span><span class="st">"slateblue"</span>,</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>                       <span class="at">fill=</span><span class="st">"orchid"</span>, <span class="at">alpha=</span>.<span class="dv">6</span>) <span class="sc">+</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_density</span>(<span class="at">colour=</span><span class="st">"slateblue"</span>, <span class="at">alpha=</span>.<span class="dv">3</span>) <span class="sc">+</span> </span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>        <span class="fu">stat_function</span>(<span class="at">fun=</span>dnorm, <span class="at">colour=</span><span class="st">"orange"</span>) <span class="sc">+</span></span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>        <span class="fu">xlim</span>(<span class="sc">-</span><span class="dv">3</span>, <span class="dv">3</span>) <span class="sc">+</span> <span class="fu">ylim</span>(<span class="dv">0</span>,<span class="fl">0.6</span>) <span class="sc">+</span> <span class="co"># 描画範囲を指定</span></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">x=</span><span class="fu">expression</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">bar</span>(X)[n]<span class="sc">-</span>mu)<span class="sc">/</span>sigma),</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>             <span class="at">title=</span><span class="fu">paste</span>(<span class="st">"n ="</span>, n))</span>
+<span id="cb27-17"><a href="#cb27-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span>(gg) <span class="co"># 表示</span></span>
+<span id="cb27-18"><a href="#cb27-18" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="fig-mcg-lil" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-mcg-lil-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap01-p18.png" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap01-p19.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-mcg-lil-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.7: 重複対数の法則．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>mcg-lil.r</code> (図<a href="#fig-mcg-lil" class="quarto-xref"><span>6.7</span></a> 参照)</p>
+<p>重複対数の法則 (ggplot2での描画)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse) <span class="co"># パッケージの読み込み</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">345</span>)      <span class="co"># 乱数のシード値の指定</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>omega <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>       <span class="co"># サイコロの出る目の集合</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">3</span>)   <span class="co"># 出現確率の比</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>(mu <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(omega, p)) <span class="co"># 理論平均</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 3.666667</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>(v <span class="ot">&lt;-</span> <span class="fu">weighted.mean</span>(omega<span class="sc">^</span><span class="dv">2</span>, p)<span class="sc">-</span>mu<span class="sc">^</span><span class="dv">2</span>) <span class="co"># 理論分散</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 2.888889</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1000</span> <span class="co"># サンプル数</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="co"># 実験回数</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">matrix</span>( <span class="co"># 複数のパスを同時に計算</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(omega, <span class="at">size=</span>n<span class="sc">*</span>mc, <span class="at">prob=</span>p, <span class="at">replace=</span><span class="cn">TRUE</span>),</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>    n, mc) <span class="co"># 各列が1つの実験に対応するように整理</span></span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>n0 <span class="ot">&lt;-</span> <span class="dv">3</span> <span class="co"># n&gt;=n0からプロット</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(n0<span class="sc">:</span>n)<span class="sc">*</span>(<span class="fu">apply</span>(x,<span class="dv">2</span>,<span class="st">"cumsum"</span>)[n0<span class="sc">:</span>n,]<span class="sc">/</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>                 (n0<span class="sc">:</span>n)<span class="sc">-</span>mu)<span class="sc">/</span><span class="fu">sqrt</span>(<span class="dv">2</span><span class="sc">*</span>v<span class="sc">*</span><span class="fu">log</span>(<span class="fu">log</span>(n0<span class="sc">:</span>n)))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>列ごとに計算</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>myDat1 <span class="ot">&lt;-</span> <span class="fu">gather</span>(<span class="fu">data.frame</span>(<span class="at">x=</span>n0<span class="sc">:</span>n,y), path, value, <span class="sc">-</span>x)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(myDat1) <span class="sc">+</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">x=</span>x, <span class="at">y=</span>value,</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>                  <span class="at">colour=</span><span class="fu">as.numeric</span>(<span class="fu">factor</span>(path)))) <span class="sc">+</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_hline</span>(<span class="at">yintercept=</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>,<span class="dv">1</span>), <span class="at">colour=</span><span class="st">"red"</span>) <span class="sc">+</span> </span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x=</span><span class="fu">expression</span>(n),</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">y=</span><span class="fu">expression</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">bar</span>(X)[n]<span class="sc">-</span>mu)<span class="sc">/</span></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">sqrt</span>(<span class="dv">2</span><span class="sc">*</span>sigma<span class="sc">^</span><span class="dv">2</span><span class="sc">*</span><span class="fu">log</span>(<span class="fu">log</span>(n)))),</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">title=</span><span class="st">"Law of the Iterated Logarithm"</span>) <span class="sc">+</span></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"none"</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>別の描き方の例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>myDat2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">obs=</span>y[<span class="fu">nrow</span>(y),])</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(myDat2, <span class="fu">aes</span>(<span class="at">x=</span>obs)) <span class="sc">+</span> </span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y=</span>..density..), <span class="at">bins=</span><span class="dv">20</span>,</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>                   <span class="at">colour=</span><span class="st">"gray"</span>,</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>                   <span class="at">fill=</span><span class="st">"gray"</span>, <span class="at">alpha=</span>.<span class="dv">6</span>) <span class="sc">+</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_density</span>(<span class="at">colour=</span><span class="st">"blue"</span>) <span class="sc">+</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept=</span><span class="fu">with</span>(myDat2,<span class="fu">max</span>(obs)),</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>               <span class="at">colour=</span><span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_vline</span>(<span class="at">xintercept=</span><span class="fu">with</span>(myDat2,<span class="fu">min</span>(obs)),</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">colour=</span><span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x=</span><span class="fu">expression</span>(<span class="fu">sqrt</span>(n)<span class="sc">*</span>(<span class="fu">bar</span>(X)[n]<span class="sc">-</span>mu)<span class="sc">/</span></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">sqrt</span>(<span class="dv">2</span><span class="sc">*</span>sigma<span class="sc">^</span><span class="dv">2</span><span class="sc">*</span><span class="fu">log</span>(<span class="fu">log</span>(n)))),</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>         <span class="at">title=</span><span class="st">"Law of the Iterated Logarithm"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="fig-mcg-lsn" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-mcg-lsn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap01-p20.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap01-p21.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-mcg-lsn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.8: 少数の法則．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>mcg-lsn.r</code> (図<a href="#fig-mcg-lsn" class="quarto-xref"><span>6.8</span></a> 参照)</p>
+<p>少数の法則 (ggplot2での描画)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse) <span class="co"># パッケージの読み込み</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">456</span>)</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">5000</span> <span class="co"># 1日の総生産量</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fl">0.002</span> <span class="co"># 不良品の発生確率</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">5</span><span class="sc">*</span><span class="dv">50</span><span class="sc">*</span><span class="dv">2</span> <span class="co"># 実験回数(週5日x50週間x2年操業に対応)</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">replicate</span>(mc, <span class="fu">sum</span>(<span class="fu">rbinom</span>(n,<span class="dv">1</span>,p))) <span class="co"># 不良品数</span></span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>num <span class="ot">&lt;-</span> <span class="fu">min</span>(x)<span class="sc">:</span><span class="fu">max</span>(x)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>それぞれの不良品数が生じた日数の割合のグラフを作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>myDat1 <span class="ot">&lt;-</span> <span class="fu">gather</span>(</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data.frame</span>(<span class="at">num=</span>num,</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>               観測値<span class="ot">=</span><span class="fu">sapply</span>(num, <span class="co"># nとなる割合を計算</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>                             <span class="cf">function</span>(n)<span class="fu">sum</span>(x<span class="sc">==</span>n))<span class="sc">/</span>mc,</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>               理論値<span class="ot">=</span><span class="fu">dpois</span>(num, n<span class="sc">*</span>p)),</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>    type, value, <span class="sc">-</span>num)</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(myDat1, <span class="fu">aes</span>(<span class="at">x=</span>num, <span class="at">y=</span>value, <span class="at">fill=</span>type)) <span class="sc">+</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>(<span class="at">stat=</span><span class="st">"identity"</span>, <span class="at">position=</span><span class="st">"dodge"</span>) <span class="sc">+</span></span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_fill_manual</span>(<span class="at">name=</span><span class="cn">NULL</span>,</span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">values=</span><span class="fu">c</span>(<span class="st">"観測値"</span><span class="ot">=</span><span class="st">"royalblue"</span>,<span class="st">"理論値"</span><span class="ot">=</span><span class="st">"red"</span>)) <span class="sc">+</span></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"不良品数"</span>, <span class="at">y=</span><span class="st">"発生割合"</span>) <span class="sc">+</span></span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="fu">c</span>(.<span class="dv">95</span>,.<span class="dv">75</span>),</span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>          <span class="at">legend.justification=</span><span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>),</span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>          <span class="at">text=</span><span class="fu">element_text</span>(<span class="at">family=</span><span class="st">"HiraginoSans-W4"</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>別の描き方の例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>myDat2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">obs=</span>x) </span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>myTheory <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x=</span>num, <span class="at">y=</span><span class="fu">dpois</span>(num, n<span class="sc">*</span>p)) </span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span> </span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_histogram</span>(<span class="at">data=</span>myDat2,</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>                   <span class="fu">aes</span>(<span class="at">x=</span>obs,<span class="at">y=</span>..density..),</span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>                   <span class="at">binwidth=</span><span class="dv">1</span>,</span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>                   <span class="at">colour=</span><span class="st">"royalblue"</span>,</span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a>                   <span class="at">fill=</span><span class="st">"royalblue"</span>, <span class="at">alpha=</span>.<span class="dv">6</span>) <span class="sc">+</span></span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>(<span class="at">data=</span>myTheory, <span class="fu">aes</span>(<span class="at">x=</span>num,<span class="at">y=</span>y),</span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a>             <span class="at">stat=</span><span class="st">"identity"</span>, <span class="at">colour=</span><span class="st">"red"</span>, <span class="at">alpha=</span><span class="dv">0</span>) <span class="sc">+</span></span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"不良品数"</span>, <span class="at">y=</span><span class="st">"発生割合"</span>) <span class="sc">+</span></span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">text=</span><span class="fu">element_text</span>(<span class="at">family=</span><span class="st">"HiraginoSans-W4"</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+
+
+</section>
+</section>
+
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./part1_chap05.html" class="pagination-link" aria-label="モンテカルロ法">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">モンテカルロ法</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./part2_chap02.html" class="pagination-link" aria-label="確率分布">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">確率分布</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

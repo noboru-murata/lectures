@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>8&nbsp; 記述統計量とデータの集約 – 統計データ解析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./part2_chap04.html" rel="next">
+<link href="./part2_chap02.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part2_chap01.html">確率と統計</a></li><li class="breadcrumb-item"><a href="./part2_chap03.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">統計データ解析</a> 
+        <div class="sidebar-tools-main">
+    <a href="./statistical_data_analysis.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">表紙</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">R言語の基礎</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Rの基本的な操作</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ベクトル・行列の演算と関数</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">データの加工・整理と入出力</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">データのプロット</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part1_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">モンテカルロ法</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">確率と統計</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">確率分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap03.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">検定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">分散分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part2_chap07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">多変量解析</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">単回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">主成分分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">判別分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./part3_chap06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">時系列解析</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#モーメントに基づく統計量" id="toc-モーメントに基づく統計量" class="nav-link active" data-scroll-target="#モーメントに基づく統計量"><span class="header-section-number">8.1</span> モーメントに基づく統計量</a>
+  <ul class="collapse">
+  <li><a href="#平均分散標準偏差" id="toc-平均分散標準偏差" class="nav-link" data-scroll-target="#平均分散標準偏差"><span class="header-section-number">8.1.1</span> 平均・分散・標準偏差</a></li>
+  <li><a href="#歪度と尖度" id="toc-歪度と尖度" class="nav-link" data-scroll-target="#歪度と尖度"><span class="header-section-number">8.1.2</span> 歪度と尖度</a></li>
+  <li><a href="#相関と共分散" id="toc-相関と共分散" class="nav-link" data-scroll-target="#相関と共分散"><span class="header-section-number">8.1.3</span> 相関と共分散</a></li>
+  </ul></li>
+  <li><a href="#順序に基づく統計量" id="toc-順序に基づく統計量" class="nav-link" data-scroll-target="#順序に基づく統計量"><span class="header-section-number">8.2</span> 順序に基づく統計量</a></li>
+  <li><a href="#頻度に基づく統計量" id="toc-頻度に基づく統計量" class="nav-link" data-scroll-target="#頻度に基づく統計量"><span class="header-section-number">8.3</span> 頻度に基づく統計量</a></li>
+  <li><a href="#補遺" id="toc-補遺" class="nav-link" data-scroll-target="#補遺"><span class="header-section-number">8.4</span> 補遺</a>
+  <ul class="collapse">
+  <li><a href="#参考文献" id="toc-参考文献" class="nav-link" data-scroll-target="#参考文献"><span class="header-section-number">8.4.1</span> 参考文献</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./part2_chap01.html">確率と統計</a></li><li class="breadcrumb-item"><a href="./part2_chap03.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-part2-chap03" class="quarto-section-identifier"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">記述統計量とデータの集約</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>記述統計量</strong>とはデータを簡潔に要約して表すための統計値のことで，要約統計量，基本統計量とも言われる．ヒストグラム(あるいは密度関数)や箱ひげ図などのグラフと併用して，その集団全体の特徴を表す重要な指標となる．本章では，比較的良く用いられる統計量を，その背景となるモーメント，順序，分布という考え方に基づいて分類する．</p>
+<section id="モーメントに基づく統計量" class="level2 page-columns page-full" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="モーメントに基づく統計量"><span class="header-section-number">8.1</span> モーメントに基づく統計量</h2>
+<section id="平均分散標準偏差" class="level3 page-columns page-full" data-number="8.1.1">
+<h3 data-number="8.1.1" class="anchored" data-anchor-id="平均分散標準偏差"><span class="header-section-number">8.1.1</span> 平均・分散・標準偏差</h3>
+<p><span class="math inline">\(n\)</span>個のデータ<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>が与えられたとき，それらを代表する値として<strong>(標本)平均</strong><span class="math display">\[\begin{equation*}
+\bar{X}=\frac{1}{n}\sum_{i=1}^nX_i=\frac{X_1+X_2+\cdots+X_n}{n}
+\end{equation*}\]</span>が頻繁に利用される．また，データのばらつき具合の指標として<strong>(標本)分散</strong><span class="math display">\[\begin{equation*}
+S^2=\frac{1}{n}\sum_{i=1}^n(X_i-\bar{X})^2
+=\frac{(X_1-\bar{X})^2+(X_2-\bar{X})^2+\cdots+(X_n-\bar{X})^2}{n}
+\end{equation*}\]</span>およびその平方根である<strong>(標本)標準偏差</strong>が広く利用されている．</p>
+<p>5–6章で述べた通り，統計学では，一つ一つのデータ<span class="math inline">\(X_i\)</span>をある確率変数の実現値とみなすことで，データの背後にある現象に対する統計解析を行う．確率変数<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>が同分布であれば，適切な次数のモーメントの存在を仮定した下で，<span class="math inline">\(X_i\)</span>の共通の平均<span class="math inline">\(\mu\)</span>および分散<span class="math inline">\(\sigma^2\)</span>を考えることができる．さらに，<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>が独立であれば，大数の強法則より，標本平均・標本分散・標本標準偏差はそれぞれ<span class="math inline">\(n\to\infty\)</span>のとき確率1で平均<span class="math inline">\(\mu\)</span>・分散<span class="math inline">\(\sigma^2\)</span>・標準偏差<span class="math inline">\(\sigma\)</span>に収束する．これは，標本平均・標本分散・標本標準偏差のそれぞれを，対象とする集団の「真の」平均・分散・標準偏差の推定量と考えた場合に，これらの推定量がサンプル数<span class="math inline">\(n\)</span>が十分大きいときに性質の良い推定量であるという根拠の1つを与える．このような性質を推定量の<strong>(強)一致性</strong>と呼び，一致性をもつ推定量を<strong>(強)一致推定量</strong>と呼ぶ．</p>
+<p>一致性はサンプル数が十分大きい場合に推定量がまともであることの1つの根拠を与えるが，サンプル数が小さい場合の推定量の性質については何も語っていない．そのような場合の推定量の良さに関する性質の1つとして<strong>不偏性</strong>がある．一般にパラメータ<span class="math inline">\(\theta\)</span>の推定量<span class="math inline">\(\hat{\theta}\)</span>が不偏であるとは，<span class="math inline">\(\hat{\theta}\)</span>の平均が<span class="math inline">\(\theta\)</span>，すなわち<span class="math display">\[\begin{equation*}
+\mathbb{E}[\hat{\theta}]=\theta
+\end{equation*}\]</span>が成り立つことをいう．標本平均は<span class="math inline">\(\mu\)</span>の不偏推定量である．すなわち<span class="math display">\[\begin{equation*}
+\mathbb{E}[\bar{X}]=\mu
+\end{equation*}\]</span>が成り立つ．一方で，標本分散は<span class="math inline">\(\sigma^2\)</span>の不偏推定量ではない．実際<span class="math display">\[\begin{equation*}
+\mathbb{E}[S^2]=\frac{n{-}1}{n}\sigma^2
+\end{equation*}\]</span>である．この式は，標本分散は平均的には真の分散を過小推定する傾向にあることを意味する．このバイアスを補正するには，標本分散に<span class="math inline">\(n/(n{-}1)\)</span>をかけてやれば良い．すなわち<span class="math display">\[\begin{equation*}
+s^2:=\frac{n}{n{-}1}S^2=\frac{1}{n{-}1}\sum_{i=1}^n(X_i-\bar{X})^2
+\end{equation*}\]</span>は<span class="math inline">\(\sigma^2\)</span>の不偏推定量となる．わざわざ不偏性を持たない<span class="math inline">\(S^2\)</span>を<span class="math inline">\(\sigma^2\)</span>の推定量として使う理由は通常ないので，標本分散という場合には<span class="math inline">\(s^2\)</span>のことを指す場合もあるが，バイアス補正をしていることを強調するために<strong>不偏分散</strong>と呼ぶ場合もある．Rには不偏分散を計算するための関数として<code>var()</code>が用意されている．同様に，標本標準偏差という場合は，通常は不偏分散の平方根<span class="math inline">\(s\)</span>を指し，Rでは関数<code>sd()</code>で計算できる．ただし，一般に<span class="math inline">\(s\)</span>は標準偏差<span class="math inline">\(\sigma\)</span>の不偏推定量ではない．</p>
+<p><strong>Rscript</strong> <code>summary-unbiased.r</code></p>
+<p>標本分散が平均的には過小推定となることの確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>) <span class="co"># 乱数のシード値を指定</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>sample.var <span class="ot">&lt;-</span> <span class="cf">function</span>(n){</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>n個の標準正規乱数の標本分散を計算する関数</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>    x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">mean</span>((x<span class="sc">-</span><span class="fu">mean</span>(x))<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Monte-Carlo実験</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">10</span> <span class="co"># サンプル数</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>mc <span class="ot">&lt;-</span> <span class="dv">10000</span> <span class="co"># 実験回数</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>v <span class="ot">&lt;-</span> <span class="fu">replicate</span>(mc, <span class="fu">sample.var</span>(n))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="do">## sample.var(n)をmc回実行して結果を記録</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(v) <span class="co"># 実験結果をいくつか見る</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.8187336 0.9698367 0.7797652 0.2502430 1.0546610
+[6] 0.6601483</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(v) <span class="co"># 標本分散の平均 (n-1)/n=0.9程度に過小推定</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.9009275</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>((n<span class="sc">/</span>(n<span class="dv">-1</span>))<span class="sc">*</span>v) <span class="co"># バイアス修正すると1に近づく(不偏)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 1.001031</code></pre>
+<p>複数のデータを同時に分析する場合，単位や基準を揃えた方が扱いやすい．このような目的でよく使われる方法に，データの<strong>標準化</strong>がある．データ<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>の標準化は<span class="math display">\[\begin{equation*}
+Z_i=\frac{X_i-\bar{X}}{s}\quad(i=1,2,\dotsc,n)
+\end{equation*}\]</span>で定義される<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>．定義から明らかなように，<span class="math inline">\(Z_1,Z_2,\dotsc,Z_n\)</span>の標本平均は0，不偏分散は1となる．言い換えると，平均は0，分散は1となるようにデータを一次変換したものが標準化である．標準化は<strong>標準得点</strong>あるいは<strong>Zスコア</strong>とも呼ばれる．一方で，教育学や心理学では，データを標本平均が50，標準偏差(不偏分散の平方根)が10 となるように一次変換したもの<span class="math display">\[\begin{equation*}
+T_i=10Z_i+50\quad(i=1,\dotsc,n)
+\end{equation*}\]</span>を使う場合が多い．これを<strong>偏差値得点</strong>あるいは<strong>T得点</strong>と呼ぶ．</p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;<span class="math inline">\(s\)</span>の代わりに<span class="math inline">\(S\)</span>で割って定義する文献もある．</p></div></div><p><strong>Rscript</strong> <code>summary-scale.r</code></p>
+<p>データの標準化 (気候データによる例)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>myData <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>                          <span class="at">fileEncoding=</span><span class="st">"utf8"</span>), </span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">select=</span><span class="fu">c</span>(気温,降水量,日射量,風速))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>基本的な箱ひげ図</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(myData)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  気温 降水量 日射量 風速
+1  6.2      0  11.59  2.7
+2  6.1      0  11.89  3.2
+3  4.9      0  11.77  5.2
+4  4.7      0  11.99  2.8
+5  3.7      0   4.07  1.8
+6  4.6      0  11.54  1.9</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>myData.std <span class="ot">&lt;-</span> <span class="fu">scale</span>(myData) <span class="co"># 各変数ごとに標準化</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(myData.std)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>       気温     降水量     日射量       風速
+1 -1.285422 -0.3963669 -0.3166052 -0.2386070
+2 -1.297503 -0.3963669 -0.2759929  0.2296272
+3 -1.442479 -0.3963669 -0.2922378  2.1025639
+4 -1.466642 -0.3963669 -0.2624555 -0.1449602
+5 -1.587455 -0.3963669 -1.3346196 -1.0814285
+6 -1.478723 -0.3963669 -0.3233739 -0.9877817</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">colMeans</span>(myData.std) <span class="co"># 各変数の平均が0か確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>         気温        降水量        日射量          風速 
+-2.075062e-16 -1.025388e-17  8.517730e-17 -1.345385e-16 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(myData.std, <span class="dv">2</span>, <span class="st">"sd"</span>) <span class="co"># 各変数の標準偏差が1か確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>気温 降水量 日射量   風速 
+   1      1      1      1 </code></pre>
+</section>
+<section id="歪度と尖度" class="level3 page-columns page-full" data-number="8.1.2">
+<h3 data-number="8.1.2" class="anchored" data-anchor-id="歪度と尖度"><span class="header-section-number">8.1.2</span> 歪度と尖度</h3>
+<p>中心極限定理が示すように，正規分布は確率分布のうち最も基本的なものと考えられる．正規分布は平均と分散を決めると完全に決定されるから，正規分布に従うデータを考える際には標本平均と標本分散(不偏分散)を考えれば十分である．しかし，現実には正規分布では捉えきれない特徴をもつデータに遭遇することがしばしばある．そのようなデータを考える場合の最初のアプローチとして，正規分布からのずれを調べるということがしばしば行われる．そのための統計量として代表的なものに歪度と尖度がある．</p>
+<p><span class="math inline">\(X\)</span>を平均<span class="math inline">\(\mu\)</span>，分散<span class="math inline">\(\sigma^2\)</span>をもつ確率変数とする．<span class="math inline">\(X\)</span>が3次のモーメントをもつとき<span class="math display">\[\begin{equation*}
+\frac{\mathbb{E}[(X-\mu)^3]}{\sigma^3}
+\end{equation*}\]</span>を<strong>歪度</strong>と呼ぶ．歪度は分布の非対称性を表す統計量で，正の場合分布の右の裾の方が重く，負の場合分布の左の裾の方が重いと考えられる．左右に対称的な分布の歪度は0であり，従って正規分布の歪度は0である．正の歪度をもつ分布としては，例えばガンマ分布<span class="math inline">\(\Gamma(\nu,\alpha)\)</span>があり，その歪度は<span class="math inline">\(2/\sqrt{\nu}\)</span>で与えられる．</p>
+<p>一方で，<span class="math inline">\(X\)</span>が4次のモーメントをもつとき<span class="math display">\[\begin{equation*}
+\frac{\mathbb{E}[(X-\mu)^4]}{\sigma^4}
+\end{equation*}\]</span>を<strong>尖度</strong>と呼ぶ．尖度は平均の周囲の分布の尖り具合を表す統計量だと考えられる．正規分布の場合3であるため，正規分布との比較のため上の定義から3を引いた量<span class="math display">\[\begin{equation*}
+\frac{\mathbb{E}[(X-\mu)^4]}{\sigma^4}-3
+\end{equation*}\]</span>のことを尖度と呼ぶ文献も多いが，後者を前者と区別するために<strong>超過尖度</strong>と呼ぶ場合もある．超過尖度が正となる分布は正規分布よりも平均の周囲の分布が尖っており，負となる分布は丸みを帯びていると考えられる．前者の場合，平均まわりの密度が分布の裾の方にまわっていることが多いため，正規分布より裾が重いと解釈されることが多い．正の超過尖度をもつ分布としては，例えば自由度<span class="math inline">\(\nu&gt;4\)</span>をもつ<span class="math inline">\(t\)</span>分布<span class="math inline">\(t(\nu)\)</span>があり，その超過尖度は<span class="math inline">\(6/(\nu-4)\)</span>で与えられる(<span class="math inline">\(\nu\leq 4\)</span>のときは<span class="math inline">\(t(\nu)\)</span>は4次モーメントをもたない)．また，ガンマ分布<span class="math inline">\(\Gamma(\nu,\alpha)\)</span>は超過尖度<span class="math inline">\(6/\nu\)</span>をもつ．</p>
+<p>観測データ<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>から歪度と尖度を推定するには，それらの標本バージョンを考えればよい．すなわち，歪度の推定量としては<strong>標本歪度</strong><span class="math display">\[\begin{equation*}
+\frac{\frac{1}{n}\sum_{i=1}^n(X_i-\bar{X})^3}{s^3}
+\end{equation*}\]</span>を考えればよく，尖度の推定量としては<strong>標本尖度</strong><span class="math display">\[\begin{equation*}
+\frac{\frac{1}{n}\sum_{i=1}^n(X_i-\bar{X})^4}{s^4}
+\end{equation*}\]</span>を考えればよい．標本歪度・標本尖度を直接計算するための関数はRの基本パッケージには含まれていないため，自作するかパッケージを利用する．例えば，パッケージ<code>e1071</code>には標本歪度を計算するための関数<code>skewness()</code> および標本尖度を計算するための関数<code>kurtosis()</code>が実装されている．後者は上の定義の標本尖度から3を引いたもの，すなわち標本超過尖度を計算することに注意されたい．</p>
+<p>なお，標本歪度・標本尖度の値は標本平均・分散に比べてばらつきが大きくなる傾向があるため，サンプル数が少ない場合の計算結果の解釈には注意を要する．</p>
+<div id="fig-summary-skewkurt" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-summary-skewkurt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap03-p1.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">正規分布と<span class="math inline">\(t\)</span>分布(自由度8)の密度関数</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/part2-chap03-p2.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption"><span class="math inline">\(\chi^{2}\)</span>分布(自由度4)の密度関数</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap03-p3.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap03-p4.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/part2-chap03-p5.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-summary-skewkurt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;8.1: <img src="figs/part2-chap03-p6.svg" class="img-fluid figure-img">
+</figcaption>
+</figure>
+</div>
+<p>[10pt]{歪度・尖度の計算の例．}</p>
+<p><strong>Rscript</strong> <code>summary-skewkurt.r</code> (図<a href="#fig-summary-skewkurt" class="quarto-xref"><span>8.1</span></a> 参照)</p>
+<p>歪度と尖度の計算</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(e1071) <span class="co"># パッケージの読み込み</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>) <span class="co"># 乱数のシード値を指定</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>正規分布による例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">10000</span>) <span class="co"># 標準正規乱数を10000個発生</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">skewness</span>(x) <span class="co"># 歪度：0に近い</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] -0.0005567656</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kurtosis</span>(x) <span class="co"># (超過)尖度：0に近い</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.008842077</code></pre>
+<p>t分布による例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">rt</span>(<span class="dv">10000</span>, <span class="at">df=</span><span class="dv">8</span>) <span class="co"># 自由度8のt乱数を10000個発生</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">skewness</span>(y) <span class="co"># 歪度：0に近い</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 0.002977605</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kurtosis</span>(y) <span class="co"># (超過)尖度：6/(8-4)=1.5に近い</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 1.153433</code></pre>
+<p>グラフで確認してみる</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(dnorm, <span class="sc">-</span><span class="dv">4</span> ,<span class="dv">4</span> , <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">ylab=</span><span class="st">""</span>) <span class="co"># 標準正規密度</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">dt</span>(x, <span class="at">df =</span> <span class="dv">8</span>), <span class="co"># 自由度8のt分布の密度</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">add=</span><span class="cn">TRUE</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">col=</span><span class="st">"red"</span>) </span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="at">inset=</span><span class="dv">1</span><span class="sc">/</span><span class="dv">20</span>,</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">legend=</span><span class="fu">c</span>(<span class="st">"N(0,1)"</span>,<span class="st">"t(8)"</span>),</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">col=</span><span class="fu">c</span>(<span class="st">"black"</span>, <span class="st">"red"</span>)) </span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>z <span class="ot">&lt;-</span> <span class="fu">rchisq</span>(<span class="dv">10000</span>, <span class="at">df=</span><span class="dv">4</span>) <span class="co"># 自由度4のカイ二乗乱数</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(z)     <span class="co"># 平均： 4(自由度)に近い</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 3.996399</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">skewness</span>(z) <span class="co"># 歪度：sqrt(8/4)=1.414...に近い</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 1.511172</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kurtosis</span>(z) <span class="co"># (超過)尖度：12/4=3に近い</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 3.755005</code></pre>
+<p>グラフで確認してみる</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">dchisq</span>(x,<span class="at">df=</span><span class="dv">4</span>), <span class="co"># 自由度4のカイ二乗分布の密度</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>      <span class="dv">0</span>, <span class="dv">15</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">ylab=</span><span class="st">""</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>気候データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>myData <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>                          <span class="at">fileEncoding=</span><span class="st">"utf8"</span>), </span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">select=</span><span class="fu">c</span>(気温,降水量,日射量,風速))</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(myData, <span class="dv">2</span>, <span class="st">"skewness"</span>) <span class="co"># 歪度</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>       気温      降水量      日射量        風速 
+-0.09257616  3.22142112  0.25432320  1.54544948 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(myData, <span class="dv">2</span>, <span class="st">"kurtosis"</span>) <span class="co"># (超過)尖度</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>      気温     降水量     日射量       風速 
+-1.0684095 10.5706231 -0.9853957  2.7736221 </code></pre>
+<p>ヒストグラムによる確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">family =</span> <span class="st">"HiraginoSans-W4"</span>) <span class="co"># 日本語フォントの指定</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>myColor <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"green"</span>, <span class="st">"blue"</span>, <span class="st">"orange"</span>, <span class="st">"lightblue"</span>) </span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>){</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">hist</span>(myData[ ,i], <span class="at">col=</span>myColor[i], <span class="at">breaks=</span><span class="dv">20</span>, <span class="at">xlab=</span><span class="st">""</span>, </span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">main=</span><span class="fu">paste0</span>(<span class="fu">names</span>(myData)[i], <span class="st">"のヒストグラム"</span>))</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="exr-part2-chap03-1" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 8.1</strong></span> 正規分布からサンプルされたデータから計算された標本歪度・標本尖度の不偏性について調べてみよ.</p>
+</div>
+</section>
+<section id="相関と共分散" class="level3" data-number="8.1.3">
+<h3 data-number="8.1.3" class="anchored" data-anchor-id="相関と共分散"><span class="header-section-number">8.1.3</span> 相関と共分散</h3>
+<p>複数のデータが与えられた場合，それらのデータの間の関係性を知りたい場合が頻繁に生じる．そのような目的のための最も基本的な記述統計量に<strong>(標本)相関</strong>があり，これは2種類のデータ間の比例関係の大きさを計測する．2種類のデータ<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>および<span class="math inline">\(y_1,y_2,\dotsc,y_n\)</span>に対して，それらの相関は<span id="eq-cor"><span class="math display">\[
+\rho=
+\frac{\sum_{i=1}^n(x_i-\bar{x})(y_i-\bar{y})}
+{\sqrt{\sum_{i=1}^n(x_i-\bar{x})^2}\sqrt{\sum_{i=1}^n(y_i-\bar{y})^2}}
+\tag{8.1}\]</span></span> で定義される．ここに，<span class="math inline">\(\bar{x}\)</span>および<span class="math inline">\(\bar{y}\)</span>はそれぞれ<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>および<span class="math inline">\(y_1,y_2,\dotsc,y_n\)</span>の標本平均である．相関は<span class="math inline">\(-1\)</span>以上<span class="math inline">\(1\)</span>以下の値をとり，<span class="math inline">\(1\)</span>に近いほど正の比例関係が強く，<span class="math inline">\(-1\)</span>に近いほど負の比例関係が強いことになる．なお，<a href="#eq-cor" class="quarto-xref"><span>8.1</span></a>の分子の統計量を<span class="math inline">\(n{-}1\)</span>で割ったものは<strong>(標本)共分散</strong>と呼ばれる．相関および共分散はそれぞれ関数<code>cor()</code>および関数<code>cov()</code>で計算できる．2種類のデータ<code>x</code>および<code>y</code>が与えられたとき，それらの相関は<code>cor(x,y)</code>で計算できる．一方，<code>x</code>がデータフレームのとき，<code>cor(x)</code>の<span class="math inline">\((i,j)\)</span>成分が<code>x</code>の<span class="math inline">\(i\)</span>列と<span class="math inline">\(j\)</span>列の間の相関であるような行列を計算する．これを<strong>相関行列</strong>と言う．共分散についても同様である.</p>
+<p><strong>Rscript</strong> <code>summary-cor.r</code></p>
+<p>相関の計算</p>
+<p>sleepデータによる例</p>
+<p>2種類の睡眠薬の効果の個人差に相関はあるか?</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">subset</span>(sleep, group<span class="sc">==</span><span class="dv">1</span>, extra)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">subset</span>(sleep, group<span class="sc">==</span><span class="dv">2</span>, extra)</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(x, y) <span class="co"># 相関係数</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>          extra
+extra 0.7951702</code></pre>
+<p>気候データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>myData <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>                          <span class="at">fileEncoding=</span><span class="st">"utf8"</span>), </span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">select=</span><span class="fu">c</span>(気温,降水量,日射量,風速))</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cor</span>(myData) <span class="co"># 多変量の場合は相関行列</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>             気温      降水量     日射量       風速
+気温   1.00000000  0.03406026  0.4595399 0.33574792
+降水量 0.03406026  1.00000000 -0.3687519 0.06399824
+日射量 0.45953992 -0.36875190  1.0000000 0.32112486
+風速   0.33574792  0.06399824  0.3211249 1.00000000</code></pre>
+<div id="exr-part2-chap03-2" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 8.2</strong></span> Rの組込データセット<code>state.x77</code>について，列ごとの標本平均，標準偏差，標本歪度，標本尖度を求めよ．また，相関行列も求めよ.</p>
+</div>
+</section>
+</section>
+<section id="順序に基づく統計量" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="順序に基づく統計量"><span class="header-section-number">8.2</span> 順序に基づく統計量</h2>
+<p>データの順序にもとづく記述統計量もよく利用される．例えば，<span class="math inline">\(X_1,\dotsc,X_n\)</span>の<strong>最大値</strong>は関数<code>max()</code>で，<strong>最小値</strong>は関数<code>min()</code>でそれぞれ計算できる．データを<span class="math display">\[\begin{equation*}
+X_{(1)}\leq X_{(2)}\leq\cdots\leq X_{(n)}
+\end{equation*}\]</span>のように昇順に並べ替えた際に中央の位置にくる値を<strong>メディアン</strong>もしくは<strong>中央値</strong>と呼ぶ．<span class="math inline">\(n\)</span>が奇数の場合メディアンは<span class="math inline">\(X_{((n+1)/2)}\)</span>であり，<span class="math inline">\(n\)</span>が偶数の場合は<span class="math inline">\((X_{(n/2)}+X_{(n/2+1)})/2\)</span>である．メディアンは関数<code>median()</code>で計算できる.</p>
+<p>メディアンは平均と同様データを代表する値だと考えられるが，平均と比較して，計算結果がデータに含まれる異常な値( <strong>外れ値</strong>と呼ばれる)の影響を受けにくい．</p>
+<p>メディアンの一般化として，<span class="math inline">\(\alpha\in[0,1]\)</span>に対して，その点以下のデータの個数が全体の<span class="math inline">\(100\alpha\)</span>%になるような点を<strong><span class="math inline">\(100\alpha\)</span>%分位点</strong>と呼ぶ．特に25%分位点および75%分位点をそれぞれ<strong>第1四分位点</strong>，<strong>第3四分位点</strong>と呼ぶ．<strong>第2四分位点</strong>は50%分位点となるが，これはメディアンのことである．ベクトル<code>x</code>の100 <code>alpha</code> %分位点は<code>quantile(x，alpha)</code>で計算できる．分位点は一意的には定まらず，いくつかの計算方式があるので，詳しくは<code>help(quantile)</code>を参照してほしい．</p>
+<p><strong>Rscript</strong> <code>summary-order.r</code></p>
+<p>順序に基づく統計量の計算</p>
+<p>気候データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>myData <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>                          <span class="at">fileEncoding=</span><span class="st">"utf8"</span>), </span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">select=</span><span class="fu">c</span>(気温,降水量,日射量,風速))</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> myData<span class="sc">$</span>気温 </span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(x) <span class="co"># 平均</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 16.83973</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(x) <span class="co"># メディアン</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 17.7</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(x) <span class="co"># 最小・最大値および四分位点 </span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> 0%  25%  50%  75% 100% 
+0.0  9.5 17.7 22.8 32.2 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(x, <span class="fl">0.5</span>) <span class="co"># メディアンと同じ</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> 50% 
+17.7 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(x, <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.75</span>)) <span class="co"># 第1四および第3四分位点</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>25%  75% 
+9.5 22.8 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fivenum</span>(x) <span class="co"># 五数要約 (quantile(x)と同様，表示が異なる)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1]  0.0  9.5 17.7 22.8 32.2</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(x) <span class="co"># 五数要約に平均を加えて集約</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+0.00    9.50   17.70   16.84   22.80   32.20 </code></pre>
+<p>分位点の計算方式の違いのため quantileの結果と多少異なる</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> <span class="fu">c</span>(x, <span class="dv">1000</span>) <span class="co"># データに外れ値を加えてる</span></span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(y) <span class="co"># mean(x)と大きく異なる(外れ値に鋭敏)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 19.52596</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">median</span>(y) <span class="co"># median(x)とあまり変わらない(外れ値に頑健)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 17.7</code></pre>
+<p>データフレームに対しても同様の計算が可能</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(myData) <span class="co"># 全ての五数要約と平均を計算</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>     気温           降水量          日射量     
+Min.   : 0.00   Min.   : 0.00   Min.   : 0.92  
+1st Qu.: 9.50   1st Qu.: 0.00   1st Qu.: 8.08  
+Median :17.70   Median : 0.00   Median :12.89  
+Mean   :16.84   Mean   : 3.96   Mean   :13.93  
+3rd Qu.:22.80   3rd Qu.: 1.50   3rd Qu.:19.84  
+Max.   :32.20   Max.   :58.00   Max.   :29.70  
+     風速      
+Min.   :1.200  
+1st Qu.:2.200  
+Median :2.700  
+Mean   :2.955  
+3rd Qu.:3.400  
+Max.   :7.400  </code></pre>
+<p>確率分布に対しても分位点が定義され，推定や検定において重要な役割を果たす．<span class="math inline">\(0&lt;\alpha&lt;1\)</span>とする．連続分布の<strong><span class="math inline">\(100\alpha\)</span>%分位点</strong>は，その分布に従う確率変数を<span class="math inline">\(X\)</span>としたとき，不等式<span class="math display">\[\begin{equation*}
+\mathrm{Pr}(X\leq x)\geq\alpha
+\end{equation*}\]</span>を満たす実数<span class="math inline">\(x\)</span>のうち最小のものとして定義される. {より一般に，確率分布の<span class="math inline">\(100\alpha\)</span>%分位点は，その分布に従う確率変数を<span class="math inline">\(X\)</span>としたとき，不等式<span class="math display">\[\begin{equation*}
+\mathrm{Pr}(X\leq x)\geq\alpha
+\end{equation*}\]</span>を満たす実数<span class="math inline">\(x\)</span>の下限として定義される(そのような実数が存在しない場合は<span class="math inline">\(\infty\)</span>とする).} そのような実数は常に存在し，それを<span class="math inline">\(q_\alpha\)</span>とすると, <span class="math display">\[\begin{equation*}
+\mathrm{Pr}(X\leq q_\alpha)=\alpha
+\end{equation*}\]</span> が成り立つ．<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>が独立同分布な確率変数の列のとき，<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>の<span class="math inline">\(100\alpha\)</span>%分位点は<span class="math inline">\(n\to\infty\)</span>のとき<span class="math inline">\(X_i\)</span>の従う分布の<span class="math inline">\(100\alpha\)</span>%分位点の一致推定量となることが知られている．</p>
+<p>確率分布の分位点は，その分布の省略形が<code>xxx</code>の場合(6.2.2節参照)，関数<code>qxxx()</code>で計算できる．例えば，平均<code>mu</code>，標準偏差<code>sigma</code>の正規分布の100 <code>alpha</code> %分位点は,</p>
+<pre><code>qnorm(alpha, mean=mu, sd=sigma)  </code></pre>
+<p>計算できる．</p>
+<p><strong>Rscript</strong> <code>summary-quantile.r</code></p>
+<p>分位点の性質</p>
+<p>データから計算された分位点が</p>
+<p>確率分布の分位点の一致推定量となることの確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">12345</span>) <span class="co"># 乱数のシード値を指定</span></span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">1000</span>) <span class="co"># 標準正規乱数を1000個発生</span></span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>) <span class="co"># 計算する分位点の位置</span></span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(x, <span class="at">probs=</span>alpha) <span class="co"># データの分位点 (推定値)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>        25%         50%         75% 
+-0.59597347  0.04621674  0.68856728 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qnorm</span>(alpha) <span class="co"># 確率分布の分位点(理論値)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] -0.6744898  0.0000000  0.6744898</code></pre>
+<p>順序に基づいてデータのばらつきを測るための記述統計量もいくつか存在する．そのようなものとして，最大値と最小値の差である<strong>範囲</strong>がある．範囲は外れ値の影響を大きく受けるので，第3四分位点と第1四分位点の差である<strong>四分位範囲</strong>もよく使われる．また，データ<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>のメディアンを<span class="math inline">\(m\)</span>としたとき，<span class="math inline">\(|X_1-m|,|X_2-m|,\dotsc,|X_n-m|\)</span>のメディアンを<strong>メディアン絶対偏差</strong>と呼ぶ．</p>
+<p><strong>Rscript</strong> <code>summary-range.r</code></p>
+<p>範囲に関する統計量</p>
+<p>気候データによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>myData <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>                          <span class="at">fileEncoding=</span><span class="st">"utf8"</span>), </span>
+<span id="cb68-3"><a href="#cb68-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">select=</span><span class="fu">c</span>(気温,降水量,日射量,風速))</span>
+<span id="cb68-4"><a href="#cb68-4" aria-hidden="true" tabindex="-1"></a><span class="fu">range</span>(myData<span class="sc">$</span>気温) <span class="co"># 最小値と最大値を計算</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1]  0.0 32.2</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a><span class="fu">diff</span>(<span class="fu">range</span>(myData<span class="sc">$</span>気温)) <span class="co"># 範囲を計算</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] 32.2</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb72"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(myData,<span class="dv">2</span>,<span class="cf">function</span>(x)<span class="fu">diff</span>(<span class="fu">range</span>(x))) <span class="co"># 範囲</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> 気温 降水量 日射量   風速 
+32.20  58.00  28.78   6.20 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb74"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(myData,<span class="dv">2</span>,<span class="st">"IQR"</span>) <span class="co"># 四分位範囲</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> 気温 降水量 日射量   風速 
+13.30   1.50  11.76   1.20 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb76"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(myData,<span class="dv">2</span>,<span class="st">"mad"</span>, <span class="at">constant=</span><span class="dv">1</span>) <span class="co"># メディアン絶対偏差</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>気温 降水量 日射量   風速 
+6.10   0.00   5.92   0.60 </code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb78"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(myData,<span class="dv">2</span>,<span class="st">"sd"</span>) <span class="co"># 標準偏差</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    気温   降水量   日射量     風速 
+8.277225 9.991435 7.386928 1.067842 </code></pre>
+<div id="exr-part2-chap03-3" class="exercise theorem">
+<p><span class="theorem-title"><strong>演習 8.3</strong></span> 順序に基づく記述統計量について調べてみよう．</p>
+<ol type="1">
+<li>正規乱数から計算された四分位範囲・メディアン絶対偏差と標準偏差の間の関係を調べてみよ.</li>
+<li>順序に基づいて複数のデータの間の関係性を要約するための記述統計量について調べてみよ．</li>
+</ol>
+</div>
+</section>
+<section id="頻度に基づく統計量" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="頻度に基づく統計量"><span class="header-section-number">8.3</span> 頻度に基づく統計量</h2>
+<p>データの中で最も頻度が高く現れる値を，<strong>モード</strong>もしくは<strong>最頻値</strong>と呼ぶ．モードはデータが有限個の値を取る場合に特に有効であるが，データが連続で無限に多くの値を取ることができる場合には注意が必要である．連続なデータの場合でも有限個の観測データに対してモードは定義できるが，偶々観測値として現れた値なので，その意味はよく考えなくてはならない．必要に応じて，例えば区分的に集計するなどの工夫をすることもある．</p>
+<p><strong>Rscript</strong> <code>summary-mode.r</code></p>
+<p>最頻値の計算</p>
+<p>モードを計算する関数の作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb80"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>myMode <span class="ot">&lt;-</span> <span class="cf">function</span>(x){ <span class="co"># 注意:"mode"という関数は既にある</span></span>
+<span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">names</span>(<span class="fu">which.max</span>(<span class="fu">table</span>(x))))</span>
+<span id="cb80-3"><a href="#cb80-3" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>シミュレーションによる例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb81"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a href="#cb81-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123456</span>) <span class="co"># 乱数のシード値を指定</span></span>
+<span id="cb81-2"><a href="#cb81-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rpois</span>(<span class="dv">1000</span>, <span class="at">lambda =</span> <span class="dv">5</span>) <span class="co"># 強度5のPoisson乱数</span></span>
+<span id="cb81-3"><a href="#cb81-3" aria-hidden="true" tabindex="-1"></a><span class="fu">myMode</span>(x) <span class="co"># モードの計算</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "5"</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb83"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a href="#cb83-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(x)  <span class="co"># 度数分布表の確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>x
+  0   1   2   3   4   5   6   7   8   9  10  11  12  13 
+  8  37  83 142 173 179 142 107  76  31  12   7   2   1 </code></pre>
+<p>モードは数値以外のデータ(質的データ)にも適用可能</p>
+<p>気象データの風に関するデータを例として使用</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb85"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href="#cb85-1" aria-hidden="true" tabindex="-1"></a>myData <span class="ot">&lt;-</span> <span class="fu">subset</span>(<span class="fu">read.csv</span>(<span class="st">"data/tokyo_weather.csv"</span>,</span>
+<span id="cb85-2"><a href="#cb85-2" aria-hidden="true" tabindex="-1"></a>                          <span class="at">fileEncoding=</span><span class="st">"utf8"</span>), </span>
+<span id="cb85-3"><a href="#cb85-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">select=</span><span class="fu">c</span>(風速,最多風向))</span>
+<span id="cb85-4"><a href="#cb85-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(myData)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  風速 最多風向
+1  2.7   北北西
+2  3.2     北西
+3  5.2     北西
+4  2.8   北北西
+5  1.8       北
+6  1.9     北西</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb87"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a href="#cb87-1" aria-hidden="true" tabindex="-1"></a><span class="fu">myMode</span>(myData<span class="sc">$</span>最多風向) <span class="co"># モードの計算</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "北北西"</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb89"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb89-1"><a href="#cb89-1" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(myData<span class="sc">$</span>最多風向)  <span class="co"># 度数分布表の確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>西北西     東 東南東 東北東     南   南西   南東 南南西 
+     5      2      3     11     71      2     18     20 
+南南東     北   北西   北東 北北西 北北東 
+    43     13     51     20     88     18 </code></pre>
+<p>modeest package を使うことも可能</p>
+<p>modeest::mfv 離散データ</p>
+<p>modeest::mlv 連続データ</p>
+</section>
+<section id="補遺" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="補遺"><span class="header-section-number">8.4</span> 補遺</h2>
+<section id="参考文献" class="level3" data-number="8.4.1">
+<h3 data-number="8.4.1" class="anchored" data-anchor-id="参考文献"><span class="header-section-number">8.4.1</span> 参考文献</h3>
+<ul>
+<li>東京大学教養学部統計学教室 (1991)．統計学入門．東京大学出版会．</li>
+<li>吉田朋広 (2006)．数理統計学．朝倉書店．</li>
+</ul>
+
+
+</section>
+</section>
+
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./part2_chap02.html" class="pagination-link" aria-label="確率分布">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">確率分布</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./part2_chap04.html" class="pagination-link" aria-label="推定">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">推定</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
