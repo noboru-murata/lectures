@@ -35,6 +35,7 @@ lectures/
 │       ├── code/                 lectureNN.R，practiceNN.qmd，practiceNN.html (講義による)
 │       ├── zips/                 データ (data.zip など)
 │       └── org/                  原本 (org．出すときだけ)
+│   └── books/<本の ID>/          講義ノートの本 (quarto book の web 版と PDF．本の make publish が書く．8)
 └── docs/                         hugo が組んだもの (GitHub Pages)．手で直さない
 ```
 
@@ -51,6 +52,7 @@ lectures/
 | 回の頁 | `…/lectures/<公開 ID>/lectureNN/` (スライドの埋め込み，回の資料，前後の回) |
 | 記事の頁 | `…/lectures/<公開 ID>/<名前>/` (手で書いた頁) |
 | 資料 | `…/lectures/<公開 ID>/slides/lectureNN.html` など (static/ の並びのまま) |
+| 講義ノートの本 | `…/lectures/books/<本の ID>/` (web 版)，`…/books/<本の ID>/<本>.pdf` (本の頁は作らない．8) |
 
 - 講義の頁・回の頁・記事の頁は同じ形: 上に講義の題 (下に講義の色の帯)，左に「概要・第N講 (題)・記事」の並び，右に中身
   (今の講義のサイトのテーマ docter の形．2026-12-06 ユーザー)．狭い画面では左の並びが上に回の札として並ぶ．一覧の頁は講義を色の印つきで並べる．
@@ -74,7 +76,7 @@ lectures/
 ```yaml
 title: 統計データ解析I
 subtitle: R による統計データの解析
-kind: course                  # course (講義) / book (講義の書籍)．一覧の見出しを分ける
+kind: course                  # course (講義)．講義ノートの本は static/books/ (8)
 color: "#8c0324"              # 講義の色 (頁の上の帯，左の並びの選んだ回の印，一覧の印)．講義ごとに違う色にする
 # color_text: "#8a5200"       # 明るい color のとき，文字 (リンク・資料の札) 用の濃い色 (白地とのコントラスト 4.5 以上)．無ければ color を暗くした色
 term: 2026 年度 春学期         # 任意．一覧に出す
@@ -88,6 +90,7 @@ publish:
   notes: false                # 発表者ノートは公開しない
   figures_cleared: true       # 他人の図・データの扱いを確かめてから true
 session_label: "第%d講"        # 回の呼び名 (printf の形．既定 "第%d回")
+books: [probability, statistics]  # 講義ノートの本 (8) の ID．講義の頁の「資料」に web 版と PDF へのリンクが出る
 items:                        # 講義全体の資料．path は static/<公開 ID>/ から見た相対パス
   - {kind: data, path: zips/data.zip, label: データ (zip)}
 sessions:                     # 回の並び
@@ -141,3 +144,22 @@ include _quarto/mk/publish.mk
 
 - 資料: CC BY-NC 4.0 (`LICENSE`)．コード (R のスクリプト，qmd のコード，html の中のスクリプト): MIT (`LICENSE-CODE`)．
 - 講義ごとに変えるときは meta.yml の `license` に書く．
+
+## 8. 講義ノートの本 (2026-12-07)
+
+講義ノートの本 (lecture_notes/textbooks/<本>/ の quarto book) は `static/books/<本の ID>/` に置く．本の頁は作らない．
+
+- **ユーザーの決定**: 講義の一覧の下に見出し「講義ノート」で本を並べ，それぞれの web 版と PDF にリンクする．
+  講義の頁の「資料」からも，その講義の meta.yml の `books: [<本の ID> ...]` の本へリンクする．
+  4 冊とも図は自作 (figures_cleared: true でよい)．今は講義していない本も出す．
+- 本の ID: `probability`，`statistics`，`multivariate-analysis`，`signal-processing` (フォルダ名の _ を - に．講義の公開 ID と同じ名前でも books/ の下なのでぶつからない)．
+- 本の側: 本の Makefile (または textbooks/_common/book.mk) で `include $(OXQ)/_quarto/mk/book-publish.mk`．本のフォルダに `publish.yml`:
+  ```yaml
+  figures_cleared: true   # 要る (無いと検査で止まる)
+  order: 1                # 一覧の並び (小さい順．無ければ ID の順)
+  # license: CC-BY-NC-4.0 (既定) / abstract: 一覧の紹介 / color / color_text
+  ```
+  題・副題・著者は `book-meta.yaml` から．`_publish/` (検査の場所) は git の対象外にする．
+- 手順: 本のフォルダで `make` (web 版と PDF を一度に) → `make publish` (`_build/_book/` を写し，`meta.yml` を作って検査し，
+  `static/books/<本の ID>/` に写して hugo) → lectures で `git status` と `git diff` を見て commit．push はユーザー．
+- 公開側の `static/books/<本の ID>/meta.yml` は `oxq-book-meta.py` が作る (手で書かない．items は web 版 `index.html` と PDF)．
