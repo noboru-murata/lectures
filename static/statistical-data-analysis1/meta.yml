@@ -13,22 +13,15 @@ publish:
   notes: false
   figures_cleared: true
 session_label: 第%d講
+books:
+- statistical-data-analysis
 items:
-- kind: report-pdf
-  path: pdfs/note1.pdf
-  label: 講義資料 R の基礎編 (PDF)
 - kind: data
   path: zips/script1.zip
   label: R の基礎編のスクリプトとデータ (zip)
-- kind: report-pdf
-  path: pdfs/note2.pdf
-  label: 講義資料 確率と統計編 (PDF)
 - kind: data
   path: zips/script2.zip
   label: 確率と統計編のスクリプトとデータ (zip)
-- kind: report-pdf
-  path: pdfs/note3.pdf
-  label: 講義資料 多変量解析編 (PDF．統計データ解析II で使う)
 - kind: data
   path: zips/script3.zip
   label: 多変量解析編のスクリプトとデータ (zip)
