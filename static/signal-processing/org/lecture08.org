@@ -1,0 +1,642 @@
+#+TITLE: 線形フィルタ
+#+SUBTITLE: 信号処理 - 第8講
+#+AUTHOR: 村田 昇
+#+EMAIL: noboru.murata@gmail.com
+#+DATE:
+#+STARTUP: hidestars content indent
+# Time-stamp: <2026-06-19 10:42:45 mura>
+:QUARTO:
+#+SETUPFILE: _quarto/org/lecture.org
+# C-c C-x C-v でinlineを切り替え
+# <m C-i でlatex block (math env用)
+# C-c '
+:END:
+
+* COMMENT メモ
+- 校正に関して記述
+  
+
+* 前回のおさらい
+** Fourier 級数展開
+- 定理
+   #+begin_callout-important
+   \(f\in L^{2}(-\pi,\pi)\) 
+   は
+   以下のように
+   Fourier級数展開
+   される．
+   \begin{align}
+     f(x)
+     &=\sum_{n=-\infty}^{\infty}\langle f,\phi_{n}\rangle\phi_{n}(x)\\
+     &\phi_{n}(x)=\frac{1}{\sqrt{2\pi}}e^{inx},\;n=0,\pm1,\pm2,\dotsc
+   \end{align}
+   内積は \(f,g\in L^{2}(-\pi,\pi)\) に対して
+   以下で定義する．
+   \begin{equation}
+     \langle f,g\rangle
+     =\int_{-\pi}^{\pi}f(x)\overline{g(x)}dx
+   \end{equation}
+   #+end_callout-important
+
+** Fourier 変換と反転公式
+- 定義
+   #+begin_callout-note
+   \(\mathbb{R}\)
+   上の関数
+   \(f\)
+   に対して
+   \begin{align}
+     \hat{f}(\omega)
+     &=\frac{1}{\sqrt{2\pi}}
+       \int_{-\infty}^{\infty}f(x)e^{-i\omega x}dx
+     &\text{(Fourier変換)}\\
+     f(x)
+     &=\frac{1}{\sqrt{2\pi}}
+       \int_{-\infty}^{\infty}\hat{f}(\omega)e^{i\omega x}d\omega
+     &\text{(逆Fourier変換)}
+   \end{align}
+   で定義する．
+   #+end_callout-note
+
+** Parseval の定理
+- 定理
+   #+begin_callout-important
+   関数  \(f,g\) は \(f,g \in L^{1}(\mathbb{R})\cap L^{2}(\mathbb{R})\) とする．
+   このとき以下の関係が成り立つ．
+   \begin{equation}
+     \int_{-\infty}^{\infty}f(x)\overline{g(x)}dx
+     =
+     \int_{-\infty}^{\infty}\hat{f}(\omega)\overline{\hat{g}(\omega)}d\omega
+   \end{equation}
+   \begin{equation}
+     \langle f,g\rangle
+     =
+     \langle \hat{f},\hat{g}\rangle
+   \end{equation}
+   #+end_callout-important
+
+** Plancherel の定理
+- 定理
+   #+begin_callout-important
+   関数 \(f\) は \(f \in L^{1}(\mathbb{R})\cap L^{2}(\mathbb{R})\) とする．
+   このとき以下の関係が成り立つ．
+   \begin{equation}
+     \int_{-\infty}^{\infty}|f(x)|^{2}dx
+     =
+     \int_{-\infty}^{\infty}|\hat{f}(\omega)|^{2}d\omega
+   \end{equation}
+   \begin{equation}
+     \|f\|_{L^{2}}
+     =
+     \|\hat{f}\|_{L^{2}}
+   \end{equation}
+   #+end_callout-important
+
+** Riemann-Lebesgue の補題
+- 定理
+   #+begin_callout-important
+   関数 \(f\in L^{1}(\mathbb{R})\) は滑らかで
+   \(f'\in L^{1}(\mathbb{R})\) とする．
+   このとき以下の性質をもつ．
+   \begin{equation}
+     \lim_{|\omega|\to\infty}\hat{f}(\omega)=0
+   \end{equation}
+   #+end_callout-important
+
+** 演算との関係
+| 関数                           | Fourier変換                                      |
+|--------------------------------+--------------------------------------------------|
+| \(f'(x)\) (微分)               | \(i\omega\hat{f}(\omega)\)                       |
+| \(f^{(k)}(x)\) (k階微分)       | \((i\omega)^{k}\hat{f}(\omega)\)                 |
+| \(f*g(x)\) (畳み込み)          | \(\sqrt{2\pi}\hat{f}(\omega)\hat{g}(\omega)\)    |
+| \(T_{a}f(x)=f(x-a)\) (移動)    | \(e^{-ia\omega}\hat{f}(\omega)\)                 |
+| \(D_{b}f(x)=f(bx)\) (拡大縮小) | \({1}/{b}\cdot\hat{f}\left({\omega}/{b}\right)\) |
+   
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** 練習問題
+- 関数
+   \begin{equation}
+     f(x)=\frac{1}{x-ia}\;(a>0)        
+   \end{equation}
+   の Fourier 変換を求めよ．
+   - Fourier 変換と逆 Fourier 変換の関係を利用
+   - *複素積分を利用 (Cauchy の積分定理・留数定理)*
+
+** 解答例                                                                :answer:
+# - 以下の Fourier 変換を利用 (先週計算した)
+#   #+begin_quote
+#     \begin{align}
+#       g(x)
+#       &=e^{- a x}\Xi_{(0,\infty)}(x)\;(a>0)\\
+#       \hat{g}(\omega)
+#       &=\frac{1}{\sqrt{2\pi}(a+i\omega)}\\
+#       &=\frac{-i}{\sqrt{2\pi}(\omega-ia)}
+#     \end{align}
+#   #+end_quote
+# - 関数 \(f\) は \(\hat{g}\) で表される
+#   #+begin_quote
+#     \begin{equation}
+#       f(x)
+#       =i\sqrt{2\pi}\hat{g}(x)
+#     \end{equation}
+#   #+end_src
+#   #+end_quote
+# #+reveal: split
+# - Fourier 変換と逆 Fourier 変換の関係
+#   #+begin_quote
+#     \begin{equation}
+#       \mathcal{F}[f](-\omega)
+#       =\mathcal{F}^{-1}[f](\omega)
+#     \end{equation}
+#   #+end_quote
+# - 整理すると
+#   #+begin_quote
+#     \begin{align}
+#       \mathcal{F}[f](\omega)
+#       &=i\sqrt{2\pi}\mathcal{F}[\hat{g}](\omega)\\
+#       &=i\sqrt{2\pi}\mathcal{F}^{-1}[\hat{g}](-\omega)\\
+#       &=i\sqrt{2\pi}e^{-a (-\omega)}\Xi_{(0,\infty)}(-\omega)\\
+#       &=i\sqrt{2\pi}e^{a\omega}\Xi_{(-\infty,0)}(\omega)
+#     \end{align}
+#   #+end_quote
+# #+reveal: split
+- Cauchy の積分定理 \\
+   \(f\) を正則関数とするとき以下が成り立つ
+   \begin{equation}
+     \oint f(z)dz = 0
+   \end{equation}
+- Cauchy の積分公式 (第2定理) \\
+   \(f\) を正則関数とするとき以下が成り立つ
+   \begin{equation}
+     f(c)
+     =\frac{1}{2\pi i}\oint \frac{f(z)}{z-c}dz
+   \end{equation}
+
+-----
+
+- 留数定理 \\
+   積分路が孤立特異点 \(c\) を含むとき以下が成り立つ
+   \begin{equation}
+     \mathrm{Res}_{z=c}f(z)
+     =\frac{1}{2\pi i}\oint f(z)dz
+   \end{equation}
+- 留数計算 \\
+  孤立特異点が1位の極なら以下で計算できる
+  \begin{equation}
+    \mathrm{Res}_{z=c}f(z)
+    =
+    \lim_{z\to c}(z-c)f(z)
+  \end{equation}
+
+-----
+
+- 以下の Fourier 変換を求める
+  \begin{equation}
+    \mathcal{F}[f](\omega)
+    =\frac{1}{\sqrt{2\pi}}\int\frac{1}{x-ia}e^{-i\omega x}dx
+  \end{equation}
+- 被積分関数を以下で定義
+  \begin{equation}
+    g(z)=\frac{e^{-i\omega z}}{\sqrt{2\pi}(z-ia)}
+  \end{equation}
+
+-----
+
+- 積分路 \\
+  \(\omega<0\) のとき積分路を \(ia\) を含む \(x\) 軸と上半平面で考える
+
+  \(\omega>0\) のとき積分路は \(x\) 軸と下半平面で考える
+  -  \(e^{-i\omega z},\;(\omega<0)\) が上半平面でどうなるか考えよ
+  -  \(e^{-i\omega z},\;(\omega>0)\) が下半平面でどうなるか考えよ
+  \begin{equation}
+    \oint g(z)dz
+    =
+    \int_{-\infty}^{\infty} g(x)dx +\text{(積分に寄与しない)}
+    =\mathcal{F}[f](\omega)
+  \end{equation}
+
+*** \(\omega<0\) のとき積分路を \(ia\) を含む \(x\) 軸と上半平面で考える
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/contour_integral1.png]]
+
+*** 解答例
+
+- 留数
+  \begin{equation}
+    Res_{z=ia}g(z)
+    =\lim_{z=ia}(z-ia)g(z)=\frac{e^{a\omega}}{\sqrt{2\pi}}
+  \end{equation}
+- 整理すると
+  \begin{align}
+    \mathcal{F}[f](\omega)
+    &= 2\pi i Res_{z=ia}g(z)\\
+    &=
+      \begin{cases}
+        i\sqrt{2\pi}e^{a\omega}, & \omega<0\\
+        0, & \omega>0
+      \end{cases}
+  \end{align}
+
+** 練習問題
+- 以下の関数の Fourier 変換を求めよ．
+   \begin{equation}
+     \frac{1}{x+ia}\;(a>0)
+   \end{equation}
+   \begin{equation}
+     \frac{a}{x^{2}+a^{2}}\;(a>0)
+   \end{equation}
+   \begin{equation}
+     \left(\frac{\sin(x)}{x}\right)^{2}
+   \end{equation}
+
+   # #+begin_quote
+   #   \begin{align}
+   #     &\frac{1}{x+ia}\;(a>0) \\       
+   #     &\frac{a}{x^{2}+a^{2}}\;(a>0) \\
+   #     & \left(\frac{\sin(x)}{x}\right)^{2}
+   #   \end{align}
+   # #+end_quote
+
+** 解答例                                                                :answer:
+- 以下の関係を利用すればよい
+   \begin{align}
+     \frac{1}{x+ia}
+     &=-i\sqrt{2\pi}\hat{g}(-x)\\
+     \frac{a}{x^{2}+a^{2}}
+     &=\frac{a}{(x-ia)(x+ia)}\\
+     &=\frac{1}{2i}\left(\frac{1}{x-ia}-\frac{1}{x+ia}\right)
+   \end{align}
+
+-----
+
+- 積の Fourier 変換は畳み込みを利用すればよい
+   \begin{equation}
+     \mathcal{F}[f{*}f](\alpha)
+     =\sqrt{2\pi}\cdot\hat{f}(\alpha)^{2}
+   \end{equation}
+   \begin{equation}
+     \mathcal{F}[\Xi_{(-1,1)}](\alpha)
+     =
+     \sqrt{\frac{2}{\pi}}\frac{\sin(\alpha)}{\alpha}
+     =\sqrt{\frac{2}{\pi}}\hat{f}(\alpha)
+   \end{equation}
+   \begin{align}
+     \mathcal{F}[\hat{f}^{2}](\omega)
+     &=
+       \mathcal{F}^{-1}[\hat{f}^{2}](-\omega)
+       =\frac{1}{\sqrt{2\pi}}f{*}f(-\omega)\\
+     &=\frac{1}{\sqrt{2\pi}}
+       \sqrt{\frac{\pi}{2}}^{2}\Xi_{(-1,1)}{*}\Xi_{(-1,1)}(-\omega)\\
+     &=\sqrt{\frac{\pi}{8}}\Xi_{(-1,1)}{*}\Xi_{(-1,1)}(\omega)
+   \end{align}
+
+** Fourier 変換の例
+| 関数                                         | Fourier変換                                         |
+|----------------------------------------------+-----------------------------------------------------|
+| \(\Xi_{(-1,1)}(x),\;x\in\mathbb{R}\)           | \(\sqrt{\frac{2}{\pi}}\frac{\sin\omega}{\omega}\)     |
+| \(e^{-ax^{2}},\;x\in\mathbb{R}\)               | \(\frac{1}{\sqrt{2a}}e^{-\omega^{2}/4a}\)             |
+| \(\frac{1}{x-ia},\;x\in\mathbb{R},a>0\)        | \(\sqrt{2\pi}ie^{a\omega}\Xi_{(-\infty,0)}(\omega)\)  |
+| \(\frac{1}{x+ia},\;x\in\mathbb{R},a>0\)        | \(-\sqrt{2\pi}ie^{-a\omega}\Xi_{(0,\infty)}(\omega)\) |
+| \(\frac{a}{x^{2}+a^{2}},\;x\in\mathbb{R},a>0\) | \(\sqrt{\frac{\pi}{2}}e^{-a\vert\omega\vert}\)                   |
+     
+
+* 線形時不変フィルタ
+** 注意
+- 以降，音声や音楽などの時系列信号を扱う
+- 時間 \(t\) を明示的に表すために
+   \begin{equation}
+     f(t),\,g(t),\,h(t)
+   \end{equation}
+   のように書く
+
+** フィルタ
+*** 定義
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_callout-note
+入力 \(f(t)\) を変換して出力 \(g(t)\) を生成する機構
+#+end_callout-note
+
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/filter1.png]]
+
+** フィルタの例
+- エレキギターのエフェクター (effects unit, pedal)
+   #+begin_callout-tip
+   - 歪み : オーバードライブ / ディストーション / ファズ
+   - モジュレーション : コーラス / フランジャー / トレモロ
+   - 空間系 : リバーブ / ディレイ
+   - フィルタ : ワウ / ピッチシフター / ワーミー
+   - その他 :  イコライザー / コンプレッサー / ノイズゲート
+   #+end_callout-tip
+
+** 参考
+https://www.watercoursestudio.com/a-primer-on-guitar-effects/
+
+** フィルタ
+- 関数 \(f(t)\) を関数 \(g(t)\) に変換する
+- 関数に作用する作用素(演算子)
+- いろいろな機能が有り得る
+- 以降では理論的に扱い易い性質を想定
+
+** 線形性
+*** 定義
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_callout-note
+2つの入出力関係を考えたとき，
+入力の線形結合がそのまま出力に反映される性質
+#+end_callout-note
+
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/filter2.png]]
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/filter3.png]]
+
+** 線形フィルタ
+- 線形性を持つフィルタ
+- 入力の分解表現 \\
+   入力信号 \(f(t)\) を基底関数 \(\phi_{n}(t)\) を用いて分解
+   \begin{equation}
+     f(t)=\sum_{n}a_{n}\phi_{n}(t)
+   \end{equation}
+- フィルタによる基底関数の変換
+
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/filter4.png]]
+
+-----
+
+- 出力の分解表現 \\
+   出力信号 \(g(t)\) は変換された基底関数 \(\psi_{n}(t)\) の合成
+   \begin{equation}
+     g(t)=\sum_{n}a_{n}\psi_{n}(t)
+   \end{equation}
+- 入出力の基底の変換にだけ着目すれば十分
+
+** 非線形フィルタ
+- 信号の変換において非線形作用を持つフィルタ
+- 多くのフィルタは線形性を持っている
+- 線形でない例 (エフェクタ)
+   #+begin_callout-tip
+   - ディストーション
+   - オーバードライブ
+   入力信号の振幅の大きさによって歪みが生じる
+   #+end_callout-tip
+- 非線形フィルタでは出力から入力を再現することが難しい
+
+** 時不変性
+*** 定義
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_callout-note
+入力の時刻が \(s\) ずれた場合，出力も \(s\) だけずれる性質
+#+end_callout-note
+- 時間が経過してもフィルタの性質は変わらない
+
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/filter5.png]]
+
+
+* フィルタの数学的表現
+** 信号の近似
+- 信号 \(f(t)\) の階段関数近似
+   \begin{equation}
+     f_{\tau}(t)=\sum_{n} a_{n}\Delta(t{-}t_{n})
+   \end{equation}
+- 階段関数の基底 \\
+   \(\Delta(t)\) は
+   区間 \((0,\tau)\) で高さ1となる単一の矩形波で，
+   時間 \(t_{n}=n\tau\) だけシフトした矩形波の集合
+   \begin{equation}
+     \Delta(t{-}t_{n})=\Delta(t{-}n\tau),\quad
+     (n\text{ は整数})
+   \end{equation}
+
+*** 信号の近似
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+- 矩形波(基底関数)の変換 \\
+   矩形波 \(\Delta(t)\) はフィルタによって
+   \(H(t)\) に変換される．
+
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/filter6.png]]
+
+*** 信号の近似
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+- 時不変性 \\
+   矩形波 \(\Delta\) を平行移動したものは
+   フィルタの時不変性により \(H\) を平行移動したものとなる．
+
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/filter7.png]]
+
+*** 信号の近似
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+- 線形性 \\
+   フィルタの線形性から入力を定数倍すると
+   出力も定数倍される．
+  
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/filter8.png]]
+
+*** 信号の近似
+
+- 階段関数の変換 \\
+   階段関数 
+   \begin{equation}
+     f_{\tau}(t)=\sum_{n}a_{n}\Delta(t{-}t_{n})
+   \end{equation}
+   はフィルタにより \(H\) の線形和である
+   \begin{equation}
+     g_{\tau}(t)=\sum_{n}a_{n}H(t{-}t_{n})
+   \end{equation}
+   に変換される．
+
+** 積分による表現
+- 階段関数の係数 \\
+   信号 \(f(t)\) の階段関数近似の係数は
+   \(a_{n}=f(t_{n})=f(n\tau)\) とすれば良い．
+   \begin{align}
+     f_{\tau}(t)&=\sum_{n}f(t_{n})\Delta(t{-}t_{n})
+                  =\sum_{n}f(n\tau)\Delta(t{-}n\tau)\\
+     g_{\tau}(t)&=\sum_{n}f(t_{n})H(t{-}t_{n})
+                  =\sum_{n}f(n\tau)H(t{-}n\tau)
+   \end{align}
+
+-----
+
+- 矩形波の極限 \\
+   関数 \(\Delta(t)\) は
+   区間 \((0,\tau)\) で高さ1となる単一の矩形波なので，
+   極限は以下のようになる．
+   \begin{equation}
+     \delta_{\tau}(t)=\Delta(t)/\tau
+     \xrightarrow{\tau\to0}\delta(t)\;(\text{デルタ関数})
+   \end{equation}
+
+-----
+
+- 階段関数の極限
+   \begin{align}
+     f_{\tau}(t)
+     &=\sum_{n}f(n\tau)\Delta(t{-}n\tau)/\tau\cdot\tau
+       \xrightarrow{\tau\to0}\int f(s)\delta(t{-}s)ds\\
+     g_{\tau}(t)
+     &=\sum_{n}f(n\tau)H(t{-}n\tau)/\tau\cdot\tau
+       \xrightarrow{\tau\to0}\int f(s)h(t{-}s)ds
+   \end{align}
+   \begin{equation}
+     H(t)/\tau
+     \xrightarrow{\tau\to0}h(t)
+   \end{equation}
+   -  \(n\tau=s\) とおいて区分求積法の原理を用いればよい
+
+-----
+
+- フィルタの積分表現
+   \begin{align}
+     f(t)&=\int f(s)\delta(t{-}s)ds\\
+     g(t)&=\int f(s)h(t{-}s)ds
+   \end{align}
+
+** インパルス応答
+- 変換された信号の表現(畳み込み積分)
+   \begin{equation}
+     g(t)=\int_{-\infty}^{\infty}f(s)h(t-s)ds
+   \end{equation}
+- 入力の表現
+   \begin{equation}
+     f(t)=\int_{-\infty}^{\infty}f(s)\delta(t-s)ds
+   \end{equation}
+   -  \(f(s)\) は時刻 \(s\) のインパルス \(\delta(t-s)\) の高さ
+
+-----
+
+- フィルタの表現
+   \begin{equation}
+     h(t)
+     =\int_{-\infty}^{\infty}\delta(s)h(t-s)ds
+     =\int_{-\infty}^{\infty}h(s)\delta(t-s)ds
+   \end{equation}
+   -  \(h(t)\) はフィルタに \(\delta(t)\) を入力した時の出力でもある
+   -  \(h(t)\) をフィルタの *インパルス応答* という
+
+** 因果的フィルタ
+- 音響信号などのフィルタのインパルス応答
+   \begin{equation}
+     h(t)=0\;(t<0)
+   \end{equation}
+   - 時刻0にインパルスが入力される前には何も出力がされない
+   - 時間を遡ることがないという意味で *因果的* という
+
+-----
+
+- 因果的フィルタの畳み込み
+   \begin{equation}
+     h(t-s)=0\;(t < s)
+   \end{equation}
+   時刻 \(t\) での出力は
+   時刻 \(t\) 以前での入力のみにより定まる
+   \begin{equation}
+     g(t)=\int_{-\infty}^{t}f(s)h(t-s)ds
+   \end{equation}
+
+** 非因果的フィルタ
+- 理想的なローパスフィルタ \\
+   (物理的な回路では作成することができない)
+- 画像処理に用いられるフィルタ \\
+   (画素の上下左右に因果律があるわけではない)
+- オフラインの信号処理 \\
+   (時間遅れを許容するデジタル信号処理)
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** 練習問題
+- 線形時不変フィルタの機能は
+   インパルス応答の畳み込み積分として表される．
+   \begin{equation}
+     g(t)
+     =\int_{-\infty}^{\infty}h(t-s)f(s)ds
+     = h{*}f(t)
+   \end{equation}
+   この関係を Fourier 変換を用いて表せ．
+
+** 解答例                                                                :answer:
+- 入力信号 \(f\) とインパルス応答 \(h\) のFourier 変換
+   \begin{align}
+     \hat{f}(\omega)
+     &=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}f(t)e^{-i\omega t}dt\\
+     \hat{h}(\omega)
+     &=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}h(t)e^{-i\omega t}dt
+   \end{align}
+
+-----
+
+- 出力信号 \(g\) のFourier 変換
+   \begin{align}
+     \hat{g}(\omega)
+     &=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}g(t)e^{-i\omega t}dt\\
+     &=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}
+       \left(\int_{-\infty}^{\infty}h(t-s)f(s)ds\right) e^{-i\omega t}dt\\
+     &=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}\int_{-\infty}^{\infty}
+       h(t-s)f(s)e^{-i\omega(t-s)}e^{-i\omega s}dtds\\
+     &=\sqrt{2\pi}
+       \cdot\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}h(t-s)e^{-i\omega(t-s)}dt\\
+     &\qquad\times\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}f(s)e^{-i\omega s}ds
+   \end{align}
+
+-----
+
+- 整理すると
+   \begin{equation}
+     \hat{g}(\omega)
+     =
+     \sqrt{2\pi}\cdot\hat{h}(\omega)\cdot\hat{f}(\omega)
+   \end{equation}
+- 時間 \(t\) に対して \(\omega\) は周波数に対応 \\
+   Fourier 変換した周波数領域で見ると
+   フィルタの機能は周波数毎の振幅と位相の変換として理解できる．
+
+
+* 今回のまとめ
+- 線形時不変フィルタ
+   - 線形性
+   - 時不変性
+   - 因果的フィルタ
+- フィルタの数学的表現
+   - 階段関数近似
+   - 重ね合わせの原理
+   - 畳み込み積分
+   - インパルス応答
+
+
+* Footnotes                                                          :ignore:

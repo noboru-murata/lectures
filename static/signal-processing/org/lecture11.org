@@ -1,0 +1,768 @@
+#+TITLE: 離散 Fourier 変換
+#+SUBTITLE: 信号処理 - 第11講
+#+AUTHOR: 村田 昇
+#+EMAIL: noboru.murata@gmail.com
+#+DATE:
+#+STARTUP: hidestars content indent
+# Time-stamp: <2026-07-02 17:56:47 mura>
+:QUARTO:
+#+SETUPFILE: _quarto/org/lecture.org
+# C-c C-x C-v でinlineを切り替え
+# <m C-i でlatex block (math env用)
+# C-c '
+:END:
+
+* COMMENT メモ
+- 校正に関して記述
+
+
+* Preamble                                                           :ignore:
+#+begin_src R
+  ### 第11講 資料
+#+end_src
+#+include: "preamble.R" src R
+#+begin_content-visible :when-format "pdf"
+#+begin_export latex
+\figfitboth
+\setlength{\figmaxheight}{0.42\textheight}
+\setlength{\figmaxwidth}{0.84\textwidth}
+#+end_export
+#+end_content-visible
+
+
+* 前回のおさらい
+** デジタル信号処理
+- 計算機で信号を扱うための方法論
+- 処理の流れ
+   - アナログ信号をデジタル信号に変換 (A/D変換)
+   - 計算機上でデジタル信号を処理
+   - デジタル信号をアナログ信号に変換 (D/A変換)
+
+** 標本化と量子化
+- デジタル信号に変換するための離散化
+   - 標本化 (sampling) : 時間の離散化
+   - 量子化 (quantization) : 数値の離散化
+
+** 標本化定理
+*** 定理
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_callout-important
+信号 \(f(t)\) が \(B\,[\mathrm{Hz}]\) 未満の周波数しか含んでいないなら，
+\(1/2B\,[s]\) ごとのサンプル点を用いて元の信号は完全に求められる．
+#+end_callout-important
+
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/sample_hold2.png]]
+
+** 標本化における用語
+- 1秒間に取るサンプル数 \(f_{s}\,[\mathrm{Hz}]\): \\
+   *サンプリング周波数*
+- 再構成に必要なサンプリング周波数の下限 \(2B\,[\mathrm{Hz}]\): \\
+   *Nyquist レート*
+- 信号に含まれる周波数の上限 \(B\,[\mathrm{Hz}]\): \\
+   *Nyquist 周波数*
+- /角周波数と周波数の関係に注意/
+
+** エイリアシング
+*** 折り返しによる雑音
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_callout
+\(4\pi B\)
+周期の関数
+\(\tilde{f}\)
+を構成する際に重なりが生じ，
+切り出した
+\((-2\pi B,2\pi B)\)
+領域を
+元に戻すことができない．
+#+end_callout
+
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/aliasing.png]]
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** COMMENT 練習問題
+- サンプリング周波数 \\
+   会話に必要な周波数帯域は \(300\,[\mathrm{Hz}]\) 以上 \(7\,[\mathrm{kHz}]\) 未満と言われている．
+   テレビ会議などでこの帯域を十分に伝達するために必要なサンプリング周波数はどのようになるか答えよ．
+
+** 解答例                                                                :answer:
+- 標本化定理によれば \(14\,[\mathrm{kHz}]\) 以上となる．
+
+** 練習問題
+- サンプリング周波数 \\
+   若年者は 
+   \(20\,[\mathrm{Hz}]\) から \(20\,[\mathrm{kHz}]\)
+   の範囲の音を聴き分けることができると言われている．
+   テレビ会議などでこの帯域を十分に伝達するために必要なサンプリング周波数はどのようになるか答えよ．
+
+** 解答例
+- 標本化定理によれば \(40\,[\mathrm{kHz}]\) を越えるサンプリング周波数が必要となる．
+
+
+* 離散 Fourier 変換
+** 計算機による信号処理
+- 連続時間では扱えない
+   - 標本化により時間を離散化
+   - 周波数帯を限定すれば情報は失われない
+- 有限長のデータしか扱えない
+   - 周期的な信号として扱う 
+   - 有界な台を持つ信号として扱う
+
+** 離散 Fourier 変換
+- 定義
+   #+begin_callout-note
+   長さ \(N\) の信号 \(f(t),\;t=0,1,\dotsc,N{-}1\) の離散 Fourier 変換を以下で定義する．
+   \begin{equation}
+     \hat{f}(n)
+     =\frac{1}{\sqrt{N}}\sum_{t=0}^{N{-}1}
+     f(t)e^{-i\frac{2\pi}{N}nt}, \quad (n=0,1,2,\dotsc,N{-}1)
+   \end{equation}
+   #+end_callout-note
+   - 慣習的に周波数 \(n\) や時間 \(t\) は1ではなく0から始まる整数
+   - 時間 \(\mathrm{[s]}\) や周波数 \(\mathrm{[Hz]}\) とは異なることに注意
+
+-----
+
+- 逆変換
+   #+begin_callout-note
+   逆変換は以下で定義される．
+   \begin{equation}
+     f(t)
+     =\frac{1}{\sqrt{N}}\sum_{n=0}^{N{-}1}
+     \hat{f}(n)e^{i\frac{2\pi}{N}nt}, \quad (t=0,1,2,\dotsc,N{-}1)
+   \end{equation}
+   #+end_callout-note
+   - 信号 \(f\) は周期信号(基底) \(e^{i\frac{2\pi}{N}nt}\) の重ね合わせで表現される
+   - 基底は \(e^{i\frac{2\pi}{N}t}\) の高調波(基本周波数の整数倍)になる
+   - 各周波数信号の振幅が \(\hat{f}(n)/\sqrt{N}\) となる
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** 練習問題
+- サンプリング周波数と基本周波数 \\
+   サンプリング周波数 \(f_{s}\,\mathrm{[Hz]}\) のデジタル信号から
+   長さ \(N\) のベクトルを切り出し
+   離散 Fourier 変換を考えたとき，   
+   基本周波数はいくつになるか?
+- 周波数の正負の関係 \\
+   "負"の基本周波数 \(e^{-i\frac{2\pi}{N}t}\) と
+   標本点 (\(t\) が整数の点)で
+   同じ値を持つ正の基底 \(e^{i\frac{2\pi}{N}kt}\;(k>0)\) を求めよ．
+
+** 解答例
+- サンプリング周波数と基本周波数 \\
+   サンプルの区間幅は \(1/f_s\) [s] なので，
+   長さ \(N\) の信号は \(N/f_s\) [s] の信号となる．
+   これが1周期に対応するので，基本周波数は \(f_s/N\) [Hz] となり，
+   信号はこの高調波で展開される．
+
+-----
+
+- 周波数の正負の関係 \\
+   \(t\) を整数とすると \(e^{2\pi i t}=1\) であるから
+   \begin{equation}
+     e^{-i\frac{2\pi}{N}t}
+     =e^{-i\frac{2\pi}{N}t}e^{2\pi i t}
+     =e^{i\frac{2\pi}{N}(N{-}1)t}
+   \end{equation}
+   となり \(k=N{-}1\) である．
+   - これは標本点のみでは周波数が \(-1\) なのか \(N{-}1\)
+      なのか区別できないことを示している．
+   - 一般に \(n\ge N/2\) 以上の高調波は負の周波数に対応させ，
+      信号は \(f_{s}/2\) 未満の(正負の)周波数で展開される．
+   - 標本化定理の結果と比較せよ．
+
+** 練習問題
+- 基本周波数の性質
+   \begin{equation}
+     \alpha=e^{i\frac{2\pi}{N}}
+   \end{equation}
+   と置くと，
+   \begin{equation}
+     \alpha^{N}=e^{2\pi i}=1 \quad(\text{1の\(N\)乗根の一つ})
+   \end{equation}
+   となる．
+   \(m\) を整数とするとき以下の値を求めよ．
+   \begin{equation}
+     1+\alpha^{m}+\alpha^{2m}+\dotsb+\alpha^{(N{-}1)m}
+   \end{equation}
+
+** 解答例
+- 基本周波数の性質 \\
+   \(k\) を整数として \(m=kN\) のとき (\(m\) が \(N\) の倍数)
+   \begin{equation}
+     \alpha^{m}=(\alpha^{N})^{k}=1
+   \end{equation}
+   であるから，与式はNとなる．
+
+   それ以外のとき，等比数列の和から
+   \begin{align}
+     \text{(与式)}
+     &=\frac{1-\alpha^{mN}}{1-\alpha^{m}}
+       =\frac{1-(\alpha^{N})^{m}}{1-\alpha^{m}}=0
+   \end{align}
+   となる．
+
+
+* 離散 Fourier 変換の行列表現
+** 行列による表現
+-  \(N\) 乗根を用いた展開 \\
+   \(\alpha\) を用いて定義式を書き下すと
+   \begin{align}
+     \hat{f}(n)
+     &=\frac{1}{\sqrt{N}}\sum_{t=0}^{N{-}1}f(t)\alpha^{-nt}\\
+     &=\frac{1}{\sqrt{N}}
+       \left(
+       f(0)\alpha^{-n\cdot0}+f(1)\alpha^{-n\cdot1}+
+       f(2)\alpha^{-n\cdot2}+\right.\\
+     &\qquad\qquad\left.\dotsb+f(N{-}1)\alpha^{-n\cdot(N{-}1)}\right)
+   \end{align}
+   となる．
+
+-----
+
+- 変換行列
+   \begin{equation}
+     F
+     =
+     \frac{1}{\sqrt{N}}
+     \begin{pmatrix}
+       1&1&1&\dots&1\\
+       1&\alpha^{-1}&\alpha^{-2}&\dots&\alpha^{-(N{-}1)}\\
+       \vdots&&&\ddots&\vdots\\
+       1&\alpha^{-(N{-}1)}&\alpha^{-2(N{-}1)}&\dots&\alpha^{-(N{-}1)(N{-}1)}
+     \end{pmatrix}
+   \end{equation}
+   - 行列 \(F\) は \(N\times N\) の要素からなるが，
+      \(\alpha\) の性質から値としては(1を含めて) \(N\) 種類しかない．
+
+-----
+
+- 行列表現
+   \begin{equation}
+     \begin{pmatrix}
+       \hat{f}(0)\\
+       \hat{f}(1)\\
+       \vdots\\
+       \hat{f}(N{-}1)
+     \end{pmatrix}
+     =
+     F
+     \begin{pmatrix}
+       f(0)\\
+       f(1)\\
+       \vdots\\
+       f(N{-}1)
+     \end{pmatrix}
+   \end{equation}
+   \begin{equation}
+     \hat{\boldsymbol{f}}
+     =F
+     \boldsymbol{f}
+   \end{equation}
+
+-----
+
+- 逆変換行列
+   \begin{equation}
+     F^{*}
+     =\frac{1}{\sqrt{N}}
+     \begin{pmatrix}
+       1&1&1&\dots&1\\
+       1&\alpha^{1}&\alpha^{2}&\dots&\alpha^{(N{-}1)}\\
+       \vdots&&&\ddots&\vdots\\
+       1&\alpha^{(N{-}1)}&\alpha^{2(N{-}1)}&\dots&\alpha^{(N{-}1)(N{-}1)}
+     \end{pmatrix}
+   \end{equation}
+- 行列表現
+   \begin{equation}
+     \boldsymbol{f}
+     =F^{*}
+     \hat{\boldsymbol{f}}
+   \end{equation}
+
+** 変換と逆変換の関係
+- 行列 \(F,F^{*}\) の積
+   \begin{multline}
+     F^{*}F\\
+     =\frac{1}{N}
+     \begin{pmatrix}
+       1&1&\dots&1\\
+       1&\alpha^{1}&\dots&\alpha^{(N{-}1)}\\
+       \vdots&&\ddots&\vdots\\
+       1&\alpha^{(N{-}1)}&\dots&\alpha^{(N{-}1)(N{-}1)}
+     \end{pmatrix}
+     \begin{pmatrix}
+       1&1&\dots&1\\
+       1&\alpha^{-1}&\dots&\alpha^{-(N{-}1)}\\
+       \vdots&&\ddots&\vdots\\
+       1&\alpha^{-(N{-}1)}&\dots&\alpha^{-(N{-}1)(N{-}1)}
+     \end{pmatrix}
+   \end{multline}
+
+-----
+
+-  \(i\) 行 \(j\) 列成分
+   \begin{align}
+     (F^{*}F)_{ij}
+     &=\frac{1}{N}
+       \begin{pmatrix}
+         1&\alpha^{(i-1)}&\dots&\alpha^{(N{-}1)(i-1)}
+       \end{pmatrix}
+                                 \begin{pmatrix}
+                                   1\\
+                                   \alpha^{-(j-1)}\\
+                                   \vdots\\
+                                   \alpha^{-(N{-}1)(j-1)}
+                                 \end{pmatrix}\\
+     &=\frac{1}{N}
+       \left(
+       1+\alpha^{(i-j)}+\alpha^{2(i-j)}+
+       \dots+\alpha^{(N{-}1)(i-j)}
+       \right)\\
+     &=
+       \begin{cases}
+         1,&i=j\\
+         \frac{1}{N}\frac{1-\alpha^{N(i-j)}}{1-\alpha^{(i-j)}},&i\not=j
+       \end{cases}
+                                                                 =
+                                                                 \begin{cases}
+                                                                   1,&i=j\\
+                                                                   0,&i\not=j
+                                                                 \end{cases}
+   \end{align}
+
+-----
+
+- 逆も同様
+  \begin{equation}
+    (FF^{*})_{ij}
+    =\begin{cases}
+      1,&i=j\\
+      0,&i\not=j
+    \end{cases}
+  \end{equation}
+- 変換は可逆となる
+  \begin{equation}
+    F^{*}\boldsymbol{\hat{f}}
+    =
+    F^{*}F\boldsymbol{f}
+    =\boldsymbol{f}
+  \end{equation}
+  \begin{equation}
+    F\boldsymbol{f}
+    =
+    FF^{*}\boldsymbol{\hat{f}}
+    =\boldsymbol{\hat{f}}
+  \end{equation}
+
+
+* フィルタの表現
+** フィルタ
+- 定義
+   #+begin_callout-note
+   入力 \(f(t)\) を変換して出力 \(g(t)\) を生成する機構
+   #+end_callout-note
+- 線形性 
+   #+begin_callout-note
+   入力の線形結合がそのまま出力に反映される性質
+   #+end_callout-note
+- 時不変性
+   #+begin_callout-note
+   入力の時刻がずれた場合，出力も同じだけずれる性質
+   #+end_callout-note
+
+** デジタル信号におけるフィルタの表現
+- 標本化されたフィルタの表現
+   #+begin_callout-note
+   \begin{equation}
+     g(t)=\sum_{s=t-N+1}^{t}f(s)h(t{-}s)
+   \end{equation}
+   #+end_callout-note
+   -  \(f,g\) : 周期 \(N\) の入力・出力信号
+   -  \(h\) : 長さ \(N\) のインパルス応答
+
+-----
+
+- 周期関数の畳み込みによる表現
+   #+begin_callout-note
+   \begin{align}
+     g(t)
+     &=f{*}h(t)\\
+     &=\sum_{s=0}^{N-1}f(s)h(t{-}s)
+       =\sum_{s=0}^{N-1}f(t{-}s)h(s),\\
+     &\quad t=0,1,\dotsc,N-1
+   \end{align}
+   #+end_callout-note
+   -  \(f,g,h\) : 周期 \(N\) の関数
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** 練習問題
+- 離散 Fourier 変換によるフィルタの表現 \\
+   \(f,g,h\) を長さ \(N\) のベクトルと考え，
+   \(g\) の離散 Fourier 変換を
+   \(f,h\) の離散 Fourier 変換で表しなさい．
+   \begin{equation}
+     g(t)=\sum_{s=0}^{N-1}f(s)h(t{-}s),
+     \quad t=0,1,\dotsc,N-1
+   \end{equation}
+
+** 解答例
+- 定義どおり展開していく
+   \begin{align}
+     \hat{g}(n)
+     &=\frac{1}{\sqrt{N}}\sum_{t=0}^{N{-}1}g(t)\alpha^{-nt}\\
+     &=\frac{1}{\sqrt{N}}\sum_{t=0}^{N{-}1}
+       \sum_{s=0}^{N-1}f(s)h(t{-}s)\alpha^{-n(t-s+s)}\\
+     &=\frac{1}{\sqrt{N}}\sum_{t=0}^{N{-}1}
+       \sum_{s=0}^{N-1}f(s)\alpha^{-ns}h(t{-}s)\alpha^{-n(t-s)}
+   \end{align}
+
+-----
+
+- 周期 \(N\) の関数であることに注意する
+   \begin{equation}
+     \sum_{t=0}^{N-1}h(t{-}s)\alpha^{-n(t-s)}
+     =\sum_{t=0}^{N-1}h(t)\alpha^{-nt}
+     =\sqrt{N}\hat{h}(n)
+   \end{equation}
+   \begin{equation}
+     \sum_{s=0}^{N-1}f(s)\alpha^{-ns}
+     =\sqrt{N}\hat{f}(n)
+   \end{equation}
+   \begin{equation}
+     \hat{g}(n)
+     =\sqrt{N}\hat{f}(n)\hat{h}(n)
+   \end{equation}
+
+
+* 窓関数
+** 有限長のデータ
+- 信号の一部を切り出す必要がある
+   - 周期的な信号として扱う 
+   - 有界な台を持つ信号として扱う
+- 不連続点の問題
+   - 高い周波数に対応
+   - 標本化定理の仮定に抵触
+
+** 窓関数
+- 信号の切り出し
+   \begin{equation}
+     f(t)=w(t)\tilde{f}(t)
+   \end{equation}
+- 端点での不連続性を軽減するために導入
+- 周波数特性の一部を改変することに注意
+   - 矩形窓 (単純な切り出し)
+   - gauss 窓
+   - hann 窓
+   - hamming 窓
+
+** 窓関数を用いたデジタル信号処理
+- 処理の流れ
+   - 不連続性を緩和した系列の断片化 (窓関数)
+   - デジタル信号処理 (フィルタ処理)
+   - 切り出された断片を再構成 (重なりを考慮した合成処理)
+
+#+attr_quarto: :width 65% :fig-align "center"
+[[file:figs/window_function.png]]
+
+** 矩形窓
+\begin{equation}
+  w(\tau)=\Xi_{(0,1)}(\tau)
+\end{equation}
+#+begin_columns
+#+attr_quarto: :width "50%"
+#+begin_column
+#+begin_fig-tall
+#+begin_src R
+  #| fig-cap: '矩形窓'
+  library(signal)
+  library(ggplot2)
+
+  N <- 64
+  N_fft <- 1024
+
+  #' 4つの窓関数をリストにまとめる
+  windows <- list(
+    "Rectangular" = boxcar(N),
+    "Gaussian" = gausswin(N, w = 2.5),
+    "Hanning" = hanning(N),
+    "Hamming" = hamming(N)
+  )
+
+  #' 周波数応答を計算する関数
+  calc_freq_response <- function(w, N_fft) {
+    w_padded <- c(w, rep(0, N_fft - length(w)))
+    W_fft <- fft(w_padded)
+
+    W_mag <- abs(W_fft)
+    W_mag_norm <- W_mag / max(W_mag)
+    W_db <- 20 * log10(W_mag_norm)
+    W_db[W_db < -100] <- -100
+
+    return(W_db)
+  }
+
+  #' 両側の周波数軸を作成 (-0.5 ~ 0.5)
+  k <- 0:(N_fft - 1)
+  freq <- ifelse(k < N_fft/2, k/N_fft, (k - N_fft)/N_fft)
+
+  #' 矩形窓
+  win_name <- "Rectangular"
+
+  w <- windows[[win_name]]
+  W_db <- calc_freq_response(w, N_fft)
+
+  df_time <- data.frame(Sample = 0:(N-1), Amplitude = w)
+  df_freq <- data.frame(Frequency = freq, Magnitude = W_db)
+
+  # 描画のために周波数でソート
+  df_freq <- df_freq[order(df_freq$Frequency), ]
+
+
+  #' --- 1. 時間領域のグラフ ---
+  p_time <- ggplot(df_time, aes(x = Sample, y = Amplitude)) +
+    geom_segment(aes(xend = Sample, yend = 0), color = "blue", linewidth = 0.5) +
+    geom_point(shape = 21, fill = "lightblue", size = 1.2) +
+    scale_y_continuous(limits = c(0, 1.05)) +  # 全て同じスケール
+    labs(title = paste(win_name, "Window (Time Domain)"),
+         x = "Sample Index",
+         y = "Amplitude") +
+    theme_bw()
+
+  print(p_time)
+#+end_src
+#+end_fig-tall
+#+end_column
+
+#+attr_quarto: :width "50%"
+#+begin_column
+#+begin_fig-tall
+#+begin_src R
+  #| fig-cap: '周波数特性'
+  #' --- 2. 周波数領域のグラフ ---
+  p_freq <- ggplot(df_freq, aes(x = Frequency, y = Magnitude)) +
+    geom_line(color = "red", linewidth = 0.8) +
+    scale_x_continuous(limits = c(-0.5, 0.5)) +
+    scale_y_continuous(limits = c(-100, 0)) +  # 全て同じスケール
+    labs(title = paste(win_name, "Window (Frequency Response)"),
+         x = "Normalized Frequency",
+         y = "Magnitude (dB)") +
+    theme_bw()
+
+  print(p_freq)
+#+end_src
+#+end_fig-tall
+#+end_column
+#+end_columns
+
+** gauss 窓
+\begin{equation}
+  w(\tau)=e^{-\frac{(\tau-0.5)^{2}}{\sigma^{2}}}
+\end{equation}
+#+begin_columns
+#+attr_quarto: :width "50%"
+#+begin_column
+#+begin_fig-tall
+#+begin_src R
+  #| fig-cap: 'gauss 窓'
+  #' gauss窓
+  win_name <- "Gaussian"
+
+  w <- windows[[win_name]]
+  W_db <- calc_freq_response(w, N_fft)
+
+  df_time <- data.frame(Sample = 0:(N-1), Amplitude = w)
+  df_freq <- data.frame(Frequency = freq, Magnitude = W_db)
+
+  # 描画のために周波数でソート
+  df_freq <- df_freq[order(df_freq$Frequency), ]
+
+
+  #' --- 1. 時間領域のグラフ ---
+  p_time <- ggplot(df_time, aes(x = Sample, y = Amplitude)) +
+    geom_segment(aes(xend = Sample, yend = 0), color = "blue", linewidth = 0.5) +
+    geom_point(shape = 21, fill = "lightblue", size = 1.2) +
+    scale_y_continuous(limits = c(0, 1.05)) +  # 全て同じスケール
+    labs(title = paste(win_name, "Window (Time Domain)"),
+         x = "Sample Index",
+         y = "Amplitude") +
+    theme_bw()
+
+  print(p_time)
+#+end_src
+#+end_fig-tall
+#+end_column
+
+#+attr_quarto: :width "50%"
+#+begin_column
+#+begin_fig-tall
+#+begin_src R
+  #| fig-cap: '周波数特性'
+  #' --- 2. 周波数領域のグラフ ---
+  p_freq <- ggplot(df_freq, aes(x = Frequency, y = Magnitude)) +
+    geom_line(color = "red", linewidth = 0.8) +
+    scale_x_continuous(limits = c(-0.5, 0.5)) +
+    scale_y_continuous(limits = c(-100, 0)) +  # 全て同じスケール
+    labs(title = paste(win_name, "Window (Frequency Response)"),
+         x = "Normalized Frequency",
+         y = "Magnitude (dB)") +
+    theme_bw()
+
+  print(p_freq)
+#+end_src
+#+end_fig-tall
+#+end_column
+#+end_columns
+     
+** hann 窓
+\begin{equation}
+  w(\tau)=0.5-0.5\cos(2\pi\tau)
+\end{equation}
+#+begin_columns
+#+attr_quarto: :width "50%"
+#+begin_column
+#+begin_fig-tall
+#+begin_src R
+  #| fig-cap: 'hann 窓'
+  #' hann窓
+  win_name <- "Hanning"
+
+  w <- windows[[win_name]]
+  W_db <- calc_freq_response(w, N_fft)
+
+  df_time <- data.frame(Sample = 0:(N-1), Amplitude = w)
+  df_freq <- data.frame(Frequency = freq, Magnitude = W_db)
+
+  # 描画のために周波数でソート
+  df_freq <- df_freq[order(df_freq$Frequency), ]
+
+
+  #' --- 1. 時間領域のグラフ ---
+  p_time <- ggplot(df_time, aes(x = Sample, y = Amplitude)) +
+    geom_segment(aes(xend = Sample, yend = 0), color = "blue", linewidth = 0.5) +
+    geom_point(shape = 21, fill = "lightblue", size = 1.2) +
+    scale_y_continuous(limits = c(0, 1.05)) +  # 全て同じスケール
+    labs(title = paste(win_name, "Window (Time Domain)"),
+         x = "Sample Index",
+         y = "Amplitude") +
+    theme_bw()
+
+  print(p_time)
+#+end_src
+#+end_fig-tall
+#+end_column
+
+#+attr_quarto: :width "50%"
+#+begin_column
+#+begin_fig-tall
+#+begin_src R
+  #| fig-cap: '周波数特性'
+  #' --- 2. 周波数領域のグラフ ---
+  p_freq <- ggplot(df_freq, aes(x = Frequency, y = Magnitude)) +
+    geom_line(color = "red", linewidth = 0.8) +
+    scale_x_continuous(limits = c(-0.5, 0.5)) +
+    scale_y_continuous(limits = c(-100, 0)) +  # 全て同じスケール
+    labs(title = paste(win_name, "Window (Frequency Response)"),
+         x = "Normalized Frequency",
+         y = "Magnitude (dB)") +
+    theme_bw()
+
+  print(p_freq)
+#+end_src
+#+end_fig-tall
+#+end_column
+#+end_columns
+     
+** hamming 窓
+\begin{equation}
+  w(\tau)=0.54-0.46\cos(2\pi\tau)
+\end{equation}
+#+begin_columns
+#+attr_quarto: :width "50%"
+#+begin_column
+#+begin_fig-tall
+#+begin_src R
+  #| fig-cap: 'hamming 窓'
+  #' hann窓
+  win_name <- "Hamming"
+
+  w <- windows[[win_name]]
+  W_db <- calc_freq_response(w, N_fft)
+
+  df_time <- data.frame(Sample = 0:(N-1), Amplitude = w)
+  df_freq <- data.frame(Frequency = freq, Magnitude = W_db)
+
+  # 描画のために周波数でソート
+  df_freq <- df_freq[order(df_freq$Frequency), ]
+
+
+  #' --- 1. 時間領域のグラフ ---
+  p_time <- ggplot(df_time, aes(x = Sample, y = Amplitude)) +
+    geom_segment(aes(xend = Sample, yend = 0), color = "blue", linewidth = 0.5) +
+    geom_point(shape = 21, fill = "lightblue", size = 1.2) +
+    scale_y_continuous(limits = c(0, 1.05)) +  # 全て同じスケール
+    labs(title = paste(win_name, "Window (Time Domain)"),
+         x = "Sample Index",
+         y = "Amplitude") +
+    theme_bw()
+
+  print(p_time)
+#+end_src
+#+end_fig-tall
+#+end_column
+
+#+attr_quarto: :width "50%"
+#+begin_column
+#+begin_fig-tall
+#+begin_src R
+  #| fig-cap: '周波数特性'
+  #' --- 2. 周波数領域のグラフ ---
+  p_freq <- ggplot(df_freq, aes(x = Frequency, y = Magnitude)) +
+    geom_line(color = "red", linewidth = 0.8) +
+    scale_x_continuous(limits = c(-0.5, 0.5)) +
+    scale_y_continuous(limits = c(-100, 0)) +  # 全て同じスケール
+    labs(title = paste(win_name, "Window (Frequency Response)"),
+         x = "Normalized Frequency",
+         y = "Magnitude (dB)") +
+    theme_bw()
+
+  print(p_freq)
+#+end_src
+#+end_fig-tall
+#+end_column
+#+end_columns
+     
+
+
+* 今回のまとめ
+- 離散 Fourier 変換
+   - 変換と逆変換
+   - 行列による表現
+- 窓関数
+   - 切り出すときの不連続性の軽減
+   - 周波数特性を考慮した窓関数
+
+
+* Footnotes                                                          :ignore:

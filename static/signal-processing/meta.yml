@@ -1,0 +1,131 @@
+# 主題の情報．講演の原本の meta.yml から publish.mk (make publish) が作る．
+title: 信号処理
+kind: course
+color: '#f8b862'
+color_text: '#8a5200'
+lang: ja
+authors:
+- name: 村田 昇
+abstract: 'Fourier 変換に代表される基底による信号の表現と取り扱い，簡単なフィルタの理論を学ぶ．
+
+  '
+license: CC-BY-NC-4.0
+publish:
+  notes: false
+  figures_cleared: true
+session_label: 第%d講
+items:
+- kind: report-pdf
+  path: pdfs/signal-processing.pdf
+  label: 講義資料 信号処理 (PDF)
+sessions:
+- n: 1
+  title: ベクトル空間
+  items:
+  - kind: slides
+    path: slides/lecture01.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture01.pdf
+    label: ハンドアウト (PDF)
+- n: 2
+  title: Hilbert 空間
+  items:
+  - kind: slides
+    path: slides/lecture02.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture02.pdf
+    label: ハンドアウト (PDF)
+- n: 3
+  title: 正規直交基底
+  items:
+  - kind: slides
+    path: slides/lecture03.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture03.pdf
+    label: ハンドアウト (PDF)
+- n: 4
+  title: Fourier 級数
+  items:
+  - kind: slides
+    path: slides/lecture04.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture04.pdf
+    label: ハンドアウト (PDF)
+- n: 5
+  title: Fourier 級数の性質
+  items:
+  - kind: slides
+    path: slides/lecture05.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture05.pdf
+    label: ハンドアウト (PDF)
+- n: 6
+  title: Fourier 変換
+  items:
+  - kind: slides
+    path: slides/lecture06.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture06.pdf
+    label: ハンドアウト (PDF)
+- n: 7
+  title: Fourier 変換の性質
+  items:
+  - kind: slides
+    path: slides/lecture07.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture07.pdf
+    label: ハンドアウト (PDF)
+- n: 8
+  title: 線形フィルタ
+  items:
+  - kind: slides
+    path: slides/lecture08.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture08.pdf
+    label: ハンドアウト (PDF)
+- n: 9
+  title: 線形フィルタ回路
+  items:
+  - kind: slides
+    path: slides/lecture09.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture09.pdf
+    label: ハンドアウト (PDF)
+- n: 10
+  title: 標本化定理
+  items:
+  - kind: slides
+    path: slides/lecture10.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture10.pdf
+    label: ハンドアウト (PDF)
+- n: 11
+  title: 離散 Fourier 変換
+  items:
+  - kind: slides
+    path: slides/lecture11.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture11.pdf
+    label: ハンドアウト (PDF)
+- n: 12
+  title: デジタル信号処理
+  items:
+  - kind: slides
+    path: slides/lecture12.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture12.pdf
+    label: ハンドアウト (PDF)
+id: signal-processing
+updated: 2026-12-07

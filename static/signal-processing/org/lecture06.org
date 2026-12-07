@@ -1,0 +1,580 @@
+#+TITLE: Fourier 変換
+#+SUBTITLE: 信号処理 - 第6講
+#+AUTHOR: 村田 昇
+#+EMAIL: noboru.murata@gmail.com
+#+DATE:
+#+STARTUP: hidestars content indent
+# Time-stamp: <2026-06-03 16:12:14 mura>
+:QUARTO:
+#+SETUPFILE: _quarto/org/lecture.org
+# C-c C-x C-v でinlineを切り替え
+# <m C-i でlatex block (math env用)
+# C-c '
+:END:
+
+* COMMENT メモ
+- 校正に関して記述
+  
+
+* 前回のおさらい
+** ベクトル空間・内積空間・Hilbert 空間
+- ベクトル空間
+   #+begin_callout-note
+   線形演算について閉じた空間
+   #+end_callout-note
+- 内積空間
+   #+begin_callout-note
+   内積が定義されたベクトル空間
+   #+end_callout-note
+- Hilbert 空間
+   #+begin_callout-note
+   ノルムに関して完備な内積空間
+   #+end_callout-note
+
+** Hilbert 空間の完全正規直交系
+- 定理
+   #+begin_callout-important
+   可分な無限次元Hilbert空間には
+   可算個の要素からなる完全正規直交系が存在する．
+   #+end_callout-important
+- 定理
+   #+begin_callout-important
+   可分な無限次元Hilbert空間は \(l^{2}\) 空間と同型である．
+   #+end_callout-important
+- 定理
+   #+begin_callout-important
+   \(\{\phi_{k}\}\) が \(\mathcal{H}\) の完全正規直交系のとき
+   以下が成り立つ．
+   \begin{equation}
+     \forall u\in\mathcal{H}\;\Rightarrow\;
+     u=\sum_{k}\langle u,\phi_{k}\rangle\phi_{k}
+   \end{equation}
+   #+end_callout-important
+
+** Fourier 級数展開
+- 定理
+   #+begin_callout-important
+   \(f\in L^{2}(-\pi,\pi)\) 
+   は
+   以下のように
+   Fourier 級数展開
+   される．
+   \begin{align}
+     f(x)
+     &=\sum_{n=-\infty}^{\infty}\langle f,\phi_{n}\rangle\phi_{n}(x)
+   \end{align}
+   \begin{equation}
+     \phi_{n}(x)=\frac{1}{\sqrt{2\pi}}e^{inx},\;n=0,\pm1,\pm2,\dotsc
+   \end{equation}
+   内積は \(f,g\in L^{2}(-\pi,\pi)\) に対して
+   以下で定義する．
+   \begin{equation}
+     \langle f,g\rangle
+     =\int_{-\pi}^{\pi}f(x)\overline{g(x)}dx
+   \end{equation}
+   #+end_callout-important
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** COMMENT 練習問題
+- 次の関数 \(f\in L^{2}(-\pi,\pi)\) を
+   Fourier 級数展開せよ．
+   \begin{equation}
+     f(x)=
+     \begin{cases}
+       \cos(x),&|x|\le\pi/2\\
+       0,&|x| > \pi/2
+     \end{cases}
+   \end{equation}
+
+** 解答例                                                                :answer:
+- 関数 \(\cos(x)\) は \(\exp(ix)\) と \(\exp(-ix)\) で表せる．
+- 積分計算は \(n=\pm1\) で場合分けが必要となる．
+   \begin{equation}
+     f(x)=\sum_{n=-\infty}^{\infty}c_{n}e^{inx}
+   \end{equation}
+   \begin{align}
+     c_{n}
+     &=\frac{1}{\sqrt{2\pi}}\int_{-\pi/2}^{\pi/2}
+       \frac{e^{ix}+e^{-ix}}{2}\frac{1}{\sqrt{2\pi}}e^{-inx}dx\\
+       % &=\frac{1}{4\pi}\int_{-\pi/2}^{\pi/2}(e^{ix}+e^{-ix})e^{-inx}dx\\
+     &=\frac{1}{4\pi}\int_{-\pi/2}^{\pi/2}(e^{-i(n-1)x}+e^{-i(n+1)x})dx
+   \end{align}
+
+-----
+
+- Fourier 級数展開
+   \begin{align}
+     f(x)
+     &=\frac{1}{4}e^{-ix}+\frac{1}{4}e^{ix}
+       +\sum_{n\not=\pm1}\frac{i^{n}}{2\pi}\frac{(-1)^{n}+1}{1-n^{2}}e^{inx}\\
+     &=\frac{1}{4}e^{-ix}+\frac{1}{4}e^{ix}
+       +\sum_{m=-\infty}^{\infty}\frac{(-1)^{m}}{\pi(1-4m^{2})}e^{2imx}
+   \end{align}
+
+** COMMENT 練習問題
+- 次の関数 \(f\in L^{2}(-\pi,\pi)\) を
+   Fourier 級数展開せよ．
+   \begin{equation}
+     f(x)=|\sin(x)|
+   \end{equation}
+
+** 解答例                                                                :answer:
+- 関数 \(\sin(x)\) は \(\exp(ix)\) と \(\exp(-ix)\) で表せる．
+- 積分計算は \(n=\pm1\) で場合分けが必要となる．
+
+-----
+
+- 関数 \(f\) は別の表現も可能
+   \begin{align}
+     f(x)
+     &=|\sin(x)|\\
+     &=
+       \begin{cases}
+         -\sin(x),&x\le0\\
+         \sin(x),&x>0
+       \end{cases}\\
+     &=
+       \begin{cases}
+         \cos(x+\pi/2),&x\le0\\
+         \cos(x-\pi/2),&x>0
+       \end{cases}
+   \end{align}
+   - 前問の計算結果を利用できる．
+
+-----
+
+- Fourier 級数展開
+  \begin{align}
+    f(x)
+    &=\frac{1}{4}e^{-i(x+\pi/2)}+\frac{1}{4}e^{i(x+\pi/2)}
+      +\sum_{n\not=\pm1}\frac{i^{n}}{2\pi}\frac{(-1)^{n}+1}{1-n^{2}}e^{in(x+\pi/2)}\\
+    &\quad+\frac{1}{4}e^{-i(x-\pi/2)}+\frac{1}{4}e^{i(x-\pi/2)}
+      +\sum_{n\not=\pm1}\frac{i^{n}}{2\pi}\frac{(-1)^{n}+1}{1-n^{2}}e^{in(x-\pi/2)}\\
+    &=\sum_{n\not=\pm1}\frac{(-1)^{n}+1}{\pi(1-n^{2})}e^{inx}\\
+    &=\sum_{m=-\infty}^{\infty}\frac{2}{\pi(1-4m^{2})}e^{2imx}
+  \end{align}
+
+** 練習問題
+- 以下が周期 \(T\) の直交系となるように \(\alpha\) を定めよ．
+   \begin{equation}
+     \{e^{\alpha inx},\;
+     n=0,\pm1,\pm2,\dotsc\}
+   \end{equation}
+- 以下を内積とするとき前問の直交系を正規化せよ．
+   \begin{equation}
+     \langle f,g\rangle=\int_{-\frac{T}{2}}^{\frac{T}{2}}f(x)\overline{g(x)}dx
+   \end{equation}
+
+** 解答例                                                                :answer:
+- 周期 \\
+   区間 \([-\pi,\pi]\) と区間 \([-T/2,T/2]\) の関係を考えればよい．
+   \begin{equation}
+     \alpha=\frac{2\pi}{T}
+   \end{equation}
+
+-----
+
+- 正規化 \\
+   正規化定数を
+   \(c_{n}(> 0)\) とするとき，
+   内積の定義より
+   \begin{equation}
+     |c_{n}|^{2}\int_{-\frac{T}{2}}^{\frac{T}{2}}|e^{\frac{2\pi inx}{T}}|^{2}dx
+     =|c_{n}|^{2}T
+   \end{equation}
+   であるから
+   \begin{equation}
+     \psi_{n}=\frac{1}{\sqrt{T}}e^{\frac{2\pi inx}{T}},\;
+     x\in\left[-\frac{T}{2},\frac{T}{2}\right],\;
+     n=0,\pm1,\pm2,\dotsc
+   \end{equation}
+   となる．
+
+
+* Fourier 変換
+** Fourier 級数の一般化
+- 周期 \(2\pi\) の場合 (\(x\in[-\pi,\pi]\) で考えよ) \\
+   正規直交系 : 
+   \begin{equation}
+     \phi_{n}(x)=\frac{1}{\sqrt{2\pi}}e^{inx},\;
+     n=0,\pm1,\pm2,\dotsc
+   \end{equation}
+- 周期 \(T\) の場合 (\(x\in\left[-\frac{T}{2},\frac{T}{2}\right]\) で考えよ) \\
+   正規直交系 : 
+   \begin{equation}
+     \psi_{n}(x)=\frac{1}{\sqrt{T}}e^{\frac{2\pi inx}{T}},\;
+     n=0,\pm1,\pm2,\dotsc
+   \end{equation}
+
+-----
+
+- 周期 \(T\) の場合 \\
+   Fourier 級数展開は以下で与えられる．
+   \begin{align}
+     f(x)
+     &=\sum_{n=-\infty}^{\infty}\langle f,\psi_{n}\rangle\psi_{n}(x)\\
+     &=\frac{1}{T}\sum_{n=-\infty}^{\infty}e^{\frac{2\pi inx}{T}}
+       \int_{-\frac{T}{2}}^{\frac{T}{2}}f(y)e^{-\frac{2\pi iny}{T}}dy
+   \end{align}
+
+-----
+
+- 極限操作のための書き換え \\
+   ここで \(\frac{2\pi}{T}=\Delta\) とする．
+   \begin{equation}
+     f(x)=
+     \frac{\Delta}{2\pi}\sum_{n=-\infty}^{\infty}e^{in\Delta x}
+     \int_{-\frac{\pi}{\Delta}}^{\frac{\pi}{\Delta}}f(y)e^{-in\Delta y}dy
+   \end{equation}
+- 周期無限大における積分 \\
+   \(T\) が十分大きい(\(\Delta\) が十分小さい)極限を考えるために，
+   以下の積分を定義する．
+   \begin{equation}
+     \hat{f}(\omega)=
+     \frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}f(y)e^{-i\omega y}dy
+   \end{equation}
+
+-----
+
+- 級数和の近似 \\
+   Fourier 展開の積分部分は
+   \(\sqrt{2\pi}\hat{f}(n\Delta)\)
+   で十分良く近似できると考え
+   Riemann 和の形で書く．
+   \begin{equation}
+     f(x)\simeq
+     \frac{1}{\sqrt{2\pi}}\sum_{n=-\infty}^{\infty}
+     e^{in\Delta x}\hat{f}(n\Delta)\Delta
+   \end{equation}
+- 区分求積法 \\
+  Riemann 和は
+  \(n\Delta\to\omega\),
+  \(\Delta\to d\omega\)
+  として積分で表される．
+  \begin{equation}
+    \sum_{n=-\infty}^{\infty}g(n\Delta)\cdot\Delta
+    \xrightarrow{\Delta\to0}
+    \int_{-\infty}^{\infty}g(\omega)d\omega
+  \end{equation}
+
+-----
+
+- 周期無限大における表現
+  \begin{align}
+    f(x)
+    &=\frac{1}{\sqrt{2\pi}}
+      \int_{-\infty}^{\infty}\hat{f}(\omega)e^{i\omega x}d\omega
+    &\text{(反転公式)}\\
+    &=\frac{1}{2\pi}
+      \int_{-\infty}^{\infty}
+      \int_{-\infty}^{\infty}f(y)e^{i\omega(x-y)}dy d\omega
+  \end{align}
+
+** Fourier 変換と反転公式
+- 定義
+   #+begin_callout-note
+   \(\mathbb{R}\)
+   上の関数
+   \(f\)
+   に対して
+   \begin{align}
+     \hat{f}(\omega)
+     &=\frac{1}{\sqrt{2\pi}}
+       \int_{-\infty}^{\infty}f(x)e^{-i\omega x}dx
+     &\text{(Fourier 変換)}\\
+     f(x)
+     &=\frac{1}{\sqrt{2\pi}}
+       \int_{-\infty}^{\infty}\hat{f}(\omega)e^{i\omega x}d\omega
+     &\text{(逆 Fourier 変換)}
+   \end{align}
+   で定義する．
+   #+end_callout-note
+
+** 多次元 Fourier 変換
+- 多次元の場合
+   #+begin_callout-note
+   \(\mathbb{R}^{d}\)
+   上の関数
+   \(f\)
+   について
+   \begin{align}
+     \hat{f}(\boldsymbol{\omega})
+     &=\frac{1}{\sqrt{2\pi}^{d}}
+       \int_{-\infty}^{\infty}f(x)e^{-i\boldsymbol{\omega}\cdot\boldsymbol{x}}dx
+     &\text{(Fourier 変換)}\\
+     f(x)
+     &=\frac{1}{\sqrt{2\pi}^{d}}
+       \int_{-\infty}^{\infty}\hat{f}(\omega)e^{i\boldsymbol{\omega}\cdot\boldsymbol{x}}d\omega
+     &\text{(逆 Fourier 変換)}
+   \end{align}
+   で定義する．
+   なお
+   \(\boldsymbol{\omega}\cdot\boldsymbol{x}\)
+   はベクトル
+   \(\boldsymbol{\omega}\in\mathbb{R}^{d}\)
+   とベクトル
+   \(\boldsymbol{x}\in\mathbb{R}^{d}\)
+   の通常の内積である．
+   #+end_callout-note
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** 練習問題
+- 以下の積分値を求めよ．
+   \begin{equation}
+     \int_{-\infty}^{\infty}e^{-\epsilon x^{2}}dx
+   \end{equation}
+
+** 解答例                                                                :answer:
+- 2重積分を利用する
+   \begin{align}
+     &\int_{-\infty}^{\infty}e^{-\epsilon x^{2}}dx
+       \int_{-\infty}^{\infty}e^{-\epsilon y^{2}}dy\\
+     &=
+       \int_{-\infty}^{\infty}
+       \int_{-\infty}^{\infty}e^{-\epsilon(x^{2}+y^{2})}dxdy\\
+     &=
+       \int_{0}^{2\pi}
+       \int_{0}^{\infty}e^{-\epsilon r^{2}}rdrd\theta
+     &&(\text{極座標変換})\\
+     &=
+       2\pi\int_{0}^{\infty}e^{-\epsilon r^{2}}rdr
+     &&(\text{変数変換}z=r^{2})\\
+     &=
+       \pi\int_{0}^{\infty}e^{-\epsilon z}dz
+   \end{align}
+
+-----
+
+- 解答
+   \begin{equation}
+     \int_{-\infty}^{\infty}e^{-\epsilon x^{2}}dx
+     =\sqrt{\frac{\pi}{\epsilon}}
+   \end{equation}
+
+** 練習問題
+- 関数 \(\Xi\) を以下で定義する．
+   \begin{equation}
+     \Xi_{(a,b)}(x)
+     =
+     \begin{cases}
+       1,& x\in (a,b)\\
+       0,&\text{それ以外}
+     \end{cases}
+   \end{equation}
+   以下の関数の Fourier 変換を求めよ．
+   -  \(f(x)=e^{-\alpha x}\Xi_{(0,\infty)}(x)\;(\alpha>0)\)
+   -  \(g(x)=e^{-\beta x^{2}}\;(\beta>0)\)
+   -  \(h(x)=\Xi_{(-1,1)}(x)\)
+
+** 解答例                                                                :answer:
+-  \(f(x)=e^{-\alpha x}\Xi_{(0,\infty)}(x)\)
+   \begin{align}
+     \hat{f}(\omega)
+     &=\frac{1}{\sqrt{2\pi}}
+       \int_{0}^{\infty}e^{-\alpha x}e^{-i\omega x}dx\\
+     &=\frac{1}{\sqrt{2\pi}}
+       \left[\frac{e^{(-\alpha-i\omega)x}}{-\alpha-i\omega}\right]_{0}^{\infty}\\
+     &=\frac{1}{\sqrt{2\pi}(\alpha+i\omega)}
+   \end{align}
+
+-----
+
+-  \(g(x)=e^{-\beta x^{2}}\)
+   \begin{align}
+     \hat{g}(\omega)
+     &=\frac{1}{\sqrt{2\pi}}
+       \int_{-\infty}^{\infty}e^{-\beta x^{2}}e^{-i\omega x}dx\\
+     &=e^{-\frac{\omega^{2}}{4\beta}}
+       \frac{1}{\sqrt{2\pi}}
+       \int_{-\infty}^{\infty}e^{-\beta (x+i\omega/2\beta)^{2}}dx\\
+     &=e^{-\frac{\omega^{2}}{4\beta}}\frac{1}{\sqrt{2\pi}}\sqrt{\frac{\pi}{\beta}}\\
+     &=\frac{1}{\sqrt{2\beta}}e^{-\frac{\omega^{2}}{4\beta}}
+   \end{align}
+
+-----
+
+-  \(h(x)=\Xi_{(-1,1)}(x)\)
+   \begin{align}
+     \hat{h}(\omega)
+     &=\frac{1}{\sqrt{2\pi}}
+       \int_{-1}^{1}e^{-i\omega x}dx\\
+     &=\frac{1}{\sqrt{2\pi}}
+       \left[\frac{e^{-i\omega x}}{-i\omega}\right]_{-1}^{1}\\
+     &=\frac{1}{i\sqrt{2\pi}\omega}(e^{i\omega}-e^{-i\omega})\\
+     &=\sqrt{\frac{2}{\pi}}\frac{\sin(\omega)}{\omega}
+   \end{align}
+
+
+* Fourier 変換の例
+** 応用上重要な関数の例
+- 定義関数
+   #+begin_callout-note
+   関数 \(\Xi\) を以下で定義する．
+   \begin{equation}
+     \Xi_{(a,b)}(x)
+     =
+     \begin{cases}
+       1,& x\in (a,b)\\
+       0,&\text{それ以外}
+     \end{cases}
+   \end{equation}
+   #+end_callout-note
+
+-----
+
+- 代表的な例
+   | 関数                                           | Fourier 変換                                          |
+   |------------------------------------------------+-------------------------------------------------------|
+   | \(\Xi_{(-1,1)}(x),\;x\in\mathbb{R}\)           | \(\sqrt{\frac{2}{\pi}}\frac{\sin\omega}{\omega}\)     |
+   | \(e^{-ax^{2}},\;x\in\mathbb{R}\)               | \(\frac{1}{\sqrt{2a}}e^{-\omega^{2}/4a}\)             |
+   | \(\frac{1}{x-ia},\;x\in\mathbb{R},a>0\)        | \(\sqrt{2\pi}ie^{a\omega}\Xi_{(-\infty,0)}(\omega)\)  |
+   | \(\frac{1}{x+ia},\;x\in\mathbb{R},a>0\)        | \(-\sqrt{2\pi}ie^{-a\omega}\Xi_{(0,\infty)}(\omega)\) |
+   | \(\frac{a}{x^{2}+a^{2}},\;x\in\mathbb{R},a>0\) | \(\sqrt{\frac{\pi}{2}}e^{-a\vert\omega\vert}\)                        |
+  
+
+* 反転公式の証明
+# 一般に \(\hat{f}(\omega)\) は可積分かどうかわからないので，
+# Poisson 核と似た原理を用いて反転公式を示す．
+
+** 証明
+- step 1 \\
+   関数 \(\hat{f}\) は各点で値が決まるが，
+   積分
+   \begin{equation}
+     \frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}
+     \hat{f}(\omega)e^{i\omega x}d\omega
+   \end{equation}
+   の値が存在するかどうかはわからない．
+
+-----
+
+- step 2 \\
+   収束因子
+   \(e^{-\epsilon\omega^{2}}\)
+   を用いて以下の積分を定義する．
+   \begin{align}
+     f_{\epsilon}(x)
+     &=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}
+       \hat{f}(\omega)e^{-\epsilon\omega^{2}}e^{i\omega x}d\omega\\
+     &=\frac{1}{2\pi}\int_{-\infty}^{\infty}
+       e^{-\epsilon\omega^{2}+i\omega x}d\omega
+       \int_{-\infty}^{\infty}
+       f(y)e^{-i\omega y}dy\\
+     &=\frac{1}{2\pi}\int_{-\infty}^{\infty}
+       f(y)dy
+       \int_{-\infty}^{\infty}
+       e^{-\epsilon\omega^{2}-i\omega(y-x)}d\omega
+   \end{align}
+
+-----
+
+- step 3 \\
+   指数の肩を整理する．
+   \begin{equation}
+     -\epsilon\omega^{2}-i\omega(y-x)
+     =
+     -\epsilon\left(\omega+\frac{i(y-x)}{2\epsilon}\right)^{2}
+     -\frac{(y-x)^{2}}{4\epsilon}
+   \end{equation}
+- step 4 \\
+   \(\omega\) の積分を行い
+   \(f_{\epsilon}\)
+   を整理する．
+   \begin{equation}
+     f_{\epsilon}(x)
+     =\frac{1}{\sqrt{4\pi\epsilon}}
+     \int_{-\infty}^{\infty}
+     e^{-\frac{(x-y)^{2}}{4\epsilon}}f(y)dy
+   \end{equation}
+
+-----
+
+- step 5 \\
+   関数
+   \(G_{\epsilon}\)
+   (Gauss 核と呼ばれる)を
+   \begin{equation}
+     G_{\epsilon}(x)
+     =\frac{1}{\sqrt{4\pi\epsilon}}
+     e^{-\frac{x^{2}}{4\epsilon}}
+   \end{equation}
+   と定義し，
+   \(f_{\epsilon}\)
+   を畳み込みで書き直す．
+   \begin{equation}
+     f_{\epsilon}(x)
+     =
+     \int_{-\infty}^{\infty}
+     G_{\epsilon}(x-y)f(y)dy
+     =
+     G_{\epsilon}*f(x)
+   \end{equation}
+
+-----
+
+- step 6 \\
+  関数
+  \(G_{\epsilon}\)
+  は以下の性質を持つことが
+  確かめられる．
+
+  1. \(G_{\epsilon}(x)>0,\;\forall x\in\mathbb{R}\)
+  2. \(\int_{-\infty}^{\infty}G_{\epsilon}(x)dx =1\)
+  3. \(\forall\delta>0\) \(\lim_{\epsilon\to0}\int_{|x|>\delta}G_{\epsilon}(x)dx =0\)
+
+     したがって
+     \(G_{\epsilon}\)
+     は
+     \(\epsilon\to0\)
+     において
+     Dirac の\(\delta\)関数になる．
+  - /Fourier 級数展開の証明で出た Poisson 核と同様な性質/
+
+** 反転公式
+- 定理
+   #+begin_callout-important
+   \begin{equation}
+     f(x)=\lim_{\epsilon\to0}f_{\epsilon}(x)
+     =\lim_{\epsilon\to0}
+     \frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}
+     \hat{f}(\omega)e^{-\epsilon\omega^{2}+i\omega x}d\omega
+   \end{equation}
+   より正確には
+   \(f\in L^{1}\cap L^{p}\)
+   であれば，
+   上の式は
+   \(L^{p}\)
+   の意味で成り立つと表現される．
+   \begin{equation}
+     \lim_{\epsilon\to0}\|G_{\epsilon}*f-f\|_{L^{p}}=0
+   \end{equation}
+   #+end_callout-important
+
+
+* 今回のまとめ
+- Fourier 変換
+   - Fourier 級数の周期の一般化
+   - 周期無限大の極限の表現
+   - Fourier 変換と反転公式
+   - Gauss 核による反転公式の証明
+
+** COMMENT 注意
+- 確認テスト (講義6の中)
+   - 期間: 6/19講義終了-6/25 13:00
+   - 時間制限: 1時間
+   - 4問 (計算問題) (ある関数の Fourier 級数展開の係数を計算)
+   - 試験であることを念頭に誠実な対応をすること
+   - ネットワーク環境等には自身で配慮すること
+
+
+* Footnotes                                                          :ignore:

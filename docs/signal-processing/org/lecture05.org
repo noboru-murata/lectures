@@ -1,0 +1,1050 @@
+#+TITLE: Fourier 級数の性質
+#+SUBTITLE: 信号処理 - 第5講
+#+AUTHOR: 村田 昇
+#+EMAIL: noboru.murata@gmail.com
+#+DATE:
+#+STARTUP: hidestars content indent
+# Time-stamp: <2026-06-04 21:44:19 mura>
+:QUARTO:
+#+SETUPFILE: _quarto/org/lecture.org
+# C-c C-x C-v でinlineを切り替え
+# <m C-i でlatex block (math env用)
+# C-c '
+:END:
+
+* COMMENT メモ
+- 校正に関して記述
+  
+
+* Preamble                                                           :ignore:
+#+begin_src R
+  ### 第5講 資料
+#+end_src
+#+include: "preamble.R" src R
+#+begin_content-visible :when-format "pdf"
+#+begin_export latex
+\figfitboth
+\setlength{\figmaxheight}{0.42\textheight}
+\setlength{\figmaxwidth}{0.84\textwidth}
+#+end_export
+#+end_content-visible
+
+
+* 前回のおさらい
+** ベクトル空間・内積空間・Hilbert 空間
+- ベクトル空間
+   #+begin_callout-note
+   線形演算について閉じた空間
+   #+end_callout-note
+- 内積空間
+   #+begin_callout-note
+   内積が定義されたベクトル空間
+   #+end_callout-note
+- Hilbert 空間
+   #+begin_callout-note
+   ノルムに関して完備な内積空間
+   #+end_callout-note
+
+** Hilbert 空間の完全正規直交系
+- 定理
+   #+begin_callout-important
+   可分な無限次元Hilbert空間には
+   *可算個* の要素からなる完全正規直交系が存在する．
+   #+end_callout-important
+- 定理
+   #+begin_callout-important
+   可分な無限次元Hilbert空間は \(l^{2}\) 空間と同型である．
+   #+end_callout-important
+- 定理
+   #+begin_callout-important
+   \(\{\phi_{k}\}\) が \(\mathcal{H}\) の完全正規直交系のとき
+   以下が成り立つ．
+   \begin{equation}
+     \forall u\in\mathcal{H}\;\Rightarrow\;
+     u=\sum_{k}\langle u,\phi_{k}\rangle\phi_{k}
+   \end{equation}
+   #+end_callout-important
+
+** Fourier 級数展開
+- 定理
+   #+begin_callout-important
+   \(f\in L^{2}(-\pi,\pi)\) 
+   は
+   以下のように
+   *Fourier 級数展開*
+   される．
+   \begin{align}
+     f(x)
+     &=\sum_{n=-\infty}^{\infty}\langle f,\phi_{n}\rangle\phi_{n}(x)
+   \end{align}
+   \begin{equation}
+     \phi_{n}(x)=\frac{1}{\sqrt{2\pi}}e^{inx},\;n=0,\pm1,\pm2,\dotsc
+   \end{equation}
+   内積は \(f,g\in L^{2}(-\pi,\pi)\) に対して
+   以下で定義する．
+   \begin{equation}
+     \langle f,g\rangle
+     =\int_{-\pi}^{\pi}f(x)\overline{g(x)}dx
+   \end{equation}
+   #+end_callout-important
+  
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** COMMENT 練習問題
+- 以下の関数 \(f\) を Fourier 級数展開せよ．
+   \begin{equation}
+     f(x)=
+     \begin{cases}
+       0,&x\le 0\\
+       1,&x > 0
+     \end{cases}
+     \quad
+     \in L^{2}(-\pi,\pi)
+   \end{equation}
+
+** 解答例                                                                :answer:
+- Fourier 係数 \(\langle f,\phi_{n}\rangle\) の計算
+   -  \(n=0\) のとき
+      \begin{align}
+        \langle f,\phi_{0}\rangle
+        &=\int_{0}^{\pi}\frac{1}{\sqrt{2\pi}}dx
+        =\frac{\pi}{\sqrt{2\pi}}
+      \end{align}
+   -  \(n\not=0\) のとき
+      \begin{align}
+        \langle f,\phi_{n}\rangle
+        &=\int_{0}^{\pi}\frac{1}{\sqrt{2\pi}}e^{-inx}dx\\
+        &=\left[
+          \frac{1}{-in}\cdot\frac{1}{\sqrt{2\pi}}e^{-inx}
+          \right]_{0}^{\pi}
+        =\frac{i}{n}\cdot\frac{1}{\sqrt{2\pi}}(e^{-in\pi}-1)\\
+        &=\frac{i}{n\sqrt{2\pi}}((-1)^{n}-1)
+        =\begin{cases}
+        \frac{-2i}{n\sqrt{2\pi}},&\text{\(n\)が奇数}\\
+        0,&\text{\(n\)が偶数}
+        \end{cases}
+      \end{align}
+
+-----
+
+- Fourier 級数展開
+   \begin{align}
+     f(x)
+     &=\sum_{n=-\infty}^{\infty}\langle f,\phi_{n}\rangle\phi_{n}(x)\\
+     &=\frac{1}{2}+\sum_{n\not=0}\frac{i\{(-1)^{n}-1\}}{2\pi n}e^{inx}\\
+     &=\frac{1}{2}+\sum_{m=-\infty}^{\infty}\frac{-i}{\pi(2m+1)}e^{i(2m+1)x}
+   \end{align}
+
+*** Fourier 係数と有限項での展開
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_src R
+  #| fig-width: 6
+  def.par <- par(no.readonly = TRUE) # layout前の環境を保存
+  if(Sys.info()["sysname"]=="Darwin"){par(family = jp_font)}
+  lns <- function(x) lcm(x * par("csi") * 2.54)
+  layout(rbind(c(1,1,1,1),
+               c(2,3,4,5),
+               c(6,7,8,9)),
+         height = c(1,1,1),
+         width = c(1,1,1,1))
+  ## layout の確認
+  ## layout.show(3)
+  ## box("outer", lty = "dotted")
+  f <- function(x) {
+    if (all(Im(z <- zapsmall(x))==0)) as.numeric(z) else x
+  }
+  par(mar=c(2,1,2,.5))
+  an <- function(n){
+    ifelse(n!=0,
+    (1i)/(2*pi*n)*((-1)^n-1),
+    1/2)}
+  n <- -8:8
+  plot(n,Re(sapply(n,an)),type="h",ylim=c(-.5,.5),
+       col="red",lwd=2,
+       xlab="",ylab="",xaxt="n",yaxt="n")
+  axis(1,at=n,labels=n)
+  lines(n+0.1,Im(sapply(n,an)),type="h",
+        col="blue",lwd=2)
+  x <- seq(-1.5,1.5,length=20*6+1)
+  y <- rep(an(0),length=length(x))
+  for(k in 1:8){
+    plot(x,y,type="l",lwd=2,col="orange",xlab="",ylab="",xaxt="n",yaxt="n",
+         main=paste0("|n|=",k-1,"まで"))
+    axis(1,at=-1:1,labels=c(expression(-pi),0,expression(pi)))
+    y <- f(y + an(k)*exp(pi*k*1i*x) + an(-k)*exp(-pi*k*1i*x))
+  }
+  par(def.par)
+#+end_src
+   
+** 練習問題
+- 以下の関数 \(f\) を Fourier 級数展開せよ．
+   \begin{equation}
+     f(x)=
+     \begin{cases}
+       1,&|x|\le\pi/2\\
+       0,&|x|>\pi/2
+     \end{cases}
+     \quad
+     \in L^{2}(-\pi,\pi)
+   \end{equation}
+
+** 解答例                                                                :answer:
+- Fourier 係数 \(\langle f,\phi_{n}\rangle\) の計算
+   -  \(n=0\) のとき
+      \begin{align}
+        \langle f,\phi_{0}\rangle
+        &=\int_{-\pi/2}^{\pi/2}\frac{1}{\sqrt{2\pi}}dx
+          =\frac{\pi}{\sqrt{2\pi}}
+      \end{align}
+
+-----
+
+- Fourier 係数 \(\langle f,\phi_{n}\rangle\) の計算
+   -  \(n\not=0\) のとき
+      \begin{align}
+        \langle f,\phi_{n}\rangle
+        &=\int_{-\pi/2}^{\pi/2}\frac{1}{\sqrt{2\pi}}e^{-inx}dx\\
+        &=\left[
+          \frac{1}{-in}\cdot\frac{1}{\sqrt{2\pi}}e^{-inx}
+          \right]_{-\pi/2}^{\pi/2}
+          =\frac{i}{n}\cdot\frac{1}{\sqrt{2\pi}}(e^{-i\pi/2\cdot n}-e^{i\pi/2\cdot n})\\
+        &=\frac{i}{n\sqrt{2\pi}}((-i)^{n}-i^{n})
+         =\frac{i^{n+1}}{n\sqrt{2\pi}}((-1)^{n}-1)\\
+        &=\begin{cases}
+            \frac{2}{n\sqrt{2\pi}},&\text{\(n\)が4で割ると余り1}\\
+            \frac{-2}{n\sqrt{2\pi}},&\text{\(n\)が4で割ると余り3}\\
+            0,&\text{\(n\)が偶数}
+          \end{cases}
+      \end{align}
+
+-----
+
+- Fourier 級数展開
+   \begin{align}
+     f(x)
+     &=\sum_{n=-\infty}^{\infty}\langle f,\phi_{n}\rangle\phi_{n}(x)\\
+     &=\frac{1}{2}+\sum_{n\not=0}\frac{i^{n+1}\{(-1)^{n}-1\}}{2\pi n}e^{inx}\\
+     &=\frac{1}{2}+\sum_{m=-\infty}^{\infty}\frac{-i^{n+1}}{\pi(2m+1)}e^{i(2m+1)x}
+   \end{align}
+   - 書き方はいろいろある
+
+*** Fourier 係数と有限項での展開
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_src R
+  #| fig-width: 6
+  def.par <- par(no.readonly = TRUE) # layout前の環境を保存
+  if(Sys.info()["sysname"]=="Darwin"){par(family = jp_font)}
+  lns <- function(x) lcm(x * par("csi") * 2.54)
+  layout(rbind(c(1,1,1,1),
+               c(2,3,4,5),
+               c(6,7,8,9)),
+         height = c(1,1,1),
+         width = c(1,1,1,1))
+  ## layout の確認
+  ## layout.show(3)
+  ## box("outer", lty = "dotted")
+  f <- function(x) {
+    if (all(Im(z <- zapsmall(x))==0)) as.numeric(z) else x
+  }
+  par(mar=c(2,1,2,.5))
+  an <- function(n){
+    ifelse(n!=0,
+    (1i)^(n+1)/(2*pi*n)*((-1)^n-1),
+    1/2)}
+  n <- -8:8
+  plot(n,Re(sapply(n,an)),type="h",ylim=c(-.5,.5),
+       col="red",lwd=2,
+       xlab="",ylab="",xaxt="n",yaxt="n")
+  axis(1,at=n,labels=n)
+  lines(n+0.1,Im(sapply(n,an)),type="h",
+        col="blue",lwd=2)
+  x <- seq(-1.5,1.5,length=20*6+1)
+  y <- rep(an(0),length=length(x))
+  for(k in 1:8){
+    plot(x,y,type="l",lwd=2,col="orange",xlab="",ylab="",xaxt="n",yaxt="n",
+         main=paste0("|n|=",k-1,"まで"))
+    axis(1,at=-1:1,labels=c(expression(-pi),0,expression(pi)))
+    y <- f(y + an(k)*exp(pi*k*1i*x) + an(-k)*exp(-pi*k*1i*x))
+  }
+  par(def.par)
+#+end_src
+   
+** COMMENT 例題 \(\sin(x),x>0\)
+- 関数
+   \begin{equation}
+     f(x)=
+     \begin{cases}
+       \sin x,&x\ge0\\
+       0,&x<0
+     \end{cases}
+     \quad
+     \in L^{2}(-\pi,\pi)
+   \end{equation}
+
+-----
+
+- Fourier 係数
+   -  \(n\not=\pm1\) のとき
+      \begin{equation}
+        C_{n}
+        =\frac{(-1)^{n}+1}{2\pi(1-n^{2})}
+      \end{equation}
+   -  \(n=\pm1\) のとき
+      \begin{equation}
+        C_{-1}
+        =\frac{i}{4},\quad
+        C_{1}
+        =\frac{-i}{4}
+      \end{equation}
+
+*** Fourier 係数と有限項での展開
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_src R
+  #| fig-width: 6
+  def.par <- par(no.readonly = TRUE) # layout前の環境を保存
+  if(Sys.info()["sysname"]=="Darwin"){par(family = jp_font)}
+  lns <- function(x) lcm(x * par("csi") * 2.54)
+  layout(rbind(c(1,1,1,1),
+               c(2,3,4,5),
+               c(6,7,8,9)),
+         height = c(1,1,1),
+         width = c(1,1,1,1))
+  ## layout の確認
+  ## layout.show(3)
+  ## box("outer", lty = "dotted")
+  f <- function(x) {
+    if (all(Im(z <- zapsmall(x))==0)) as.numeric(z) else x
+  }
+  par(mar=c(2,1,2,.5))
+  an <- function(n){
+    ifelse(n^2!=1,
+    ((-1)^n+1)/((2*pi)*(1-n^2)),
+    -1i*n/4)}
+  n <- -8:8
+  plot(n,Re(sapply(n,an)),type="h",ylim=c(-.5,.5),
+       col="red",lwd=2,
+       xlab="",ylab="",xaxt="n",yaxt="n")
+  axis(1,at=n,labels=n)
+  abline(h=seq(-.5,.5,by=.1),col="gray")
+  lines(n+0.1,Im(sapply(n,an)),type="h",
+        col="blue",lwd=2)
+  x <- seq(-1.5,1.5,length=20*6+1)
+  y <- rep(an(0),length=length(x))
+  for(k in 1:8){
+    plot(x,y,type="l",lwd=2,col="orange",xlab="",ylab="",xaxt="n",yaxt="n",
+         main=paste0("|n|=",k-1,"まで"))
+    axis(1,at=-1:1,labels=c(expression(-pi),0,expression(pi)))
+    y <- f(y + an(k)*exp(pi*k*1i*x) + an(-k)*exp(-pi*k*1i*x))
+  }
+  par(def.par)
+#+end_src
+   
+** COMMENT 例題 \(-\sin(x),x<0\)
+- 関数
+   \begin{equation}
+     f(x)=
+     \begin{cases}
+       0,&x>0\\
+       -\sin(x),&x\le0
+     \end{cases}
+     \quad
+     \in L^{2}(-\pi,\pi)
+   \end{equation}
+
+-----
+
+- Fourier 係数
+   -  \(n\not=\pm1\) のとき
+      \begin{equation}
+        C_{n}
+        =\frac{(-1)^{n}+1}{2\pi(1-n^{2})}
+      \end{equation}
+   -  \(n=\pm1\) のとき
+      \begin{equation}
+        C_{-1}
+        =\frac{-i}{4},\quad
+        C_{1}
+        =\frac{i}{4}
+      \end{equation}
+
+*** Fourier 係数と有限項での展開
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_src R
+  #| fig-width: 6
+  def.par <- par(no.readonly = TRUE) # layout前の環境を保存
+  if(Sys.info()["sysname"]=="Darwin"){par(family = jp_font)}
+  lns <- function(x) lcm(x * par("csi") * 2.54)
+  layout(rbind(c(1,1,1,1),
+               c(2,3,4,5),
+               c(6,7,8,9)),
+         height = c(1,1,1),
+         width = c(1,1,1,1))
+  ## layout の確認
+  ## layout.show(3)
+  ## box("outer", lty = "dotted")
+  f <- function(x) {
+    if (all(Im(z <- zapsmall(x))==0)) as.numeric(z) else x
+  }
+  par(mar=c(2,1,2,.5))
+  an <- function(n){
+    ifelse(n^2!=1,
+    ((-1)^n+1)/((2*pi)*(1-n^2)),
+    1i*n/4)}
+  n <- -8:8
+  plot(n,Re(sapply(n,an)),type="h",ylim=c(-.4,.4),
+       col="red",lwd=2,
+       xlab="",ylab="",xaxt="n",yaxt="n")
+  axis(1,at=n,labels=n)
+  abline(h=seq(-.5,.5,by=.1),col="gray")
+  lines(n+0.1,Im(sapply(n,an)),type="h",
+        col="blue",lwd=2)
+  x <- seq(-1.5,1.5,length=20*6+1)
+  y <- rep(an(0),length=length(x))
+  for(k in 1:8){
+    plot(x,y,type="l",lwd=2,col="orange",xlab="",ylab="",xaxt="n",yaxt="n",
+         ylim=c(-0.1,1.1),
+         main=paste0("|n|=",k-1,"まで"))
+    abline(h=-1:1)
+    axis(1,at=-1:1,labels=c(expression(-pi),0,expression(pi)))
+    y <- f(y + an(k)*exp(pi*k*1i*x) + an(-k)*exp(-pi*k*1i*x))
+  }
+  par(def.par)
+#+end_src
+   
+** COMMENT 例題 \(|\sin(x)|\)
+- 関数
+   \begin{equation}
+     f(x)=|\sin x|
+     \in L^{2}(-\pi,\pi)
+   \end{equation}
+
+-----
+
+- Fourier 係数
+   -  \(n\not=\pm1\) のとき
+      \begin{equation}
+        C_{n}
+        =\frac{(-1)^{n}+1}{\pi(1-n^{2})}
+      \end{equation}
+   -  \(n=\pm1\) のとき
+      \begin{equation}
+        C_{-1}=C_{1}=0
+      \end{equation}
+
+*** Fourier 係数と有限項での展開
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_src R
+  #| fig-width: 6
+  def.par <- par(no.readonly = TRUE) # layout前の環境を保存
+  if(Sys.info()["sysname"]=="Darwin"){par(family = jp_font)}
+  lns <- function(x) lcm(x * par("csi") * 2.54)
+  layout(rbind(c(1,1,1,1),
+               c(2,3,4,5),
+               c(6,7,8,9)),
+         height = c(1,1,1),
+         width = c(1,1,1,1))
+  ## layout の確認
+  ## layout.show(3)
+  ## box("outer", lty = "dotted")
+  f <- function(x) {
+    if (all(Im(z <- zapsmall(x))==0)) as.numeric(z) else x
+  }
+  par(mar=c(2,1,2,.5))
+  an <- function(n){
+    ifelse(n^2!=1,
+    ((-1)^n+1)/((pi)*(1-n^2)),
+    0)}
+  n <- -8:8
+  plot(n,Re(sapply(n,an)),type="h",ylim=c(-.7,.7),
+       col="red",lwd=2,
+       xlab="",ylab="",xaxt="n",yaxt="n")
+  axis(1,at=n,labels=n)
+  abline(h=seq(-.7,.7,by=.1),col="gray")
+  lines(n+0.1,Im(sapply(n,an)),type="h",
+        col="blue",lwd=2)
+  x <- seq(-1.5,1.5,length=20*6+1)
+  y <- rep(an(0),length=length(x))
+  for(k in 1:8){
+    plot(x,y,type="l",lwd=2,col="orange",xlab="",ylab="",xaxt="n",yaxt="n",
+         main=paste0("|n|=",k-1,"まで"))
+    axis(1,at=-1:1,labels=c(expression(-pi),0,expression(pi)))
+    y <- f(y + an(k)*exp(pi*k*1i*x) + an(-k)*exp(-pi*k*1i*x))
+  }
+  par(def.par)
+#+end_src
+   
+** COMMENT 例題 \(sgn\)
+- 関数
+   \begin{equation}
+     f(x)=
+     \begin{cases}
+       1,&x>0\\
+       -1,&x\le0
+     \end{cases}
+     \quad
+     \in L^{2}(-\pi,\pi)
+   \end{equation}
+
+-----
+
+- Fourier 係数
+   -  \(n=0\) のとき
+      \begin{equation}
+        C_{0}
+        =0
+      \end{equation}
+   -  \(n\not=0\) のとき
+      \begin{equation}
+        C_{n}
+        =\frac{i}{\pi n}((-1)^{n}-1)
+      \end{equation}
+
+
+*** Fourier 係数と有限項での展開
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_src R
+  #| fig-width: 6
+  def.par <- par(no.readonly = TRUE) # layout前の環境を保存
+  if(Sys.info()["sysname"]=="Darwin"){par(family = jp_font)}
+  lns <- function(x) lcm(x * par("csi") * 2.54)
+  layout(rbind(c(1,1,1,1),
+               c(2,3,4,5),
+               c(6,7,8,9)),
+         height = c(1,1,1),
+         width = c(1,1,1,1))
+  ## layout の確認
+  ## layout.show(3)
+  ## box("outer", lty = "dotted")
+  f <- function(x) {
+    if (all(Im(z <- zapsmall(x))==0)) as.numeric(z) else x
+  }
+  par(mar=c(2,1,2,.5))
+  an <- function(n){
+    ifelse(n!=0,
+    (1i)*((-1)^n-1)/((pi)*n),
+    0)}
+  n <- -8:8
+  plot(n,Re(sapply(n,an)),type="h",ylim=c(-.7,.7),
+       col="red",lwd=2,
+       xlab="",ylab="",xaxt="n",yaxt="n")
+  axis(1,at=n,labels=n)
+  abline(h=seq(-.7,.7,by=.1),col="gray")
+  lines(n+0.1,Im(sapply(n,an)),type="h",
+        col="blue",lwd=2)
+  x <- seq(-1.5,1.5,length=20*6+1)
+  y <- rep(an(0),length=length(x))
+  for(k in 1:8){
+    plot(x,y,type="l",lwd=2,col="orange",xlab="",ylab="",xaxt="n",yaxt="n",
+         ylim=c(-1.2,1.2),
+         main=paste0("|n|=",k-1,"まで"))
+    axis(1,at=-1:1,labels=c(expression(-pi),0,expression(pi)))
+    abline(h=-1:1,col="gray")
+    y <- f(y + an(k)*exp(pi*k*1i*x) + an(-k)*exp(-pi*k*1i*x))
+  }
+  par(def.par)
+#+end_src
+   
+
+* 不連続点の性質
+# これまでは暗黙の内に関数 \(f\) の連続性を仮定しているが，
+# \(f\) に不連続点がある場合には注意する必要がある．
+
+** 片側極限
+- 定義
+   #+begin_callout-note
+   \(h>0\) として
+   \begin{align}
+     f(x{-}0)&=\lim_{h\to0}f(x-h)\\
+     f(x{+}0)&=\lim_{h\to0}f(x+h)
+   \end{align}
+   と書く．
+   これを片側極限という．
+   #+end_callout-note
+
+** 不連続点での評価
+- 不連続関数 \\
+   点 \(x\) において不連続な関数を考える．
+   \begin{equation}
+     f(x{-}0)\not=f(x{+}0)
+   \end{equation}
+   点 \(x\) 以外の近傍での有界性を仮定する．
+   \begin{align}
+     &\sup_{0 < h < \delta}|f(x-h)-f(x{-}0)| < \infty\\
+     &\sup_{0 < h < \delta}|f(x+h)-f(x{+}0)| < \infty
+   \end{align}
+
+-----
+
+- 定理で評価した式
+   \begin{equation}
+     f_{r}(x)-f(x)
+     =\int_{-\pi}^{\pi}P_{r}(y)\{f(x-y)-f(x)\}dy
+   \end{equation}
+   \begin{equation}
+     P_{r}(x)
+     =\frac{1}{2\pi}
+     \sum_{n=-\infty}^{\infty}r^{|n|}e^{inx}
+   \end{equation}
+
+-----
+
+-  \(P_{r}\) の性質 \\
+   \(P_{r}\) の積分は偶関数であることから以下が成り立つ．
+   \begin{align}
+     \int_{-\pi}^{0}P_{r}(y)dy&=\frac{1}{2}\\
+     \int_{0}^{\pi}P_{r}(y)dy&=\frac{1}{2}
+   \end{align}
+
+-----
+
+- 不連続点まわりでの評価
+   \begin{align}
+     &\Biggl|\int_{-\delta}^{\delta}P_{r}(y)f(x{-}y)-\frac{f(x{-}0)+f(x{+}0)}{2}dy\Biggr|\\
+     &\le
+     \Biggl|\int_{-\delta}^{0}P_{r}(y)\{f(x{-}y)-f(x{+}0)\}dy\Biggr|\\
+     &\quad+\Biggl|\int_{0}^{\delta}P_{r}(y)\{f(x{-}y)-f(x{-}0)\}dy\Biggr|\\
+     &\le
+       \frac{1}{2}\sup_{-\delta < y < 0}|f(x{-}y)-f(x{+}0)|\\
+     &\quad+\frac{1}{2}\sup_{0 < y < \delta}|f(x{-}y)-f(x{-}0)|\\
+     &\to^{\delta\to0}0
+   \end{align}
+
+-----
+
+- 不連続点の Fourier 級数展開
+   #+begin_callout-important
+   関数 \(f\) の Fourier 級数展開 \(\tilde{f}\) は
+   \begin{equation}
+     \tilde{f}(x)
+     =\lim_{r\to1}\int_{-\pi}^{\pi}P_{r}(y)f(x-y)dy
+     =\frac{f(x{-}0)+f(x{+}0)}{2}
+   \end{equation}
+   が成り立つので，
+   \(f\) の不連続点での Fourier 級数展開は
+   両側からの極限の平均値となる．
+   #+end_callout-important
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** COMMENT 練習問題
+- 以下の関数 \(f\) は \(x=0\) で不連続となる．
+   Fourier 級数での \(f(0)\) の値を求めよ．
+   \begin{equation}
+     f(x)=
+     \begin{cases}
+       0,&x\le 0\\
+       1,&x > 0
+     \end{cases}
+     \quad
+     \in L^{2}(-\pi,\pi)
+   \end{equation}
+
+** 解答例                                                                :answer:
+- Fourier 級数展開に代入すればよい
+   \begin{align}
+     f(0)
+     &=\frac{1}{2}+\sum_{n\not=0}\frac{i\{(-1)^{n}-1\}}{2\pi n}\\
+     &=\frac{1}{2}+\sum_{n=1}^{\infty}
+       \left\{\frac{i\{(-1)^{-n}-1\}}{-2\pi n}+\frac{i\{(-1)^{n}-1\}}{2\pi n}\right\}\\
+     &=\frac{1}{2}
+       =\frac{f(0{-}0)+f(0{+}0)}{2}
+   \end{align}
+
+** 練習問題
+- 以下の関数 \(f\) は \(x=\pi/2\) で不連続となる．
+   Fourier 級数での \(f(\pi/2)\) の値を求めよ．
+   \begin{equation}
+     f(x)=
+     \begin{cases}
+       1,&|x|\le\pi/2\\
+       0,&|x|>\pi/2
+     \end{cases}
+     \quad
+     \in L^{2}(-\pi,\pi)
+   \end{equation}
+
+** 解答例                                                                :answer:
+- Fourier 級数展開に代入すればよい
+   \begin{align}
+     f(\pi/2)
+     &=\frac{1}{2}+\sum_{n\not=0}\frac{i^{n+1}\{(-1)^{n}-1\}}{2\pi n}e^{i\pi/2\cdot n}\\
+     &=\frac{1}{2}+\sum_{n=1}^{\infty}
+       \left\{\frac{i^{-2n+1}\{(-1)^{-n}-1\}}{-2\pi n}+\frac{i^{2n+1}\{(-1)^{n}-1\}}{2\pi n}\right\}\\
+     &=\frac{1}{2}
+       =\frac{f(\pi/2{-}0)+f(\pi/2{+}0)}{2}
+   \end{align}
+
+
+* Fourier 係数の性質
+** 畳み込み
+- 定義
+   #+begin_callout-note
+   周期 \(2\pi\) をもつ関数 \(f\) と \(g\) の
+   *畳み込み* (合成積; convolution) \(h\)
+   は以下で定義される．
+   \begin{align}
+     h(x)
+     &=\int_{-\pi}^{\pi}f(x-y)g(y)dy \\
+     &=\int_{-\pi}^{\pi}f(y)g(x-y)dy \\
+     &= f*g(x)
+   \end{align}
+   #+end_callout-note
+   - /関数 \(f,g\) は周期 \(2\pi\) をもつことに注意して，
+      変数変換 \(x-y=z\) を用いて2つの定義が同値であることを確認せよ/
+
+**  \(L^{p}\) ノルム
+- 定義
+   #+begin_callout-note
+   関数 \(f\) の \(L^{p}\) ノルムを以下で定義する．
+   \begin{equation}
+     \|f\|_{L^{p}}=\left(\int_{\Omega}|f(x)|^{p}dx\right)^{1/p}
+   \end{equation}
+   ただし \(\Omega\) は定義域で，一般には \(\mathbb{R}\) 上の適当な区間．
+   #+end_callout-note
+   - /内積から自然に導かれたノルムは \(L^{2}\) ノルムである/
+
+**  \(L^{p}\) 空間
+- 定義
+   #+begin_callout-note
+   \begin{align}
+     L^{p}(\Omega)
+     &=\left\{f\;\Big|\int_{\Omega}|f(x)|^{p}dx < \infty\right\}\\
+     &=\left\{f\;\big|\|f\|_{L^{p}} < \infty\right\}
+   \end{align}
+   #+end_callout-note
+
+** Riemann-Lebesgue の定理
+- 定理
+   #+begin_callout-important
+   \(f\in L^{1}(-\pi,\pi)\) の Fourier 係数 \(a_{n}=\langle f,\phi_{n}\rangle\) は
+   \begin{equation}
+     \lim_{n\to\pm\infty}a_{n}=0
+   \end{equation}
+   となる．
+   #+end_callout-important
+
+-----
+
+- 証明 \\
+   \(f_r\) の Fourier 係数を \(a_{n}(r)\) と書くと
+   \begin{align}
+     |a_{n}|
+     &\le|a_{n}-a_{n}(r)|+|a_{n}(r)|\\
+     &=|a_{n}-a_{n}(r)|+|a_{n}|r^{|n|}\\
+     &\le\frac{1}{\sqrt{2\pi}}\|f-P_{r}*f\|_{L^{1}}
+       +\frac{1}{\sqrt{2\pi}}r^{|n|}\|f\|_{L^{1}}
+   \end{align}
+   ただし \(*\) は畳み込みを表す．
+
+   ここで \(r\) を1に近くとれば第1項はいくらでも小さくすることができる．
+   また \(|n|\) を十分大きくとれば第2項はいくらでも小さくなるので，
+   \(\lim_{n\to\pm\infty}a_{n}=0\) が示される．
+
+-----
+
+- (証明のつづき) \\
+   最後の不等号は以下を用いればよい．
+   \begin{align}
+     |a_{n}|
+     &=\left|\int f(x)\frac{1}{\sqrt{2\pi}}e^{-inx}dx\right|\\
+     &\le\frac{1}{\sqrt{2\pi}}\int\left|f(x)e^{-inx}\right|dx\\
+     &=\frac{1}{\sqrt{2\pi}}\int\left|f(x)\right|dx
+       =\frac{1}{\sqrt{2\pi}}\|f\|_{L^{1}}
+   \end{align}
+   -  \(L^{1}\) 関数であれば係数の存在が保証されることを示している
+
+** Riemann-Lebesgue の定理の応用
+- Fourier 級数の項別微分
+   #+begin_callout-note
+   関数 \(f\) は区間 \((-\pi,\pi)\) で連続，
+   \(f(-\pi)=f(\pi)\) ，
+   ほとんどいたるところで \(f'\) が存在し，
+   \(f'\in L^{2}\cap L^{1}\) であるとする．
+   \(f,f'\) の Fourier 級数展開をそれぞれ
+   以下で表す．
+   \begin{align}
+     f(x)&=\sum_{n} a_{n}\phi_{n}(x)\\
+     f'(x)&=\sum_{n} b_{n}\phi_{n}(x)
+   \end{align}
+   \(f\) を項別に微分して
+   \(a_{n}\) と \(b_{n}\) の間の以下の関係を得る．
+   \begin{equation}
+     b_{n}=in\cdot a_{n}
+   \end{equation}
+   #+end_callout-note
+
+-----
+
+- 滑らかな関数の高周波成分
+   #+begin_callout-note
+   Riemann-Lebesgue の定理より \(b_{n}\to0\;(n\to\infty)\) なので，
+   \(a_{n}=o(1/n)\) (Landau の記号)となる．
+   すなわち微分できるくらい滑らかな関数は
+   \(n\to\infty\) において \(1/n\) より速く \(a_{n}\) が小さくなる
+   (高周波成分が減衰する)．
+   #+end_callout-note
+
+
+* 関数の積とノルム
+# このとき関数の積のノルム
+# 関数のノルムの間にはいくつかの関係が成り立つ．
+
+** Hölder の不等式
+- 定理
+   #+begin_callout-important
+   \(1/p+1/q=1,\,p,q>0\)
+   とする．
+   このとき
+   \begin{equation}
+     \left|\int_{\Omega} u(x)v(x)dx\right|\leq\|u\|_{L^{p}}\|v\|_{L^{q}}
+   \end{equation}
+   #+end_callout-important
+   - /Cauchy-Schwarz の不等式 (\(p=q=2\)) の一般化である/
+
+-----
+
+- 証明 \\
+   対数関数の凸性と \(1/p+1/q=1\) から
+   任意の \(a,b>0\) について
+   \begin{equation}
+     \log\left(\frac{a^{p}}{p}+\frac{b^{q}}{q}\right)
+     \geq
+     \frac{1}{p}\log a^{p} + \frac{1}{q}\log b^{q}
+     = \log ab
+   \end{equation}
+   が成り立つ．
+   - /凸性について曖昧な者は意味を確認せよ/
+
+-----
+
+- (証明のつづき) \\
+   また対数関数の単調性から
+   \begin{equation}
+     \frac{a^{p}}{p}+\frac{b^{q}}{q}
+     \ge
+     ab
+   \end{equation}
+   が成り立つ．したがって
+   \begin{align}
+     &\frac{1}{\|u\|_{L^{p}}\|v\|_{L^{q}}}
+       \left|\int u(x)v(x)dx\right|
+       \le
+       \int\frac{|u(x)|}{\|u\|_{L^{p}}}\frac{|v(x)|}{\|v\|_{L^{q}}}dx\\
+     &\quad\le
+       \frac{1}{p\|u\|_{L^{p}}^{p}}\int|u(x)|^{p}dx
+       + \frac{1}{q\|v\|_{L^{q}}^{q}}\int|v(x)|^{q}dx\\
+     &\quad=\frac{1}{p}+\frac{1}{q}=1
+   \end{align}
+
+** 畳み込みのノルム
+- 定理
+   #+begin_callout-important
+   \begin{equation}
+     h(x)=\int_{-\pi}^{\pi}f(x-y)g(y)dy
+   \end{equation}
+   とするとき
+   \begin{equation}
+     \|h\|_{L^{p}}\leq\|g\|_{L^{1}}\|f\|_{L^{p}}
+   \end{equation}
+   #+end_callout-important
+
+-----
+
+- 証明 \\
+   \(1/p+1/q=1\) とする．
+   \begin{align}
+     |h(x)|
+     &\le
+       \int|f(x-y)g(y)|dy\\
+     &=
+       \int|f(x-y)||g(y)|^{\frac{1}{p}}|g(y)|^{\frac{1}{q}}dy\\
+     &\le
+       \left(\int|f(x-y)|^{p}|g(y)|dy\right)^{\frac{1}{p}}
+       \left(\int|g(y)|dy\right)^{\frac{1}{q}}
+   \end{align}
+   が成り立つ．
+
+-----
+
+- (証明のつづき) \\
+   これより
+   \begin{align}
+     \|h\|_{L^{p}}^{p}
+     &=\int|h(x)|^{p}dx\\
+     &\le
+       \|g\|_{L^{1}}^{\frac{p}{q}}
+       \int\int|f(x-y)|^{p}|g(y)|dydx\\
+     &=
+       \|g\|_{L^{1}}^{\frac{p}{q}}
+       \int|f(x-y)|^{p}dx\int|g(y)|dy\\
+     &=
+       \|g\|_{L^{1}}^{\frac{p}{q}+1}
+       \|f\|_{L^{p}}^{p}
+       =
+       \|g\|_{L^{1}}^{p}
+       \|f\|_{L^{p}}^{p}
+   \end{align}
+
+** 畳み込みの Fourier 級数
+- 係数の存在
+   #+begin_callout-note
+   先の定理において \(p=1\) とすると
+   \begin{equation}
+     \|h\|_{L^{1}}\le\|f\|_{L^{1}}\|g\|_{L^{1}}
+   \end{equation}
+   となり，
+   \(f,g\in L^{1}(-\pi,\pi)\) なら
+   \(h\in L^{1}(-\pi,\pi)\) となる．
+   このことから
+   畳み込み \(h\) の Fourier 係数が存在することが保証される．
+   #+end_callout-note
+
+-----
+
+- 係数の関係
+   #+begin_callout-note
+   \(f,g,h\) の Fourier 係数をそれぞれ \(a_{n},b_{n},c_{n}\) とすると
+   \begin{align}
+     c_{n}
+     &=\frac{1}{\sqrt{2\pi}}\int h(x) e^{-inx}dx\\
+     &=\frac{1}{\sqrt{2\pi}}\int\int f(x-y)g(y)dy\; e^{-inx}dx\\
+     &=\frac{1}{\sqrt{2\pi}}\int\int f(x-y)e^{-in(x-y)}g(y)e^{-iny}dxdy\\
+     &=\sqrt{2\pi}\cdot\frac{1}{\sqrt{2\pi}}\int f(z)e^{-inz}dz
+       \cdot\frac{1}{\sqrt{2\pi}}\int g(y)e^{-iny}dy\\
+     &=\sqrt{2\pi}a_{n}b_{n}
+   \end{align}
+   という関係が成り立つ．
+   #+end_callout-note
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** COMMENT 練習問題
+- 関数 \(f\) を
+   \begin{equation}
+     f(x)=
+     \begin{cases}
+       0,&x\le 0\\
+       1,&x > 0
+     \end{cases}
+     \quad
+     \in L^{2}(-\pi,\pi)
+   \end{equation}
+   とするとき，畳み込み \(f*f\) を求めよ．
+- 関数 \(f*f\) を Fourier 級数展開せよ．
+
+** 解答例                                                                :answer:
+- 周期関数であることに注意して定義に従って計算する．
+   \begin{align}
+     f(x-y)
+     &=
+       \begin{cases}
+         0,&x\le y\\
+         1,&x > y
+       \end{cases}\\
+     f*f(x)
+     &=\int_{-\pi}^{\pi}f(x-y)f(y)dy \\
+     &=
+       \begin{cases}
+         x, &x \ge 0\\
+         -x, &x < 0 
+       \end{cases}
+   \end{align}
+   - 図を描いて確認せよ．
+
+** 練習問題
+- 関数 \(f\) を
+   \begin{equation}
+     f(x)=
+     \begin{cases}
+       1,&|x|\le\pi/2\\
+       0,&|x|>\pi/2
+     \end{cases}
+     \quad
+     \in L^{2}(-\pi,\pi)
+   \end{equation}
+   とするとき，畳み込み \(f*f\) を求めよ．
+- 関数 \(f*f\) を Fourier 級数展開せよ．
+
+** 解答例                                                                :answer:
+- 周期関数であることに注意して定義に従って計算する．
+   \begin{align}
+     f(x-y)
+     &=
+       \begin{cases}
+         1,&-\pi/2\le x-y\le\pi/2\\
+         0,&|x-y|>\pi/2
+       \end{cases}\\
+     f*f(x)
+     &=\int_{-\pi}^{\pi}f(x-y)f(y)dy \\
+     &=
+       \begin{cases}
+         \pi-x, &x \ge 0\\
+         \pi+x, &x < 0 
+       \end{cases}
+      = \pi-|x|
+   \end{align}
+   -  \(f(x-y),f(y)\)ともに1となる範囲を考えれば良い
+   -  \(|x|\in L^{2}(-\pi,\pi)\) の Fourier 級数展開と比較せよ
+
+    
+* 今回のまとめ
+- Fourier 級数の性質
+   - Fourier 級数展開:
+      \begin{equation}
+        f(x)
+        =\sum_{-\infty}^{\infty}\langle f,\phi_{n}\rangle\phi_{n}(x)
+      \end{equation}
+      \begin{equation}
+        \phi_{n}(x)=\frac{1}{\sqrt{2\pi}}e^{inx},\;n=0,\pm1,\pm2,\dotsc
+      \end{equation}
+   - 不連続点での Foureir 級数の値は平均値
+   - 連続(滑らか)な関数に高い周波数は含まれない(Riemann-Lebesgue の定理)
+   - 畳み込みの Fourier 係数は元の関数の係数の積に比例する
+
+** COMMENT 注意
+- 確認テスト (講義5の中)
+   - Fourier 級数の基本的な問題の復習
+      - 手を動かしてしっかり計算
+      - 場合分けや番号の偶奇に注意
+      - 前回の問題との結果を比較
+   - 試験の意味を考えて誠実な対応をすること
+   - ネットワーク環境等には自身で配慮すること
+
+** COMMENT 注意
+- 次回は理解度の確認
+   -  8:50 - 問題・解答用紙 配布
+   -  9:00 - 開始
+   - 10:00 - 解答用紙回収後に解説
+
+
+* Footnotes                                                          :ignore:
