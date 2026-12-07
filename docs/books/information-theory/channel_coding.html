@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4&nbsp; 通信路符号化 – 情報理論</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./quantization.html" rel="next">
+<link href="./source_coding.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./channel_coding.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">通信路符号化</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">情報理論</a> 
+        <div class="sidebar-tools-main">
+    <a href="./information_theory.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">はじめに</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./basics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">情報理論の基礎事項</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./source_coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">情報源符号化</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./channel_coding.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">通信路符号化</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./quantization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">連続情報の離散化</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">付録</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appendix.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">補遺</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#通信路のモデル" id="toc-通信路のモデル" class="nav-link active" data-scroll-target="#通信路のモデル"><span class="header-section-number">4.1</span> 通信路のモデル</a></li>
+  <li><a href="#条件付きエントロピーと相互情報量" id="toc-条件付きエントロピーと相互情報量" class="nav-link" data-scroll-target="#条件付きエントロピーと相互情報量"><span class="header-section-number">4.2</span> 条件付きエントロピーと相互情報量</a></li>
+  <li><a href="#blahut-有本アルゴリズム" id="toc-blahut-有本アルゴリズム" class="nav-link" data-scroll-target="#blahut-有本アルゴリズム"><span class="header-section-number">4.3</span> Blahut-有本アルゴリズム</a></li>
+  <li><a href="#パリティ検査符号" id="toc-パリティ検査符号" class="nav-link" data-scroll-target="#パリティ検査符号"><span class="header-section-number">4.4</span> パリティ検査符号</a></li>
+  <li><a href="#hamming符号" id="toc-hamming符号" class="nav-link" data-scroll-target="#hamming符号"><span class="header-section-number">4.5</span> Hamming符号</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-channel-coding" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">通信路符号化</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>「通信路符号化」とは，ある情報をどこか別の場所に伝達する際に，情報を上手く符号化することによってその通信の過程で受ける雑音の影響をどのようにして避けるかを考える問題である．情報理論において，通信路は条件付き確率を用いて定式化されるが，通信路の性質を記述するためには条件付き確率に関係するいくつかの情報量を定義しておく必要がある．</p>
+<section id="通信路のモデル" class="level2 page-columns page-full" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="通信路のモデル"><span class="header-section-number">4.1</span> 通信路のモデル</h2>
+<p>通信路は，入力文字列<span class="math inline">\(X^N\)</span>と出力文字列<span class="math inline">\(Y^N\)</span>の対応関係を表す条件付き確率<span class="math display">\[\begin{equation*}
+P(Y^N|X^N)
+\end{equation*}\]</span>として表現されるが，情報源と同じように通信路も一般の形で扱うのは現実的ではなく，簡略化したモデルを考える必要がある．</p>
+<div id="fig-channel" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-channel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/bsc.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">二元対称通信路</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 100.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/bec.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">二元対称消失通信路</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig margin-caption" id="fig-channel-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;4.1: アルファベットが<span class="math inline">\(\{0,1\}\)</span>の場合の通信路のモデルの例．
+</figcaption>
+</figure>
+</div>
+<section id="記憶のない通信路" class="level4">
+<h4 class="anchored" data-anchor-id="記憶のない通信路">記憶のない通信路</h4>
+<p>情報源と同様に，時刻<span class="math inline">\(i\)</span>における入出力文字<span class="math inline">\(X_i,Y_i\)</span>の条件付き確率が，過去の影響を受けずに独立であるとするのが無記憶通信路である．特に条件付き確率が時間によらず一定であるとして定常無記憶通信路<span class="math display">\[\begin{equation*}
+P(Y^N|X^N)=P(Y_N|X_N)P(Y_{N-1}|X_{N-1})\dots P(Y_2|X_2)P(Y_1|X_1)
+\end{equation*}\]</span>が，解析や応用の上でよく用いられる．この場合，入力が文字<span class="math inline">\(X\)</span>であったときにどういう確率で文字<span class="math inline">\(Y\)</span>が出力されるかだけ判れば，入力文字列<span class="math inline">\(X^N\)</span>と出力文字列<span class="math inline">\(Y^N\)</span>との関係が記述できる．入力<span class="math inline">\(X_i\)</span>のアルファベットが<span class="math inline">\(\{0,1\}\)</span>の2値である場合の典型的な例を図<a href="#fig-channel" class="quarto-xref"><span>4.1</span></a>に示す．</p>
+<p>二元対称通信路は，入力された<span class="math inline">\(0, 1\)</span>が確率<span class="math inline">\(p\)</span>で反転(<span class="math inline">\(0\)</span>が<span class="math inline">\(1\)</span>に，<span class="math inline">\(1\)</span>が<span class="math inline">\(0\)</span>に間違える)して伝達されてしまう通信路である．紙に書き取って伝えようとした場合の書き誤りを単純にモデル化したものと考えることができるであろう．もう一つの二元対称消失通信路は，入力が確率<span class="math inline">\(p_1\)</span>で反転するとともに，確率<span class="math inline">\(p_2\)</span>でどちらかわからなくなってしまう通信路である．消失は，紙が古くなって黄ばんだり汚れたりして書き取った文字が<span class="math inline">\(0\)</span>なのか<span class="math inline">\(1\)</span>なのか判らなくなるような状況をモデル化したものと思えばよいだろう．</p>
+</section>
+<section id="記憶のある通信路" class="level4 page-columns page-full">
+<h4 class="anchored" data-anchor-id="記憶のある通信路">記憶のある通信路</h4>
+<p>記憶のない場合には反転や消失による雑音が，まったくランダムにのることを想定しているが，過去の入出力に応じて入出力の条件付き確率が変化する通信路では，ある時間帯に固まって雑音がのるような状況(バースト誤り)をモデル化することになる．簡単なモデルとしては，通信路の状態が雑音が起こりやすい状態と起こりにくい状態の間を行ったり来たりすると考える一種の隠れマルコフモデルであるギルバートモデルがある(図<a href="#fig-gilbert" class="quarto-xref"><span>4.2</span></a>参照)．</p>
+<div id="fig-gilbert" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-gilbert-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/gilbert.svg" class="img-fluid figure-img" style="width:70.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-gilbert-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;4.2: 記憶のある通信路の例(ギルバートモデル)．
+</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="条件付きエントロピーと相互情報量" class="level2 page-columns page-full" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="条件付きエントロピーと相互情報量"><span class="header-section-number">4.2</span> 条件付きエントロピーと相互情報量</h2>
+<p>通信路での入力を<span class="math inline">\(X\)</span>，通信路からの出力を<span class="math inline">\(Y\)</span>で表すことにし，入出力に用いる文字はともに<span class="math inline">\(i=1,\dots,k\)</span>としておく．通信路の特性を表す条件付き確率として<span class="math inline">\(P(Y|X)\)</span>が与えられたとき，<span class="math inline">\(X=i\)</span>における出力のエントロピーは，エントロピーの定義から自然に<span class="math display">\[\begin{align*}
+H(Y|X=i)
+&amp;=E_{P(Y|X=i)}\left[\log\frac{1}{P(Y|X=i)}\right]\\
+&amp;=\sum_{j=1}^{k}P(Y=j|X=i)\log\frac{1}{P(Y=j|X=i)}
+\end{align*}\]</span>と導かれる．これは入力<span class="math inline">\(X\)</span>を<span class="math inline">\(i\)</span>に固定しているので，更に入力の分布で平均して<span class="math display">\[\begin{align*}
+H(Y|X)
+&amp;=E_{P(X)}E_{P(Y|X)}\left[\log\frac{1}{P(Y|X)}\right]\\
+&amp;=\sum_{i=1}^{k}P(X=i)\sum_{j=1}^{k}P(Y=j|X=i)\log\frac{1}{P(Y=j|X=i)}
+\end{align*}\]</span>としたものが，「条件付きエントロピー」である．このとき，<span class="math inline">\(H(Y|X)\)</span>は<span class="math inline">\(P(Y|X)\)</span>のみで求められるのではなく，<span class="math inline">\(P(X)\)</span>が必要なことに注意する．同時確率<span class="math inline">\(P(X,Y)\)</span>を与えれば，<span class="math inline">\(P(X)\)</span>や<span class="math inline">\(P(Y|X)\)</span>が計算できるので，別の言い方をすれば，条件付きエントロピー<span class="math inline">\(H(Y|X)\)</span>は，<span class="math inline">\(X\)</span>と<span class="math inline">\(Y\)</span>の条件付き確率<span class="math inline">\(P(Y|X)\)</span>に対して定義されるのではなく，<span class="math inline">\(X\)</span>と<span class="math inline">\(Y\)</span>の同時確率<span class="math inline">\(P(Y|X)P(X)=P(X,Y)\)</span>に対して定義されることになる．</p>
+<p>条件付きエントロピーを用いると，同時エントロピーは<span class="math display">\[\begin{equation*}
+H(X,Y)=H(X)+H(Y|X)
+\end{equation*}\]</span>と分解されるが，この性質は「エントロピーの加法性」と呼ばれる．確率変数の曖昧さ・乱雑さという観点からは，<span class="math inline">\(H(X,Y)\)</span> は確率変数<span class="math inline">\(X,Y\)</span>に関する曖昧さを表わし，<span class="math inline">\(H(X)\)</span> は確率変数<span class="math inline">\(X\)</span>のみの曖昧さを表わしているので，その差にあたる条件付きエントロピー<span class="math inline">\(H(Y|X)\)</span>は，<span class="math inline">\(X\)</span>がわかったときの<span class="math inline">\(Y\)</span>の曖昧さを表わすと考えられる．符号化の観点からは，<span class="math display">\[\begin{equation*}
+H(Y|X)=H(X,Y)-H(X)
+\end{equation*}\]</span>と書けばわかるように，何らかの関係のある<span class="math inline">\(X\)</span>と<span class="math inline">\(Y\)</span>を同時に符号化して伝えようとするとき，<span class="math inline">\(X\)</span>を伝えた後で，<span class="math inline">\(Y\)</span>を伝えるのに必要な平均符号長ということになる．極端な例としては<span class="math inline">\(Y=X\)</span>が常に成り立っている場合が考えられ，このときには<span class="math inline">\(X\)</span>が決まると自動的に<span class="math inline">\(Y\)</span>が決まるため，条件付きエントロピーは<span class="math inline">\(0\)</span>となる．あたりまえであるが，<span class="math inline">\(X\)</span>を伝えれば<span class="math inline">\(Y\)</span>について伝える必要がないことを示している．</p>
+<p>上の条件付きエントロピーの解釈は，<span class="math inline">\(X\)</span>と<span class="math inline">\(Y\)</span>を同時に符号化することを想定したもので，通信路の性質を論じる上では十分な量ではない．通信路固有の性質を考えるためには，ある意味で条件付きエントロピーを対称化した「相互情報量」という量を用いる．相互情報量の定義は<span class="math display">\[\begin{align*}
+I(X;Y)
+&amp;=H(X)-H(X|Y)\\
+&amp;=H(Y)-H(Y|X)\\
+&amp;=H(X)+H(Y)-H(X,Y)
+\end{align*}\]</span>で与えられ，その意味するところは<span class="math inline">\(X\)</span>に関する曖昧さから<span class="math inline">\(Y\)</span>を知ったあとに残る<span class="math inline">\(X\)</span>の曖昧さを引いたもの，あるいは<span class="math inline">\(X\)</span>と<span class="math inline">\(Y\)</span>について交換したものとなる．符号化の観点からは，<span class="math inline">\(Y\)</span>を記述するために必要な平均符号長から，<span class="math inline">\(X\)</span>を知った後で<span class="math inline">\(Y\)</span>を記述するために必要な平均符号長を引いたものであるから，直感的には<span class="math inline">\(Y\)</span>が持っている<span class="math inline">\(X\)</span>に関する平均の情報量と捉えることができる．</p>
+<div id="fig-mutual-information" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-mutual-information-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/mutual-information.svg" class="img-fluid figure-img" style="width:60.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-mutual-information-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;4.3: 相互情報量の集合的解釈
+</figcaption>
+</figure>
+</div>
+<p>さて，ここで漸近等分割性の考え方を使って，相互情報量の意味を考えてみよう．<span class="math inline">\(X=x\)</span>で条件付けたエントロピーの意味は，直感的には<span class="math display">\[\begin{equation*}
+H(Y|x)=\text{(}x\text{を送ろうとしたとき情報がどのくらいぼやけるか)}
+\end{equation*}\]</span>ということになる．十分長い系列<span class="math inline">\(X^n=x^n\)</span>を送ったときには，通信路で雑音が加わって受け取られる<span class="math inline">\(Y^n\)</span>はだいたい<span class="math display">\[\begin{equation*}
+2^{nH(Y|x)}
+\end{equation*}\]</span>種類になっていると考えることができる．これを<span class="math inline">\(X\)</span>の分布に関して平均して考えると，<span class="math inline">\(H(Y|X)\)</span>がそのタイプの数についての平均的な量を表しているので，大きな<span class="math inline">\(n\)</span>に対してはどのような入力系列に対しても通信路の出力側で受け取られるタイプは<span class="math display">\[\begin{equation*}
+2^{nH(Y|X)}
+\end{equation*}\]</span>種類あると考えられる．一方，<span class="math inline">\(Y\)</span>のエントロピーが<span class="math inline">\(H(Y)\)</span>であるとき，長さ<span class="math inline">\(n\)</span>の系列のタイプは<span class="math display">\[\begin{equation*}
+2^{nH(Y)}
+\end{equation*}\]</span>種類あるので，入力側で<span class="math display">\[\begin{equation*}
+\frac{2^{nH(Y)}}{2^{nH(Y|X)}}=2^{nI(X;Y)}
+\end{equation*}\]</span>種類の系列にだけに限って送ることにすれば，ある系列が途中で雑音を受けて変化したとしても，受け取る側では重なりがないので，もともとどの系列を送ったのか推測することができる．</p>
+<div id="fig-channel-coding" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-channel-coding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/channel_coding.svg" class="img-fluid figure-img" style="width:70.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-channel-coding-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;4.4: 通信路による信号の変化．
+</figcaption>
+</figure>
+</div>
+<p>通信路に入力できる系列の種類を一番多くするためには，<span class="math inline">\(I(X;Y)\)</span>をできるだけ大きくすれば良い．通信路の条件付き確率分布は<span class="math inline">\(P(Y|X)\)</span>で一定であるが，適当な文字の変換を考えることによって<span class="math inline">\(P(X)\)</span>はある程度自由に変更して相互情報量を大きくすることができるが，上手に<span class="math inline">\(P(X)\)</span>選ぶことによって最大となった相互情報量<span class="math display">\[\begin{equation*}
+C=\max_{P(X)}I(X;Y)
+\end{equation*}\]</span>を通信路容量という．</p>
+<p>このとき，通信路容量で表される量の情報を誤りなく送ることができる符号の存在を保証するのが，次の通信路符号化定理(Shannonの第二定理)である．</p>
+<p>通信路の容量が<span class="math inline">\(C\)</span>のとき，この通信路を通して<span class="math inline">\(R&lt;C\)</span>を満たす任意の通信レートで，任意に小さい誤り確率で送る符号化が存在する．ただし，通信レート<span class="math inline">\(R\)</span>は<span class="math display">\[\begin{align*}
+R
+&amp;=\log\frac{\text{実際に伝達される系列の種類}}
+{\text{通信路に入力される系列の種類}}\\
+&amp;=\frac{\text{実際に伝達される文字数}}{\text{通信路に入力する文字数}}
+\end{align*}\]</span>である．</p>
+<p>上で述べたタイプによる証明のアイデアはShannonが最初に考えたものであるが，あまり厳密でない．誤り確率を厳密に評価した証明は，例えば<span class="citation" data-cites="Cover_Thomas_2005_ElementsInformationTheory">(<a href="#ref-Cover_Thomas_2005_ElementsInformationTheory" role="doc-biblioref">Cover と Thomas 2005年</a>)</span>などを参照してほしい．</p>
+</section>
+<section id="blahut-有本アルゴリズム" class="level2 page-columns page-full" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="blahut-有本アルゴリズム"><span class="header-section-number">4.3</span> Blahut-有本アルゴリズム</h2>
+<p><span class="math inline">\(I(X;Y)\)</span>が0ならば<span class="math inline">\(X\)</span>と<span class="math inline">\(Y\)</span>は独立となる．これは直観的には，<span class="math inline">\(Y\)</span>を見ても，元の<span class="math inline">\(X\)</span>とは関係ないので，<span class="math inline">\(Y\)</span>から<span class="math inline">\(X\)</span>を推定することが不可能であることを意味している．逆に<span class="math inline">\(I(X;Y)\)</span>が大きいのであれば，<span class="math inline">\(X\)</span>と<span class="math inline">\(Y\)</span>との間には強い関係があるので，<span class="math inline">\(Y\)</span>を知ることによって<span class="math inline">\(X\)</span>を精度良く推測することができる．通信路容量は相互情報量<span class="math inline">\(I(X;Y)\)</span>の最大値を与える<span class="math inline">\(P(X)\)</span>を用いて定義されるが，通信路容量を計算するためには，この通信路を使って出力<span class="math inline">\(Y\)</span>から入力<span class="math inline">\(X\)</span>を最も推測しやすいような入力の分布<span class="math inline">\(P(X)\)</span>を求めなくてはならない．このためには，入力分布をいろいろ変えたときの相互情報量を計算し，その最大値を求めればよいが，実際にあらゆる分布を考えて計算するのは非常に困難である．</p>
+<div id="fig-channel-capacity" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-channel-capacity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/channel_capacity.svg" class="img-fluid figure-img" style="width:70.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-channel-capacity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;4.5: 通信路容量．あらゆる入力分布<span class="math inline">\(R(X)\)</span>の中で，最も相互情報量が大きくなるものを求める必要がある．
+</figcaption>
+</figure>
+</div>
+<p>これを解決して，通信路容量を実際に計算する方法を与えたのが，Blahut-有本による二重最適化の方法である．この方法は，通信路容量の定義である<span class="math display">\[\begin{align*}
+C
+&amp;=\max_{R(X)}I(X;Y)\\
+&amp;=\max_{R(X)}\sum_{x}\sum_{y}R(x)P(y|x)
+\log\frac{R(x)P(y|x)}{R(x)\sum_{x'}R(x')P(y|x')}
+\end{align*}\]</span>を直接計算する代わりに，<span class="math display">\[\begin{equation*}
+C=\max_{Q(X|Y)}\max_{R(x)}\sum_{x}\sum_{y}R(x)P(y|x)
+\log\frac{Q(x|y)}{R(x)}
+\end{equation*}\]</span>を求めるものである．ただし，<span class="math inline">\(x\)</span>と<span class="math inline">\(y\)</span>は<span class="math inline">\(X,Y\)</span>の取り得る文字の上を動くものとする．これは<span class="math display">\[\begin{equation*}
+Q(x|y)=\frac{R(x)P(y|x)}{\sum_{x'}R(x')P(y|x')}
+\end{equation*}\]</span>としたとき，任意の条件付き分布<span class="math inline">\(Q'(X|Y)\)</span>に対して<span class="math display">\[\begin{equation*}
+\sum_{x}\sum_{y}R(x)P(y|x)\log\frac{Q(x|y)}{R(x)}
+-\sum_{x}\sum_{y}R(x)P(y|x)\log\frac{Q'(x|y)}{R(x)}\geq0
+\end{equation*}\]</span>が成り立つことから簡単に示すことができる．</p>
+<p>このとき全体の最大化は，<span class="math inline">\(R(X)\)</span>を固定して<span class="math inline">\(Q(X|Y)\)</span>に関して最大化する操作と<span class="math inline">\(Q(X|Y)\)</span>を固定して<span class="math inline">\(R(X)\)</span>に関して最大化する操作を交互に行うことによって実現される．具体的には，<span class="math inline">\(R(X)\)</span>を固定して，<span class="math display">\[\begin{equation*}
+\max_{Q(X|Y)}\sum_{x}\sum_{y}R(x)P(y|x)
+\log\frac{Q(x|y)}{R(x)},\quad
+\text{ただし }\sum_{x}Q(x|y)=1
+\end{equation*}\]</span>を求めるには，ラグランジュの未定係数法を用いて<span class="math display">\[\begin{equation*}
+\sum_{x}\sum_{y}R(x)P(y|x)
+\log\frac{Q(x|y)}{R(x)}
++\lambda\left\{\sum_{x}Q(x|y)-1\right\}
+\end{equation*}\]</span>の鞍点を求めればよい．<span class="math inline">\(Q(x|y)\)</span>に関する変分を行うと<span class="math display">\[\begin{equation*}
+Q(x|y)=\frac{1}{\lambda}R(x)P(y|x)
+\end{equation*}\]</span>となるので，和が1となることから<span class="math display">\[\begin{equation*}
+Q(x|y)
+=\frac{R(x)P(y|x)}{\sum_{x}R(x)P(y|x)}
+\end{equation*}\]</span>が得られる．また，<span class="math inline">\(Q(X|Y)\)</span>を固定して<span class="math display">\[\begin{equation*}
+\max_{R(x)}\sum_{x}\sum_{y}R(x)P(y|x)
+\log\frac{Q(x|y)}{R(x)},\quad
+\text{ただし }\sum_{x}R(x)=1
+\end{equation*}\]</span>を求めるには，同様にして<span class="math display">\[\begin{equation*}
+\sum_{x}\sum_{y}R(x)P(y|x)
+\log\frac{Q(x|y)}{R(x)}
++\lambda\left\{\sum_{x}R(x)-1\right\}
+\end{equation*}\]</span>の鞍点を求めればよいので，<span class="math display">\[\begin{equation*}
+R(x)=e^{\lambda-1}\prod_{y}(Q(x|y))^{P(y|x)}
+\end{equation*}\]</span>を正規化して<span class="math display">\[\begin{equation*}
+R(x)
+=\frac{\prod_y (Q(x|y))^{P(y|x)}}{\sum_{x}\prod_y (Q(x|y))^{P(y|x)}}
+\end{equation*}\]</span>となる．これらを繰り返し計算することによって最大値を与える<span class="math inline">\(R(x)\)</span>求めることができる．</p>
+<div id="fig-blahut-arimoto" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-blahut-arimoto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/blahut_arimoto.svg" class="img-fluid figure-img" style="width:70.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-blahut-arimoto-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;4.6: Blahut-有本アルゴリズムの概念図．入力分布<span class="math inline">\(R(X)\)</span>と条件付き分布<span class="math inline">\(Q(X|Y)\)</span>を交互に求めながら，相互情報量を最大化する<span class="math inline">\(R(X)\)</span>を求める．
+</figcaption>
+</figure>
+</div>
+<p>後に述べる，欠損のある観測値から確率モデルを推定する方法であるEMアルゴリズムが，このアルゴリズムと幾何学的には非常に近い構造を持っている．また，信号処理や統計で用いられる手法の一つに独立成分分析があるが，これは<span class="math inline">\(I(X;Y)\)</span>が最小となるような分布を求める問題で，ちょうど通信路容量を求める問題とは逆である．</p>
+</section>
+<section id="パリティ検査符号" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="パリティ検査符号"><span class="header-section-number">4.4</span> パリティ検査符号</h2>
+<p>まず，誤りを検出する最も簡単な符号であるパリティ検査符号について述べよう．パリティ検査符号は，<span class="math inline">\(\{0,1\}\)</span>の2値で表記された情報信号に，<span class="math inline">\(1\)</span>の数が偶数になるように付加的な信号を加えた符号である．この新たに付加した部分をパリティビット(parity bit)という．例えば，4ビットの情報信号を送る際に，1ビットのパリティビットを加えて作られる符号語は以下の表のようになる．</p>
+<div id="tbl-parity" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-parity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;4.1: パリティ検査符号の例(4+1ビット)．
+</figcaption>
+<div aria-describedby="tbl-parity-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>情報信号</th>
+<th>検査信号</th>
+<th>符号語</th>
+<th>情報信号</th>
+<th>検査信号</th>
+<th>符号語</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0000</td>
+<td>0</td>
+<td>00000</td>
+<td>1000</td>
+<td>1</td>
+<td>10001</td>
+</tr>
+<tr class="even">
+<td>0001</td>
+<td>1</td>
+<td>00011</td>
+<td>1001</td>
+<td>0</td>
+<td>10010</td>
+</tr>
+<tr class="odd">
+<td>0010</td>
+<td>1</td>
+<td>00101</td>
+<td>1010</td>
+<td>0</td>
+<td>10100</td>
+</tr>
+<tr class="even">
+<td>0011</td>
+<td>0</td>
+<td>00110</td>
+<td>1011</td>
+<td>1</td>
+<td>10111</td>
+</tr>
+<tr class="odd">
+<td>0100</td>
+<td>1</td>
+<td>01001</td>
+<td>1100</td>
+<td>0</td>
+<td>11000</td>
+</tr>
+<tr class="even">
+<td>0101</td>
+<td>0</td>
+<td>01010</td>
+<td>1101</td>
+<td>1</td>
+<td>11011</td>
+</tr>
+<tr class="odd">
+<td>0110</td>
+<td>0</td>
+<td>01100</td>
+<td>1110</td>
+<td>1</td>
+<td>11101</td>
+</tr>
+<tr class="even">
+<td>0111</td>
+<td>1</td>
+<td>01111</td>
+<td>1111</td>
+<td>0</td>
+<td>11110</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>送られる符号はどれも1が偶数個になっているので，受け取ったときに，1の数が奇数個であれば，通信途中で何か障害があり，どこかのビットで反転が起こったことが検知されることが直観的にわかるだろう．これは，二つの符号語を比較したとき，どの組み合わせも必ず2ビット以上異なるので，どこかで1ビット間違いが起きたとしても，他の符号語になることはなく，必ず間違いを検出できるというように解釈できる．ただし2つのビットで反転が起こると，別の符号語になってしまうものがあるので，この場合は誤りが検出できないことになる．このようなパリティ検査符号の性質を，「1ビット誤り検出可能」という．</p>
+<p>実際にこの符号を用いるときは，誤りが検出されたら，もう一度通信を行うことになる．読み書きが高速に，また繰り返し行えるといった状況ではこの方法は実際的である．例えば，コンピュータのメモリやハードディスクの読み書きなどで，実際にこうした符号が用いられている．</p>
+<p>一方で，こうした検出だけではもの足りない状況もある．例えば，火星と地球で通信を行うような場合を考えてみよう．火星を探査する機械から送られた情報に，通信中誤りがあったとしよう．火星と地球の交信は，その位置関係によって，数分，あるいは数十分掛かるであろうから，誤りを検出して再送信をしようとしても，探査機は既に数分から数十分移動してしまっていることになり，こうした検出だけの符号は全く実用的でないといえる．通信に長い時間が掛かる場合や，高価な費用が掛かる場合には，通信中に起こった誤りを検出できるだけでなく，訂正まで行えるのが望ましいことがわかるだろう．</p>
+<p>そのような訂正を可能とする方法の一つは，パリティビットを多重化することである．例えば4ビットの情報<span class="math inline">\(a_1,a_2,a_3,a_4\)</span>を<span class="math inline">\(2\times2\)</span>に並べ，各行，各列に対してパリティビット<span class="math inline">\(b_1,b_2,b_3,b_4\)</span>を付加する．<span class="math display">\[\begin{equation*}
+\begin{array}{ccc}
+a_1&amp; a_2&amp; b_1\\
+a_3&amp; a_4&amp; b_2\\
+b_3&amp; b_4&amp;
+\end{array}
+\end{equation*}\]</span>この符号化を使えば，<span class="math inline">\(1010\)</span>情報信号は<span class="math display">\[\begin{equation*}
+\begin{array}{ccc}
+1&amp; 0&amp; 1\\
+1&amp; 0&amp; 1\\
+0&amp; 0&amp;
+\end{array}
+\end{equation*}\]</span>と表されるので，符号語は<span class="math inline">\(10101100\)</span>となる．ここで符号語の1ビットに誤りがあったとしよう．例えば<span class="math display">\[\begin{equation*}
+\begin{array}{cccl}
+1&amp; 1&amp; 1 &amp; &lt;\\
+1&amp; 0&amp; 1 &amp;\\
+0&amp; 0&amp; &amp;\\
+&amp;\wedge&amp;&amp;
+\end{array}
+\Rightarrow
+\begin{array}{ccc}
+1&amp; 0&amp; 1 \\
+1&amp; 0&amp; 1 \\
+0&amp; 0&amp; \\
+\end{array}
+\end{equation*}\]</span>のように，一箇所誤った場合は，誤りを検出できるばかりか，どこで誤りがあったかわかるので訂正することができる．しかしながら<span class="math display">\[\begin{equation*}
+\begin{array}{cccl}
+1&amp; 1&amp; 1 &amp; &lt;\\
+1&amp; 1&amp; 1 &amp; &lt;\\
+0&amp; 0&amp; &amp;\\
+\wedge&amp;\wedge&amp;&amp;
+\end{array}
+\Rightarrow
+\begin{array}{ccc}
+1&amp; 0&amp; 1 \\
+1&amp; 0&amp; 1 \\
+0&amp; 0&amp;
+\end{array},
+\begin{array}{ccc}
+0&amp; 1&amp; 1 \\
+0&amp; 1&amp; 1 \\
+0&amp; 0&amp;
+\end{array},
+\begin{array}{ccc}
+1&amp; 1&amp; 0 \\
+1&amp; 1&amp; 0 \\
+0&amp; 0&amp;
+\end{array},
+\end{equation*}\]</span>のように二個所誤ると，誤りは検出できるが，どこを訂正すればよいかは複数の可能性があってできないことになる．このような符号を，「1ビット誤り訂正可能，2ビット誤り検出可能」であるという．なお3ビット以上誤ると，誤りの起こる場所によって，検出できる場合とできない場合が生じるので，あまり多くの誤りに対応できなくなる．</p>
+<p>このような多重化では，4ビットの情報に対して，付加される情報が4ビットなので，あまり効率はよくないが，工夫するともう少し効率が良いものを考えることができる．こうした誤り訂正符号の代表的なものが次に述べるHamming符号である．</p>
+</section>
+<section id="hamming符号" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="hamming符号"><span class="header-section-number">4.5</span> Hamming符号</h2>
+<p>Hamming符号は，パリティ検査符号をより組織的にして，少ない検査符号で誤り検出を可能にするものである．まず，次のような行列<span class="math display">\[\begin{equation*}
+H=
+\begin{bmatrix}
+0&amp;0&amp;0&amp;1&amp;1&amp;1&amp;1\\
+0&amp;1&amp;1&amp;0&amp;0&amp;1&amp;1\\
+1&amp;0&amp;1&amp;0&amp;1&amp;0&amp;1
+\end{bmatrix}
+\end{equation*}\]</span>を考える．縦に見ると，左から順に2進数で1から7が並んでいることに注意する．</p>
+<p>符号語<span class="math inline">\(\boldsymbol{c}\)</span>としては<span class="math inline">\(H\boldsymbol{c}=0\)</span>となるものを使う．ただし，この計算は2の法(mod 2)のもとで行う．掛け算は普通に，足し算は結果が偶数なら0，奇数なら1とする計算であり，<span class="math display">\[\begin{align*}
+&amp;1\times1=1\\
+&amp;1\times0=0\times1=0\times0=0\\
+&amp;0+0=1+1=0\\
+&amp;0+1=1+0=1
+\end{align*}\]</span>を基本として，3つ以上の計算は結合則を用いればよい．</p>
+<p>Hamming符号で用いられる符号語は，具体的には以下の表の通りである．</p>
+<div id="tbl-hamming" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hamming-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;4.2: Hamming符号の例(4,3)．
+</figcaption>
+<div aria-describedby="tbl-hamming-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>0000000</th>
+<th>0100101</th>
+<th>1000011</th>
+<th>1100110</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0001111</td>
+<td>0101010</td>
+<td>1001100</td>
+<td>1101001</td>
+</tr>
+<tr class="even">
+<td>0010110</td>
+<td>0110011</td>
+<td>1010101</td>
+<td>1110000</td>
+</tr>
+<tr class="odd">
+<td>0011001</td>
+<td>0111100</td>
+<td>1011010</td>
+<td>1111111</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>表では最初の4ビットが送りたい情報信号で，3ビットがパリティビットになっている．</p>
+<p>二つの符号語を比較すると，どの組み合わせも3ビット以上異なっていることがわかる．このため2ビット間違って送られても，他の符号語と重なることはないので，必ず間違えたことがわかるはずである．また，1ビット間違えた場合は，一番近い符号語というのが一つ定まるので，それをもとの符号語と考えて修正することができる．</p>
+<p>では，具体的にどうやって誤りを訂正するかを見てみよう．まず，符号語かどうかを見れば正しく伝わっているかどうかわかるが，これは符号語を全て覚えておかなくても，左から<span class="math inline">\(H\)</span>を掛けて各行が0になるかどうか確かめてみればよい．誤りがなければ最初の4ビットを取り出せば復号できる．</p>
+<p>次に符号語のどこかに誤りがある場合を考えよう．受け取った系列が<span class="math inline">\(\boldsymbol{r}\)</span>であったとする．この系列は符号語の<span class="math inline">\(i\)</span>番目に誤りが生じていたとする．<span class="math inline">\(i\)</span>番目だけ1で，その他は0の系列を<span class="math inline">\(\boldsymbol{e}_i\)</span>で表すことにすると，<span class="math inline">\(\boldsymbol{r}=\boldsymbol{c}+\boldsymbol{e}_i\)</span>である．この符号に<span class="math inline">\(H\)</span>を掛けることによって<span class="math display">\[\begin{equation*}
+H\boldsymbol{r}
+=H(\boldsymbol{c}+\boldsymbol{e}_i)
+=H\boldsymbol{c}+H\boldsymbol{e}_i
+=H\boldsymbol{e}_i
+=H\text{の}i\text{列目}
+\end{equation*}\]</span><span class="math inline">\(H\)</span>の<span class="math inline">\(i\)</span>列目は2進数で<span class="math inline">\(i\)</span>を表しているので，この計算でどこに誤りがあったかまでわかるという仕組みになっている．</p>
+<p>また，二つ間違えた場合は，このように上手くはいかない．<span class="math inline">\(i\)</span>番目と<span class="math inline">\(j\)</span>番目で誤りが起こったとすると<span class="math display">\[\begin{equation*}
+H\boldsymbol{r}
+=H(\boldsymbol{c}+\boldsymbol{e}_i+\boldsymbol{e}_i)
+=H\boldsymbol{e}_i+H\boldsymbol{e}_j
+=H\text{の}i\text{列目と}j\text{列目の和}
+\end{equation*}\]</span>となる．全ての組み合わせを考えてみればわかるが，<span class="math inline">\(i\)</span>列目と<span class="math inline">\(j\)</span>列目の和は0にはならないので，どこかで誤りがあったことは検出できるが，どこで起こったかについては判別できない．例えば<span class="math display">\[\begin{equation*}
+\begin{pmatrix}
+0\\1\\1
+\end{pmatrix}
+=
+\begin{pmatrix}
+0\\0\\1
+\end{pmatrix}
++
+\begin{pmatrix}
+0\\1\\0
+\end{pmatrix}
+=
+\begin{pmatrix}
+1\\0\\1
+\end{pmatrix}
++
+\begin{pmatrix}
+1\\1\\0
+\end{pmatrix}
+=\dots
+\end{equation*}\]</span>のように，いろいろな組み合わせが考えられるからである．</p>
+<p>さらに誤りが増え，3つになった場合には，誤りを検出できる場合もあるし，<span class="math display">\[\begin{equation*}
+\begin{pmatrix}
+0\\1\\1
+\end{pmatrix}
++
+\begin{pmatrix}
+0\\0\\1
+\end{pmatrix}
++
+\begin{pmatrix}
+0\\1\\0
+\end{pmatrix}
+=
+\begin{pmatrix}
+0\\0\\0
+\end{pmatrix}
+\end{equation*}\]</span>のように打ち消し合って，誤りがあったことを検出できない場合がある．したがって，この符号は「1ビット誤り訂正可能，2ビット誤り検出可能」ということになる．</p>
+<p>一般にHamming符号は，<span class="math inline">\(l\)</span>行の行列<span class="math inline">\(H\)</span>を用いれば，ブロック長<span class="math inline">\(n=2^l-1\)</span>で長さ<span class="math inline">\(n=2^l-l-1\)</span>の情報信号を送ることができる．</p>
+<p>このようにブロックをまとめて符号化し，誤り訂正を行うものを一般にブロック符号という．代表的なものとしてはBCH符号，Reed-Solomn符号などがあるが，詳しいことは<span class="citation" data-cites="橋本_1997_情報理論 平沢_1996_情報理論 平沢_2000_情報理論入門 Cover_Thomas_2005_ElementsInformationTheory">(<a href="#ref-橋本_1997_情報理論" role="doc-biblioref">橋本 1997年</a>; <a href="#ref-平沢_1996_情報理論" role="doc-biblioref">平沢 1996年</a>, <a href="#ref-平沢_2000_情報理論入門" role="doc-biblioref">2000年</a>; <a href="#ref-Cover_Thomas_2005_ElementsInformationTheory" role="doc-biblioref">Cover と Thomas 2005年</a>)</span> などの成書に譲ることとする．また，Hamming符号は通信路符号化定理の理論限界を達成するわけではないが，最近ではターボ符号や低密度パリティ検査(LDPC)符号などが理論限界に近い値を達成するということで注目を浴びている．</p>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-Cover_Thomas_2005_ElementsInformationTheory" class="csl-entry" role="listitem">
+Cover, Thomas M., と Joy A. Thomas. 2005年. <em>Elements of <span>Information Theory</span></em>. 2番目 版. John Wiley &amp; Sons, Inc. <a href="https://onlinelibrary.wiley.com/doi/book/10.1002/047174882X">https://onlinelibrary.wiley.com/doi/book/10.1002/047174882X</a>.
+</div>
+<div id="ref-平沢_1996_情報理論" class="csl-entry" role="listitem">
+平沢茂一. 1996年. <em>情報理論</em>. 培風館. <a href="https://ci.nii.ac.jp/ncid/BN14322394">https://ci.nii.ac.jp/ncid/BN14322394</a>.
+</div>
+<div id="ref-平沢_2000_情報理論入門" class="csl-entry" role="listitem">
+平沢茂一. 2000年. <em>情報理論入門</em>. 培風館. <a href="https://ci.nii.ac.jp/ncid/BA48191739">https://ci.nii.ac.jp/ncid/BA48191739</a>.
+</div>
+<div id="ref-橋本_1997_情報理論" class="csl-entry" role="listitem">
+橋本猛. 1997年. <em>情報理論</em>. 培風館. <a href="https://ci.nii.ac.jp/ncid/BA33475732">https://ci.nii.ac.jp/ncid/BA33475732</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./source_coding.html" class="pagination-link" aria-label="情報源符号化">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">情報源符号化</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./quantization.html" class="pagination-link" aria-label="連続情報の離散化">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">連続情報の離散化</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
