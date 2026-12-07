@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; 多次元尺度構成法 – 多変量解析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./tsa.html" rel="next">
+<link href="./ca.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./mds.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">多次元尺度構成法</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">多変量解析</a> 
+        <div class="sidebar-tools-main">
+    <a href="./multivariate_analysis.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preliminary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">準備</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./pca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">主成分分析</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./da.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">判別分析</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mds.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">多次元尺度構成法</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tsa.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">時系列解析</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#多次元尺度構成法の目的と考え方" id="toc-多次元尺度構成法の目的と考え方" class="nav-link active" data-scroll-target="#多次元尺度構成法の目的と考え方"><span class="header-section-number">6.1</span> 多次元尺度構成法の目的と考え方</a>
+  <ul class="collapse">
+  <li><a href="#目的" id="toc-目的" class="nav-link" data-scroll-target="#目的"><span class="header-section-number">6.1.1</span> 目的</a></li>
+  <li><a href="#距離の定義" id="toc-距離の定義" class="nav-link" data-scroll-target="#距離の定義"><span class="header-section-number">6.1.2</span> 距離の定義</a></li>
+  <li><a href="#計量mds-torgerson-の方法" id="toc-計量mds-torgerson-の方法" class="nav-link" data-scroll-target="#計量mds-torgerson-の方法"><span class="header-section-number">6.1.3</span> 計量MDS (Torgerson の方法)</a></li>
+  <li><a href="#非計量mds-kruskalの方法" id="toc-非計量mds-kruskalの方法" class="nav-link" data-scroll-target="#非計量mds-kruskalの方法"><span class="header-section-number">6.1.4</span> 非計量MDS (Kruskalの方法)</a></li>
+  </ul></li>
+  <li><a href="#sec-case-mds" id="toc-sec-case-mds" class="nav-link" data-scroll-target="#sec-case-mds"><span class="header-section-number">6.2</span> 解析の事例</a>
+  <ul class="collapse">
+  <li><a href="#計量的方法と非計量的方法の違い" id="toc-計量的方法と非計量的方法の違い" class="nav-link" data-scroll-target="#計量的方法と非計量的方法の違い"><span class="header-section-number">6.2.1</span> 計量的方法と非計量的方法の違い</a></li>
+  <li><a href="#欧州都市間データの分析" id="toc-欧州都市間データの分析" class="nav-link" data-scroll-target="#欧州都市間データの分析"><span class="header-section-number">6.2.2</span> 欧州都市間データの分析</a></li>
+  <li><a href="#人気のおむすびの具の分析" id="toc-人気のおむすびの具の分析" class="nav-link" data-scroll-target="#人気のおむすびの具の分析"><span class="header-section-number">6.2.3</span> 人気のおむすびの具の分析</a></li>
+  <li><a href="#視聴率データの解析例" id="toc-視聴率データの解析例" class="nav-link" data-scroll-target="#視聴率データの解析例"><span class="header-section-number">6.2.4</span> 視聴率データの解析例</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-mds" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">多次元尺度構成法</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="多次元尺度構成法の目的と考え方" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="多次元尺度構成法の目的と考え方"><span class="header-section-number">6.1</span> 多次元尺度構成法の目的と考え方</h2>
+<section id="目的" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="目的"><span class="header-section-number">6.1.1</span> 目的</h3>
+<p>多次元尺度構成法 (multi dimentional scaling; MDS) は類似度(あるいは非類似度)が定義された対象を低次元の(わかりやすい)空間に埋め込む方法で，データの可視化の一つの方法である．</p>
+<div id="exm-mds-1" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 6.1</strong></span> データ間の距離が以下のように与えられていたとき，これらの距離関係の辻褄ができるだけ合うように各データを2次元空間に配置することを考える．</p>
+<div class="text-center" style="text-align: center;">
+<p>対象間の距離のデータ</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>A</th>
+<th>B</th>
+<th>C</th>
+<th>D</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>0</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>3</td>
+<td>0</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>8</td>
+<td>7</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>4</td>
+<td>3</td>
+<td>8</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="text-center" style="text-align: center;">
+<p><img src="figs/mds_fig-p1.svg" class="img-fluid"> 2次元空間における埋め込み</p>
+</div>
+</div>
+<p>データ点を埋め込んだ空間での距離(または類似性)が，元々与えられている距離(類似性)の関係とできるだけ矛盾しないように各対象に適切な座標を割り当てることになる．ただし，回転や反転の不定性があることに注意する．</p>
+</section>
+<section id="距離の定義" class="level3" data-number="6.1.2">
+<h3 data-number="6.1.2" class="anchored" data-anchor-id="距離の定義"><span class="header-section-number">6.1.2</span> 距離の定義</h3>
+<p>データ<span class="math inline">\(i\)</span>と<span class="math inline">\(j\)</span>に類似度(similarity) <span class="math inline">\(s^{*}_{ij}\)</span>あるいは非類似度(dissimilarity) <span class="math inline">\(d^{*}_{ij}\)</span>が与えられているとする．例えば，類似度の場合</p>
+<blockquote class="blockquote">
+<p><span class="math inline">\(s^{*}_{ij}&gt;s^{*}_{ik}\)</span>なら，<span class="math inline">\(j\)</span>の方が<span class="math inline">\(k\)</span>より<span class="math inline">\(i\)</span>に似ている</p>
+</blockquote>
+<p>ことを意味する．</p>
+<p>非類似度の場合はそのまま距離として用いればよいが，類似度が与えられている場合は上記の関係から基準となる距離<span class="math inline">\(d^{*}_{ij}\)</span>を作る．基本的なルールとしては<span class="math display">\[\begin{align*}
+s^{*}_{ij}=s^{*}_{kl}&amp;\Rightarrow d^{*}_{ij}= d^{*}_{kl}\\
+s^{*}_{ij}&lt;s^{*}_{kl}&amp;\Rightarrow d^{*}_{ij}\geq d^{*}_{kl}
+\end{align*}\]</span>を考える．つまり</p>
+<ul>
+<li>類似度が同じなら，距離も同じ．</li>
+<li>類似度が高い方が，距離が近いか同じ(遠くなることはない)．</li>
+</ul>
+<p>を満たすように<span class="math inline">\(d^{*}\)</span>を設定する．</p>
+</section>
+<section id="計量mds-torgerson-の方法" class="level3" data-number="6.1.3">
+<h3 data-number="6.1.3" class="anchored" data-anchor-id="計量mds-torgerson-の方法"><span class="header-section-number">6.1.3</span> 計量MDS (Torgerson の方法)</h3>
+<p>もともとデータはある次元のベクトルとして表され，データ間の距離が与えられている場合を想定する．</p>
+<p>ここでは対象間の距離としてユークリッド距離を考える．対象は<span class="math inline">\(p\)</span>次元空間にあるとして2点を<span class="math inline">\(\boldsymbol{x}_{i}=(x_{i1},x_{i2},\dotsc,x_{ip})^{T}\)</span>，<span class="math inline">\(\boldsymbol{x}_{j}=(x_{j1},x_{j2},\dotsc,x_{jp})^{T}\)</span>とすると，<span class="math inline">\(\boldsymbol{x}_{i}\)</span>と<span class="math inline">\(\boldsymbol{x}_{j}\)</span>の距離は<span class="math display">\[\begin{equation*}
+d_{ij}
+=\left(\sum_{k=1}^{p}\left(x_{ik}-x_{jk}\right)^{2}\right)^{\frac{1}{2}}
+\end{equation*}\]</span>で表される．</p>
+<p>ここで2点<span class="math inline">\(\boldsymbol{x}_{i}\)</span>と<span class="math inline">\(\boldsymbol{x}_{j}\)</span>の内積<span class="math display">\[\begin{equation*}
+z_{ij}=\sum_{k=1}^{p}x_{ik}x_{jk}
+\end{equation*}\]</span>を考える．データの1つ(簡単のためデータの番号を<span class="math inline">\(0\)</span>とする)を原点(座標を<span class="math inline">\(\boldsymbol{x}_{0}=0\)</span>に設定)とすると，内積は以下のように距離で表される．<span class="math display">\[\begin{equation*}
+z_{ij}=\frac{1}{2}\left(d_{i0}^{2}+d_{j0}^{2}-d_{ij}^2\right)
+\end{equation*}\]</span>したがって，適当なデータを原点とすれば，与えられた距離<span class="math inline">\(d^{*}\)</span>からデータ間の内積を求めることができる．なお原点としては，他の点までの平均距離が最小となる中心点 (medoid) <span class="math display">\[\begin{equation*}
+\boldsymbol{x}_{\mathrm{med}}=\arg\min_{i}\sum_{j\not=i}d^*(i,j)
+\end{equation*}\]</span> を用いることが多い．</p>
+<p>データ数が<span class="math inline">\(n\)</span>のとき，原点とするデータ<span class="math inline">\(0\)</span>以外の点の座標を並べた行列<span class="math display">\[\begin{equation*}
+X=
+\begin{pmatrix}
+x_{1}^{T}\\
+x_{2}^{T}\\
+\vdots\\
+x_{n-1}^{T}
+\end{pmatrix}
+\end{equation*}\]</span>を考えると，点<span class="math inline">\(\boldsymbol{x}_{i}\)</span>と<span class="math inline">\(\boldsymbol{x}_{j}\)</span>の内積<span class="math inline">\(z_{ij}\)</span>を<span class="math inline">\(ij\)</span>成分とする対称行列は<span class="math display">\[\begin{equation*}
+Z=(z_{ij})=(\boldsymbol{x}_{i}^{T}\boldsymbol{x}_{j})=XX^{T}
+\end{equation*}\]</span>となるので，<span class="math inline">\(X\)</span>を求めるには<span class="math inline">\(Z\)</span>の分解を考えればよい．<span class="math inline">\(Z\)</span>のEckart-Young分解(固有値と固有ベクトルによる表現) <span class="math display">\[\begin{equation*}
+Z=S\Lambda S^{T}\quad\text{$S$は直交，$\Lambda$は対角}
+\end{equation*}\]</span> を用いると<span class="math inline">\(X\)</span>の1つの表現は<span class="math display">\[\begin{equation*}
+X=S\Lambda^{\frac{1}{2}}
+\end{equation*}\]</span>となる．ただし，任意の直交行列を<span class="math inline">\(R\)</span>とすると，<span class="math display">\[\begin{equation*}
+X'=S\Lambda^{\frac{1}{2}}R
+\end{equation*}\]</span>としても<span class="math inline">\(X'X'{}^{T}=XX^{T}=Z\)</span>となるので，<span class="math inline">\(X\)</span>には直交行列の不定性があり一意には決まらないことに注意する．</p>
+<p>なお，データ数を<span class="math inline">\(n\)</span>としたとき，この<span class="math inline">\(X\)</span>は最大でも<span class="math inline">\(n-1\)</span>次元の座標しか得られない．次元縮約を行うためには<span class="math inline">\(\Lambda\)</span>の大きいものから必要な数だけ用いる．例えば2次元に縮約して表現する場合には，大きな固有値2つとそれに対応する固有ベクトルのみを用いて<span class="math inline">\(X\)</span>を構成すればよい．</p>
+<div id="exm-mds-2" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 6.2</strong></span> 都市の間の距離情報から座標を推定する．(解析の事例で詳しく述べる)</p>
+</div>
+</section>
+<section id="非計量mds-kruskalの方法" class="level3" data-number="6.1.4">
+<h3 data-number="6.1.4" class="anchored" data-anchor-id="非計量mds-kruskalの方法"><span class="header-section-number">6.1.4</span> 非計量MDS (Kruskalの方法)</h3>
+<p>データ<span class="math inline">\(i\)</span>に座標<span class="math inline">\(\boldsymbol{x}_{i}\)</span>を与え，<span class="math inline">\(i\)</span>と<span class="math inline">\(j\)</span>の距離をミンコフスキー距離<span class="math display">\[\begin{equation*}
+d_{ij}=d(\boldsymbol{x}_{i},\boldsymbol{x}_{j})
+=\left(\sum_{k=1}^{p}|x_{ik}-x_{jk}|^{q}\right)^{\frac{1}{q}}
+\end{equation*}\]</span>で測ることを想定し，これが与えられた距離<span class="math inline">\(d^{*}\)</span>と出来るだけ矛盾しないように座標<span class="math inline">\(\boldsymbol{x}_{i}\)</span>を求めることを考える．基準となる距離<span class="math inline">\(d^*\)</span>と割り当てた座標による距離<span class="math inline">\(d\)</span>との違いを評価するために以下で定義されるストレスを考える．<span class="math display">\[\begin{equation*}
+S=
+\sqrt{\frac{\sum_{i,j=1}^{n}\left(d_{ij}-d^{*}_{ij}\right)^{2}}
+{\sum_{i,j=1}^{n}d_{ij}^{2}}}
+\end{equation*}\]</span>この評価量の分子および分母はそれぞれ以下の意味を持つ</p>
+<ul>
+<li>分子は割り当てられた座標から計算される距離と基準の距離との差が小さいほど良い(類似度の関係をできるだけ再現するため)．</li>
+<li>分母は大きいほど良い(距離が0に縮退しないようにするため)．</li>
+</ul>
+<p>あとは<span class="math inline">\(S\)</span>を最小とする<span class="math inline">\(\{\boldsymbol{x}_{i},i=1,2,\dotsc,n\}\)</span>を求める最適化の問題となる．</p>
+<p>求められた座標が良いか悪いかの評価は達成されたストレスの値に基づいて行えばよいが，以下の Kruskal の判定基準が一般には用いられる．</p>
+<div class="text-center" style="text-align: center;">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>S</th>
+<th>評価</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.2</td>
+<td>良くない</td>
+</tr>
+<tr class="even">
+<td>0.1</td>
+<td>悪くはない</td>
+</tr>
+<tr class="odd">
+<td>0.05</td>
+<td>良い</td>
+</tr>
+<tr class="even">
+<td>0.025</td>
+<td>非常に良い</td>
+</tr>
+<tr class="odd">
+<td>0</td>
+<td>完全</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</section>
+<section id="sec-case-mds" class="level2 page-columns page-full" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="sec-case-mds"><span class="header-section-number">6.2</span> 解析の事例</h2>
+<section id="計量的方法と非計量的方法の違い" class="level3 page-columns page-full" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="計量的方法と非計量的方法の違い"><span class="header-section-number">6.2.1</span> 計量的方法と非計量的方法の違い</h3>
+<p>まず，人工データを用いて計量的方法と非計量的方法の違いを端的に紹介する．計量的(古典的)な多次元尺度構成法を実行するために関数<code>cmdscale()</code>が標準で用意されている．また，非計量的方法を行う関数<code>isoMDS()</code>はパッケージ<code>MASS</code>に含まれている．基本的な使い方は関数<code>cmdscale()</code>に準じている．</p>
+<div id="fig-m-compare" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-m-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p1.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">人工データの視覚化</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p2.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">人工データの視覚化(座標を回転)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p3.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">人工データの視覚化(座標を回転)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p4.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">人工データの視覚化(座標を回転)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p5.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">計量的方法</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p6.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">非計量的方法</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-m-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.1: 計量・非計量的方法の比較．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>m-compare.r</code> (図<a href="#fig-m-compare" class="quarto-xref"><span>6.1</span></a> 参照)</p>
+<p>多次元尺度構成法の例</p>
+<p>人工データによる計量的・非計量的方法の比較</p>
+<p>パッケージの読み込み</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(MASS)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(lattice)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="do">## 3次元データの作成 (格子状に作成してサンプルする)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>3次元空間内に2次元の曲面を埋め込む</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="fl">1.5</span><span class="sc">*</span>pi, <span class="at">length=</span><span class="dv">1000</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">do.call</span>(<span class="st">'rbind'</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                  <span class="fu">lapply</span>(s, <span class="cf">function</span>(t){</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                      <span class="fu">data.frame</span>(</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>                          <span class="at">X=</span><span class="fu">seq</span>(<span class="fu">sin</span>(t), <span class="sc">-</span><span class="fu">sin</span>(t), <span class="at">length=</span><span class="dv">100</span>), </span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>                          <span class="at">Y=</span><span class="fu">seq</span>(<span class="fu">cos</span>(t), <span class="sc">-</span><span class="fu">cos</span>(t), <span class="at">length=</span><span class="dv">100</span>), </span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>                          <span class="at">Z=</span>t)}</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>                      )</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>                  )</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>mydata<span class="sc">$</span>class <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>, <span class="at">each=</span><span class="dv">100</span><span class="sc">*</span><span class="dv">1000</span><span class="sc">/</span><span class="dv">8</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> mydata[<span class="fu">sample</span>(<span class="fu">nrow</span>(mydata),<span class="dv">400</span>),]</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>人工データの視覚化: 図(a-d)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq</span>(<span class="dv">20</span>,<span class="dv">80</span>,<span class="at">by=</span><span class="dv">20</span>)) { </span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span>(<span class="fu">cloud</span>(Z <span class="sc">~</span> X <span class="sc">+</span> Y, <span class="at">data=</span>mydata, <span class="at">groups=</span>class,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                <span class="at">screen=</span><span class="fu">list</span>(<span class="at">z=</span>i, <span class="at">x=</span><span class="sc">-</span><span class="dv">80</span>),<span class="at">distance=</span>.<span class="dv">6</span>))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>ユークリッド距離の計算</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>dst <span class="ot">&lt;-</span> <span class="fu">dist</span>(mydata[,<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>])</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>計量的方法: 図(e)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">cmdscale</span>(dst),<span class="at">col=</span><span class="fu">rainbow</span>(<span class="dv">8</span>)[mydata<span class="sc">$</span>class],</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"axis 1"</span>, <span class="at">ylab=</span><span class="st">"axis 2"</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"Torgerson's MDS"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>曲面のねじれのため一部の構造がつぶれている</p>
+<p>非計量的方法: 図(f)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">isoMDS</span>(dst)<span class="sc">$</span>points,<span class="at">col=</span><span class="fu">rainbow</span>(<span class="dv">8</span>)[mydata<span class="sc">$</span>class],</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"axis 1"</span>, <span class="at">ylab=</span><span class="st">"axis 2"</span>,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"Kruskal's MDS"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>initial  value 7.689923 
+iter   5 value 5.970299
+final  value 5.937720 
+converged</code></pre>
+<p>曲面を平面上に引き伸ばした尺度が構成されている</p>
+</section>
+<section id="欧州都市間データの分析" class="level3 page-columns page-full" data-number="6.2.2">
+<h3 data-number="6.2.2" class="anchored" data-anchor-id="欧州都市間データの分析"><span class="header-section-number">6.2.2</span> 欧州都市間データの分析</h3>
+<p>以下ではRに含まれているヨーロッパの主要21都市間の道路距離のデータ<code>eurodist</code> – Distances Between European Cities – を用いて，計量的方法での多次元尺度構成法を説明する．カーブや上り下りなどはあるものの，与えられたデータはほぼ都市間の距離に対応しているので，このデータから都市の位置関係が再現できることを確認する．</p>
+<div id="fig-m-eurodist" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-m-eurodist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p7.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">構成された尺度によるデータの表示</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p8.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">実際の配置に合わせて南北を逆転</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p9.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">3次元尺度構成 (第1,2軸)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p10.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">3次元尺度構成 (第2,3軸)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-m-eurodist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.2: 計量的な多次元尺度構成法の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>m-eurodist.r</code> (図<a href="#fig-m-eurodist" class="quarto-xref"><span>6.2</span></a> 参照)</p>
+<p>多次元尺度構成法の例</p>
+<p>Distances Between European Cities</p>
+<p>データの読み込み (“datasets::eudodist”を用いる)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(eurodist)    <span class="co"># データセットの読み込み</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">help</span>(eurodist)    <span class="co"># データセットの詳細を表示</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(eurodist)   <span class="co"># クラスの確認</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "dist"</code></pre>
+<p>多次元尺度(2次元)の構成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>mds <span class="ot">&lt;-</span> <span class="fu">cmdscale</span>(eurodist,<span class="at">k=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>構成された尺度によるデータの表示: 図(a)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds,<span class="at">type=</span><span class="st">'n'</span>,<span class="at">asp=</span><span class="dv">1</span>,<span class="at">xlab=</span><span class="st">""</span>,<span class="at">ylab=</span><span class="st">""</span>) <span class="co"># 点は打たずに座標軸だけ用意</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds,<span class="at">labels=</span><span class="fu">rownames</span>(mds),<span class="at">cex=</span>.<span class="dv">8</span>)    <span class="co"># 点の位置に都市名を表示</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span><span class="fu">pretty</span>(<span class="fu">range</span>(mds[,<span class="dv">1</span>]),<span class="dv">10</span>),      <span class="co"># ガイドラインを表示</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">v=</span><span class="fu">pretty</span>(<span class="fu">range</span>(mds[,<span class="dv">2</span>]),<span class="dv">10</span>), <span class="at">col=</span><span class="st">"lightgray"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>実際の配置に合わせて南北を逆転: 図(b)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>mds2 <span class="ot">&lt;-</span> mds <span class="sc">*</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="sc">-</span><span class="dv">1</span>),<span class="at">each=</span><span class="fu">nrow</span>(mds)) </span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds2,<span class="at">type=</span><span class="st">'n'</span>,<span class="at">asp=</span><span class="dv">1</span>,<span class="at">xlab=</span><span class="st">""</span>,<span class="at">ylab=</span><span class="st">""</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds2,<span class="at">labels=</span><span class="fu">rownames</span>(mds2),<span class="at">cex=</span>.<span class="dv">8</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span><span class="fu">pretty</span>(<span class="fu">range</span>(mds2[,<span class="dv">1</span>]),<span class="dv">10</span>),</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">v=</span><span class="fu">pretty</span>(<span class="fu">range</span>(mds2[,<span class="dv">2</span>]),<span class="dv">10</span>), <span class="at">col=</span><span class="st">"lightgray"</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="do">## 3次元尺度構成 (第1,2軸): 図(c)</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>mds3 <span class="ot">&lt;-</span> <span class="fu">cmdscale</span>(eurodist,<span class="at">k=</span><span class="dv">3</span>)  <span class="co"># 3次元への埋め込み</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds3,<span class="at">type=</span><span class="st">'n'</span>,<span class="at">asp=</span><span class="dv">1</span>,<span class="at">xlab=</span><span class="st">"axis 1"</span>,<span class="at">ylab=</span><span class="st">"axis 2"</span>)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds3,<span class="at">labels=</span><span class="fu">rownames</span>(mds),<span class="at">cex=</span>.<span class="dv">8</span>)</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span><span class="fu">pretty</span>(<span class="fu">range</span>(mds3[,<span class="dv">1</span>]),<span class="dv">10</span>),</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">v=</span><span class="fu">pretty</span>(<span class="fu">range</span>(mds3[,<span class="dv">2</span>]),<span class="dv">10</span>), <span class="at">col=</span><span class="st">"lightgray"</span>)</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="do">## 3次元尺度構成 (第2,3軸): 図(d)</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds3[,<span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>],<span class="at">type=</span><span class="st">'n'</span>,<span class="at">asp=</span><span class="dv">1</span>,<span class="at">xlab=</span><span class="st">"axis 2"</span>,<span class="at">ylab=</span><span class="st">"axis 3"</span>) </span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds3[,<span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>],<span class="at">labels=</span><span class="fu">rownames</span>(mds),<span class="at">cex=</span>.<span class="dv">8</span>)</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span><span class="fu">pretty</span>(<span class="fu">range</span>(mds3[,<span class="dv">2</span>]),<span class="dv">10</span>), <span class="co"># 縦横比の関係で第2軸を使用</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">v=</span><span class="fu">pretty</span>(<span class="fu">range</span>(mds3[,<span class="dv">2</span>]),<span class="dv">10</span>), <span class="at">col=</span><span class="st">"lightgray"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>不安定な高次元への埋め込みの例</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">cmdscale</span>(eurodist, <span class="at">k=</span><span class="dv">20</span>),<span class="at">n=</span><span class="dv">3</span>) <span class="co"># 指定した次元までの座標が計算できない</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>                [,1]      [,2]       [,3]       [,4]       [,5]      [,6]
+Athens    2290.27468 1798.8029   53.79314 -103.82696 -156.95511  54.75543
+Barcelona -825.38279  546.8115 -113.85842   84.58583  291.44076 -33.04624
+Brussels    59.18334 -367.0814  177.55291   38.79751  -95.62045  40.05827
+               [,7]      [,8]        [,9]       [,10]     [,11]
+Athens    47.676821  1.241284   14.893196   -6.366664  4.818373
+Barcelona 74.526719  3.766233 -225.620420  -21.270973 22.050484
+Brussels  -2.321218 34.351715    2.262151 -129.298820 75.568686</code></pre>
+<p>高次元への埋め込みの安定化</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>mds4 <span class="ot">&lt;-</span> <span class="fu">cmdscale</span>(eurodist, <span class="at">k=</span><span class="dv">20</span>, <span class="at">add=</span><span class="cn">TRUE</span>) <span class="co"># 対角成分に定数を付加</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(mds4<span class="sc">$</span>points,<span class="at">n=</span><span class="dv">3</span>) <span class="co"># 推定された座標を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>                [,1]      [,2]       [,3]       [,4]      [,5]       [,6]
+Athens    -2683.2196 3149.7539 -202.90851 -1115.2103  547.6737   65.19030
+Barcelona  1448.3279  734.8773  -71.08057   624.9848 -219.3933 -753.48947
+Brussels   -234.9218 -735.2044  793.71287  -210.7546  132.4086   11.19441
+                 [,7]      [,8]       [,9]      [,10]     [,11]     [,12]
+Athens    -194.535476  146.3996 -179.33695   21.30251  73.08983 -100.9350
+Barcelona  498.744532  727.6560 -123.61508 -609.79569 383.30243 -129.3424
+Brussels     7.693636 -209.6099  -41.65668  -39.46368 886.45791  153.8719
+              [,13]     [,14]     [,15]      [,16]      [,17]      [,18]
+Athens      72.1426 -178.3811  99.13696   12.20981  183.37980 -516.45791
+Barcelona  811.5992 -318.9473 305.97705 -427.13053   17.47879   33.76033
+Brussels  -515.8785  458.4133 930.70416 -131.95665 -336.78300  -25.46899
+             [,19]         [,20]
+Athens    111.7264 -3.952537e-06
+Barcelona 128.1194  2.091158e-06
+Brussels  127.0957 -1.091552e-05</code></pre>
+</section>
+<section id="人気のおむすびの具の分析" class="level3 page-columns page-full" data-number="6.2.3">
+<h3 data-number="6.2.3" class="anchored" data-anchor-id="人気のおむすびの具の分析"><span class="header-section-number">6.2.3</span> 人気のおむすびの具の分析</h3>
+<p>以下ではクラスタ分析でも使用したアンケートデータに多次元尺度構成法を適用する．データ間の距離関係が2次元上に自然に配置されるとは限らないので，非計量的方法を用いた分析を行う．( <code>omusubi.txt</code> , <code>omusubi.csv</code> )</p>
+<div id="fig-m-omusubi" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-m-omusubi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p11.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">非計量的多次元尺度構成法</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p12.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">Shepard ダイアグラム</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p13.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">マンハッタン距離による尺度構成</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p14.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">近似的な最大距離による尺度構成</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p15.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">3次元尺度構成</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p16.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">3次元尺度のShepard ダイアグラム</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-m-omusubi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.3: 非計量的な多次元尺度構成法の例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>m-omusubi.r</code> (図<a href="#fig-m-omusubi" class="quarto-xref"><span>6.3</span></a> 参照)</p>
+<p>多次元尺度構成法の例</p>
+<p>おむすびに関するアンケートデータ</p>
+<p>パッケージの読み込み</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(MASS) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データの読み込み(“omusubi.csv”を用いる)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">file=</span><span class="st">"data/omusubi.csv"</span>,<span class="at">row.names=</span><span class="dv">1</span>)   <span class="co"># データの読み込み</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">scan</span>(<span class="at">file=</span><span class="st">"data/omusubi.txt"</span>,<span class="at">what=</span><span class="fu">character</span>(),<span class="at">sep=</span><span class="st">";"</span>) <span class="co"># データの説明の表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1] "【アンケート概要】"                                                  
+ [2] "【応募期間】 2009年1月4日～2009年2月28日"                            
+ [3] "【応募方法】 インターネット、携帯ウェブ"                             
+ [4] "【内　　容】"                                                        
+ [5] "    Q1. おむすびを最近１週間に、何個食べましたか？ "                 
+ [6] "        そのうち市販のおむすびは何個でしたか？"                      
+ [7] "    Q2. おむすびの具では何が一番好きですか？"                        
+ [8] "        A.梅 B.鮭 C.昆布 D.かつお E.明太子 F.たらこ Ｇ.ツナ H.その他"
+ [9] "    Q3. おむすびのことをあなたはなんと呼んでいますか？"              
+[10] "        A.おにぎり B.おむすび C.その他"                              
+[11] "    Q4. おむすびといえば、どういう形ですか？"                        
+[12] "        A.三角形 B.丸形 C.俵形 D.その他"                             
+[13] "【回答者数】"                                                        
+[14] "    男性     9,702人     32.0%"                                      
+[15] "    女性    20,616人     68.0%"                                      
+[16] "    総数    30,318人    100.0%"                                      
+[17] "URL: http://www.gohan.gr.jp/result/09/anketo09.html"                 </code></pre>
+<p>データの内容を表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="do">## print(raw)    # 全データの表示</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(raw,<span class="at">n=</span><span class="dv">4</span>) <span class="co"># 最初の4県を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>           ume shake  kobu katsuo mentai tarako  tuna   etc
+hokkaido 13.86 27.94  5.58   5.26   9.26  15.06 11.61 11.39
+aomori   14.93 30.79  7.01   2.43  10.36  11.58 11.58 11.28
+iwate    17.91 23.13  5.22   3.35  17.91  10.07 10.44 11.94
+miyagi   15.16 29.50 10.00   1.66  14.83   8.83 12.83  7.16</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(raw,<span class="at">n=</span><span class="dv">4</span>) <span class="co"># 最後の4県を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>            ume shake  kobu katsuo mentai tarako  tuna   etc
+oita      14.00 27.53 11.11   4.83  20.77   3.38  9.66  8.69
+miyazaki  20.88 22.15 10.75   3.79  18.35  11.39  7.59  5.06
+kagoshima 17.59 24.53  9.25   4.16  19.44   6.01 14.81  4.16
+okinawa   19.59 22.85  7.34   2.04  15.10   4.48 11.42 17.14</code></pre>
+<p>非計量的多次元尺度構成法: 図(a)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>dst <span class="ot">&lt;-</span> <span class="fu">dist</span>(<span class="fu">sqrt</span>(raw)) <span class="co"># Hellinger距離</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>mds <span class="ot">&lt;-</span> <span class="fu">isoMDS</span>(dst)     <span class="co"># 2次元のユークリッド座標を構成</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>initial  value 22.204133 
+iter   5 value 17.117518
+iter  10 value 16.586352
+final  value 16.561619 
+converged</code></pre>
+<p>cmdscaleとは異なり，座標はpointsに，評価値はstressに収められている</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds<span class="sc">$</span>points,<span class="at">type=</span><span class="st">'n'</span>,<span class="at">xlab=</span><span class="st">"axis 1"</span>,<span class="at">ylab=</span><span class="st">"axis 2"</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds<span class="sc">$</span>points,<span class="at">labels=</span><span class="fu">rownames</span>(mds<span class="sc">$</span>points),<span class="at">cex=</span>.<span class="dv">8</span>)</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="do">## Shepard ダイアグラム: 図(b)</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>shprd <span class="ot">&lt;-</span> <span class="fu">Shepard</span>(dst, mds<span class="sc">$</span>points)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(shprd, <span class="at">pch =</span> <span class="dv">20</span>, <span class="at">col=</span><span class="st">"blue"</span>,</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"Observed Dissimilarity"</span>, <span class="at">ylab=</span><span class="st">"Estimated Distance"</span>)</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(shprd<span class="sc">$</span>x, shprd<span class="sc">$</span>yf, <span class="at">type =</span> <span class="st">"S"</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>マンハッタン距離による尺度構成: 図(c)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>mds <span class="ot">&lt;-</span> <span class="fu">isoMDS</span>(dst, <span class="at">p=</span><span class="dv">1</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>initial  value 23.184467 
+iter   5 value 18.388929
+iter  10 value 17.899787
+iter  15 value 17.583486
+final  value 17.390699 
+converged</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds<span class="sc">$</span>points,<span class="at">type=</span><span class="st">'n'</span>,<span class="at">main=</span><span class="st">"p=1"</span>,<span class="at">xlab=</span><span class="st">"axis 1"</span>,<span class="at">ylab=</span><span class="st">"axis 2"</span>)</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds<span class="sc">$</span>points,<span class="at">labels=</span><span class="fu">rownames</span>(mds<span class="sc">$</span>points),<span class="at">cex=</span>.<span class="dv">8</span>)      </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>近似的な最大距離による尺度構成: 図(d)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>mds <span class="ot">&lt;-</span> <span class="fu">isoMDS</span>(dst, <span class="at">p=</span><span class="dv">10</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>initial  value 24.288186 
+iter   5 value 18.329560
+iter  10 value 17.839198
+iter  10 value 17.827746
+iter  10 value 17.826637
+final  value 17.826637 
+converged</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds<span class="sc">$</span>points,<span class="at">type=</span><span class="st">'n'</span>,<span class="at">main=</span><span class="st">"p=10"</span>,<span class="at">xlab=</span><span class="st">"axis 1"</span>,<span class="at">ylab=</span><span class="st">"axis 2"</span>)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds<span class="sc">$</span>points,<span class="at">labels=</span><span class="fu">rownames</span>(mds<span class="sc">$</span>points),<span class="at">cex=</span>.<span class="dv">8</span>)      </span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="do">## 3次元尺度構成: 図(e)</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>mds <span class="ot">&lt;-</span> <span class="fu">isoMDS</span>(dst, <span class="at">k=</span><span class="dv">3</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>initial  value 14.249478 
+iter   5 value 9.851204
+iter  10 value 9.559083
+final  value 9.513623 
+converged</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>opar <span class="ot">&lt;-</span> <span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">2</span>),<span class="at">mar=</span><span class="fu">c</span>(<span class="dv">4</span>,<span class="dv">4</span>,<span class="dv">1</span>,<span class="dv">1</span>))</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds<span class="sc">$</span>points[,<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>)],<span class="at">type=</span><span class="st">'n'</span>,</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"axis 1"</span>,<span class="at">ylab=</span><span class="st">"axis 2"</span>, <span class="at">xlim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="fl">2.5</span>,<span class="fl">2.5</span>),<span class="at">asp=</span><span class="dv">1</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds<span class="sc">$</span>points[,<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>)],<span class="at">labels=</span><span class="fu">rownames</span>(mds<span class="sc">$</span>points),<span class="at">cex=</span>.<span class="dv">5</span>)      </span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a><span class="fu">plot.new</span>()</span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds<span class="sc">$</span>points[,<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">3</span>)],<span class="at">type=</span><span class="st">'n'</span>,</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"axis 1"</span>,<span class="at">ylab=</span><span class="st">"axis 3"</span>, <span class="at">xlim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="fl">2.5</span>,<span class="fl">2.5</span>),<span class="at">asp=</span><span class="dv">1</span>)</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds<span class="sc">$</span>points[,<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">3</span>)],<span class="at">labels=</span><span class="fu">rownames</span>(mds<span class="sc">$</span>points),<span class="at">cex=</span>.<span class="dv">5</span>)      </span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds<span class="sc">$</span>points[,<span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">3</span>)],<span class="at">type=</span><span class="st">'n'</span>,</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"axis 2"</span>,<span class="at">ylab=</span><span class="st">"axis 3"</span>, <span class="at">xlim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="fl">2.5</span>,<span class="fl">2.5</span>),<span class="at">asp=</span><span class="dv">1</span>)</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds<span class="sc">$</span>points[,<span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">3</span>)],<span class="at">labels=</span><span class="fu">rownames</span>(mds<span class="sc">$</span>points),<span class="at">cex=</span>.<span class="dv">5</span>)      </span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(opar)</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a><span class="do">## 3次元尺度のShepard ダイアグラム: 図(f)</span></span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>shprd <span class="ot">&lt;-</span> <span class="fu">Shepard</span>(dst, mds<span class="sc">$</span>points)</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(shprd, <span class="at">pch =</span> <span class="dv">20</span>, <span class="at">col=</span><span class="st">"blue"</span>,</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"Observed Dissimilarity"</span>, <span class="at">ylab=</span><span class="st">"Estimated Distance"</span>)</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a><span class="fu">lines</span>(shprd<span class="sc">$</span>x, shprd<span class="sc">$</span>yf, <span class="at">type =</span> <span class="st">"S"</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="視聴率データの解析例" class="level3 page-columns page-full" data-number="6.2.4">
+<h3 data-number="6.2.4" class="anchored" data-anchor-id="視聴率データの解析例"><span class="header-section-number">6.2.4</span> 視聴率データの解析例</h3>
+<p>以下ではインターネットで公開されている視聴率データの可視化の例を示す．</p>
+<p>データは以下のサイトから取得した．</p>
+<blockquote class="blockquote">
+<p><a href="http://artv.info">Audience Rating TV</a></p>
+</blockquote>
+<p>また，整理したものは以下から取得できる．</p>
+<blockquote class="blockquote">
+<p><code>artv.zip</code></p>
+</blockquote>
+<div id="fig-m-artv" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-m-artv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p17.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">全体図の表示</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_mds-p18.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">中心部の表示</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-m-artv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.4: 視聴率の変遷による番組の分析例．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>m-artv.r</code> (図<a href="#fig-m-artv" class="quarto-xref"><span>6.4</span></a> 参照)</p>
+<p>パッケージの読み込み</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(MASS)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データの読み込み</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>files <span class="ot">&lt;-</span> <span class="fu">list.files</span>(<span class="at">path=</span><span class="st">"data/artv"</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>mylist <span class="ot">&lt;-</span> <span class="fu">list</span>()</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(fn <span class="cf">in</span> files){ <span class="co"># data 内にある全ファイルを読み込む</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    mylist[[fn]] <span class="ot">&lt;-</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">read.csv</span>(<span class="at">file=</span><span class="fu">paste</span>(<span class="st">"data/artv"</span>,fn,<span class="at">sep=</span><span class="st">"/"</span>),</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>                 <span class="at">na.string=</span><span class="st">"-"</span>)</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データは以下のサイトのものを利用した．(2019/09/30)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="do">##   http://artv.info</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データの集計のための関数</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>myfun <span class="ot">&lt;-</span> <span class="cf">function</span>(df){ <span class="co"># 1行ごとに処理</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>    tmp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="fu">t</span>(<span class="fu">apply</span>(df,<span class="dv">1</span>,mysubfun)))</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rownames</span>(tmp) <span class="ot">&lt;-</span> df[,<span class="dv">3</span>]</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(tmp)</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>mysubfun <span class="ot">&lt;-</span> <span class="cf">function</span>(x){ </span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>    tmp <span class="ot">&lt;-</span> <span class="fu">min</span>(<span class="fu">which</span>(<span class="fu">names</span>(x)<span class="sc">==</span><span class="st">"平均"</span>),</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>               <span class="fu">which</span>(<span class="fu">is.na</span>(x))) <span class="co"># データの末端</span></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">return</span>(<span class="fu">as.numeric</span>(x[<span class="fu">c</span>(<span class="dv">4</span><span class="sc">:</span><span class="dv">6</span>, <span class="co"># 初回から3回</span></span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>                          <span class="fu">floor</span>((<span class="dv">4</span><span class="sc">+</span>tmp)<span class="sc">/</span><span class="dv">2</span>)<span class="sc">+</span>(<span class="sc">-</span><span class="dv">1</span><span class="sc">:</span><span class="dv">1</span>), <span class="co"># 真ん中3回</span></span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>                          tmp<span class="sc">-</span>(<span class="dv">3</span><span class="sc">:</span><span class="dv">1</span>))])) <span class="co"># 最終回までの3回</span></span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>長さを揃えるため，初回から3回，真ん中3回，最終回前の3回を取得</p>
+<p>番組によっては重複している回があるが，これらを比較して距離を定義する</p>
+<p>全データを整理</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">lapply</span>(mylist,myfun)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(mydata) <span class="ot">&lt;-</span> <span class="cn">NULL</span> <span class="co"># リストの名前を削除</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind,mydata)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>距離の計算，平均からの変動をマンハッタン距離で比較</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>dst <span class="ot">&lt;-</span> <span class="fu">dist</span>(mydata<span class="sc">-</span><span class="fu">rowMeans</span>(mydata),<span class="at">method=</span><span class="st">"manhattan"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>別の距離の例</p>
+<p>前の回との差分(増減)に着目する場合</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="do">## dst &lt;- dist(t(apply(mydata,1,diff)),method="manhattan")</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>平均視聴率が高い番組のみ使う場合</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="do">## dst &lt;- dist((mydata-rowMeans(mydata))[rowMeans(mydata)&gt;8,],</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="do">##             method="manhattan")</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>非計量的MDSを利用</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>mds <span class="ot">&lt;-</span> <span class="fu">isoMDS</span>(dst)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>initial  value 26.190517 
+iter   5 value 19.934626
+iter  10 value 19.019098
+iter  15 value 18.803410
+iter  20 value 18.592543
+iter  20 value 18.585771
+iter  20 value 18.583046
+final  value 18.583046 
+converged</code></pre>
+<p>全体図の表示: 図()</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">family=</span><span class="st">"HiraMaruProN-W4"</span>) </span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds<span class="sc">$</span>points,</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"axis 1"</span>, <span class="at">ylab=</span><span class="st">"axis 2"</span>, <span class="at">type=</span><span class="st">"n"</span>,</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"全体図"</span>)</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds<span class="sc">$</span>points,<span class="at">labels=</span><span class="fu">rownames</span>(mydata),</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>     <span class="at">col=</span><span class="fu">ifelse</span>(<span class="fu">rowMeans</span>(mydata)<span class="sc">&gt;</span><span class="dv">8</span>,<span class="st">"red"</span>,<span class="st">"blue"</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>中心部の表示: 図()</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mds<span class="sc">$</span>points, <span class="at">xlim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>,<span class="dv">5</span>),<span class="at">ylim=</span><span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>,<span class="dv">5</span>),</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">xlab=</span><span class="st">"axis 1"</span>, <span class="at">ylab=</span><span class="st">"axis 2"</span>, <span class="at">type=</span><span class="st">"n"</span>,</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>     <span class="at">main=</span><span class="st">"中心部"</span>)</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="fu">text</span>(mds<span class="sc">$</span>points,<span class="at">labels=</span><span class="fu">rownames</span>(mydata),</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>     <span class="at">col=</span><span class="fu">ifelse</span>(<span class="fu">rowMeans</span>(mydata)<span class="sc">&gt;</span><span class="dv">8</span>,<span class="st">"red"</span>,<span class="st">"blue"</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./ca.html" class="pagination-link" aria-label="クラスタ分析">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./tsa.html" class="pagination-link" aria-label="時系列解析">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">時系列解析</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

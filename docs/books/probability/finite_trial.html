@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>1&nbsp; 有限試行の確率空間 – 確率論</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./probability_space.html" rel="next">
+<link href="./index.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./finite_trial.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">有限試行の確率空間</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">確率論</a> 
+        <div class="sidebar-tools-main">
+    <a href="./probability.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./finite_trial.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">有限試行の確率空間</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./probability_space.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">一般の確率空間</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./probability_density.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">確率密度</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./random_variable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">確率変数</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./conditional_probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">条件付確率と独立性</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./limit_theorem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">独立変数の和の性質</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./biblio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">文献に関する補遺</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">付録</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./random_number.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">計算機による乱数の生成</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#sec-trial" id="toc-sec-trial" class="nav-link active" data-scroll-target="#sec-trial"><span class="header-section-number">1.1</span> 試行と見本空間</a>
+  <ul class="collapse">
+  <li><a href="#sec-sample" id="toc-sec-sample" class="nav-link" data-scroll-target="#sec-sample"><span class="header-section-number">1.1.1</span> 試行と見本点</a></li>
+  <li><a href="#sec-sample-space" id="toc-sec-sample-space" class="nav-link" data-scroll-target="#sec-sample-space"><span class="header-section-number">1.1.2</span> 見本空間</a></li>
+  </ul></li>
+  <li><a href="#sec-event" id="toc-sec-event" class="nav-link" data-scroll-target="#sec-event"><span class="header-section-number">1.2</span> 事象とその表現</a>
+  <ul class="collapse">
+  <li><a href="#sec-event-definition" id="toc-sec-event-definition" class="nav-link" data-scroll-target="#sec-event-definition"><span class="header-section-number">1.2.1</span> 事象</a></li>
+  <li><a href="#sec-event-operation" id="toc-sec-event-operation" class="nav-link" data-scroll-target="#sec-event-operation"><span class="header-section-number">1.2.2</span> 事象の演算</a></li>
+  <li><a href="#sec-event-by-condition" id="toc-sec-event-by-condition" class="nav-link" data-scroll-target="#sec-event-by-condition"><span class="header-section-number">1.2.3</span> 条件による事象の表現</a></li>
+  </ul></li>
+  <li><a href="#有限試行の確率空間" id="toc-有限試行の確率空間" class="nav-link" data-scroll-target="#有限試行の確率空間"><span class="header-section-number">1.3</span> 有限試行の確率空間</a>
+  <ul class="collapse">
+  <li><a href="#有限試行の確率測度" id="toc-有限試行の確率測度" class="nav-link" data-scroll-target="#有限試行の確率測度"><span class="header-section-number">1.3.1</span> 有限試行の確率測度</a></li>
+  <li><a href="#確率空間" id="toc-確率空間" class="nav-link" data-scroll-target="#確率空間"><span class="header-section-number">1.3.2</span> 確率空間</a></li>
+  </ul></li>
+  <li><a href="#試行が有限でない場合の問題点" id="toc-試行が有限でない場合の問題点" class="nav-link" data-scroll-target="#試行が有限でない場合の問題点"><span class="header-section-number">1.4</span> 試行が有限でない場合の問題点</a></li>
+  <li><a href="#まとめ" id="toc-まとめ" class="nav-link" data-scroll-target="#まとめ">まとめ</a>
+  <ul class="collapse">
+  <li><a href="#練習問題" id="toc-練習問題" class="nav-link" data-scroll-target="#練習問題">練習問題</a></li>
+  <li><a href="#ヒント" id="toc-ヒント" class="nav-link" data-scroll-target="#ヒント">ヒント</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-finite-trial" class="quarto-section-identifier"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">有限試行の確率空間</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-trial" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="sec-trial"><span class="header-section-number">1.1</span> 試行と見本空間</h2>
+<p>確率論は，不確定性のある現象における物事の起こり易さ・起こり難さを記述するための数学的な枠組である．確率を考えるためには，対象となる現象を客観的に調べる実験の方法と，その実験の結果観測される事柄を規定しておく必要がある．まずはじめに，これらを記述するために必要ないくつかの用語を定義する．</p>
+<section id="sec-sample" class="level3" data-number="1.1.1">
+<h3 data-number="1.1.1" class="anchored" data-anchor-id="sec-sample"><span class="header-section-number">1.1.1</span> 試行と見本点</h3>
+<p>ある現象の背後に潜む仕組みを調べることを考える．この「仕組み」とは確率論の言葉で記述される数学的な構造である．このためには通常何らかの「実験」を行い，現象の全体，あるいはその一部分を「観測」する必要がある．この「実験」のことを<strong>試行</strong> (trial)と呼ぶ．また，試行の結果観測される事柄を<strong>見本点</strong> (sample point)あるいは<strong>標本</strong>という．統計などの別の分野では見本点を<strong>観測値</strong> (observation)，あるいは<strong>実現値</strong> (realization)と呼ぶこともある．</p>
+<div id="exm-finite-trial-1" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.1 (コイン投げ)</strong></span> 「コインを投げ，表か裏か調べる」という実験を考える．この場合「コインを投げる」ことが試行に対応する．また「表」と「裏」が観測される見本点となる．</p>
+</div>
+<div id="exm-finite-trial-2" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.2 (骰子振り)</strong></span> 「骰子(サイコロ)を振って，どの目が出易いか調べる」という実験を考える．この場合「骰子を振る」ことが試行に対応する．またこの試行では「1, 2, 3, 4, 5, 6のいずれかの目」が出る可能性があるので，これら全てが見本点となる．</p>
+</div>
+<div id="exm-finite-trial-3" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.3 (ルーレット回し)</strong></span> 賭博に用いるルーレットではなく，思考実験のために以下のような特別なルーレットを用意する．円周の長さが1mの円盤を用意し，円周上の一点を起点として周長に従って0から1の目盛りを付ける．ただし，実際に細かく目盛りが付けられる訳ではないので仮想的に付けるものとする．また<span class="math inline">\(0\)</span>と<span class="math inline">\(1\)</span>は円周上では一致していることに注意する．起点であるこの点には“0”と“1”という別の名前が付いてしまうが，以下では<span class="math inline">\(0\)</span>は用いずに<span class="math inline">\(1\)</span>のみを用いることにする．さて，この円盤の中心に回転するように釘を打ち，円周の外側の適当な位置に印(円周の位置を示すための矢印)を付ける．これが以降で考えるルーレットである．そこで「ルーレットを回して止まったときに印が指している目盛りを読む」という実験を考える．この場合「ルーレットを回す」ことが試行に対応し，試行の結果得られる見本点は「<span class="math inline">\((0,1]\)</span>の間のいずれかの実数値」となる．ただし，<span class="math inline">\([a,b]\)</span>は閉区間，<span class="math inline">\((a,b)\)</span>は開区間を表すものとし，<span class="math inline">\((a,b]\)</span>とした場合は<span class="math inline">\(a\)</span>は区間に含まれないが<span class="math inline">\(b\)</span>は区間に含まれることを表す．</p>
+</div>
+</section>
+<section id="sec-sample-space" class="level3" data-number="1.1.2">
+<h3 data-number="1.1.2" class="anchored" data-anchor-id="sec-sample-space"><span class="header-section-number">1.1.2</span> 見本空間</h3>
+<p>見本点全体の集合，すなわち試行を数限りなく繰り返したとき観測される全ての見本点を集めた集合は<strong>見本空間</strong> (sample space)あるいは<strong>標本空間</strong>と呼ばれる．慣習的に見本空間は<span class="math inline">\(\Omega\)</span> (ギリシャ文字のオメガの大文字) のように大文字で表される．またその要素である1つ1つの見本点は<span class="math inline">\(\omega\)</span> (オメガの小文字)のように小文字で表される．</p>
+<div id="exm-finite-trial-4" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.4 (コイン投げ)</strong></span> 試行<span class="math inline">\(T=\)</span>「コインを投げる」とすると見本空間は<span class="math inline">\(\Omega=\{\text{表},\;\text{裏}\}\)</span>と表される．</p>
+</div>
+<div id="exm-finite-trial-5" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.5 (骰子振り)</strong></span> 試行<span class="math inline">\(T=\)</span>「骰子を振る」の見本空間は<span class="math inline">\(\Omega=\{1,2,3,4,5,6\}\)</span>と表され，試行<span class="math inline">\(T\)</span>の結果2の目が出た場合は「2が観測された」，あるいは「<span class="math inline">\(\omega=2\)</span>が観測された」というように記述される．</p>
+</div>
+<div id="exm-finite-trial-6" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.6 (ルーレット回し)</strong></span> 試行<span class="math inline">\(T=\)</span>「ルーレットを回す」の見本空間は<span class="math inline">\(\Omega=(0,1]\)</span>である．</p>
+</div>
+<p>定義からわかるように，見本空間は試行によって規定される．このとき見本空間が有限集合(要素の数が有限個)である試行を<strong>有限試行</strong>と呼ぶ．これに対して見本空間が無限集合(要素の数が無限個)となる試行を<strong>無限試行</strong>と呼ぶ．</p>
+<div id="exm-finite-trial-7" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.7</strong></span> 「コイン投げ」「骰子振り」の場合，見本点はそれぞれ2つ，6つしかないので明らかに有限試行である．一方「ルーレット回し」の場合，見本点の数は数え切れないので無限試行である．</p>
+</div>
+<div id="exm-finite-trial-8" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.8</strong></span> 「1が出るまで骰子を振り続ける」という試行を考える．この場合，例えば出た目を順に並べた数字の列<span class="math inline">\(\langle 4,2,5,6,1\rangle\)</span>が1つの見本点になる．このとき見本点としていくらでも長い系列が存在することに注意しよう．見本空間を直接書き下すことはできないが，いくつか例示すると<span class="math inline">\(\Omega=\{\langle 1\rangle,\langle 2,1\rangle,\langle 3,1\rangle, \dotsc,\langle 4,2,5,6,1\rangle,\dotsc\}\)</span>となり，その要素の数は無限となる．したがってこの試行は無限試行である．</p>
+</div>
+<p>このように同じ骰子を使った実験でも，考察の対象とする試行によって見本点の個数は有限にも無限にもなり，見本空間のもつ性質が本質的に異なる場合があることに注意しなくてはならない．</p>
+</section>
+</section>
+<section id="sec-event" class="level2 page-columns page-full" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="sec-event"><span class="header-section-number">1.2</span> 事象とその表現</h2>
+<p>確率を考える対象としては，単一の見本点だけではなく，複数の見本点の集まりを考えることができる．ここでは見本点の集合である事象とその記述の仕方，および基本的な演算についてまとめておく．</p>
+<section id="sec-event-definition" class="level3" data-number="1.2.1">
+<h3 data-number="1.2.1" class="anchored" data-anchor-id="sec-event-definition"><span class="header-section-number">1.2.1</span> 事象</h3>
+<p>見本点の集合，すなわち見本空間の部分集合は<strong>事象</strong> (event)と呼ばれる．ある試行<span class="math inline">\(T\)</span>の見本空間を<span class="math inline">\(\Omega\)</span>とし，その部分集合を<span class="math inline">\(A\)</span>としたとき，試行<span class="math inline">\(T\)</span>の結果として部分集合<span class="math inline">\(A\)</span>に属する見本点が出現することを「<strong>事象<span class="math inline">\(A\)</span>が起こる</strong>」と表現する．1つの見本点だけからなる集合も事象となるが，これを<strong>根元事象</strong> (elementary event)と呼ぶことがある．また，特別な事象として見本空間全体<span class="math inline">\(\Omega\)</span>を<strong>全事象</strong> (full event, whole event)，空集合<span class="math inline">\(\emptyset\)</span>を<strong>空事象</strong> (null event, empty event)と呼ぶ．</p>
+<div id="exm-finite-trial-9" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.9 (骰子振り)</strong></span> 事象<span class="math inline">\(A\)</span>として「偶数の目」<span class="math inline">\(A=\{2,4,6\}\)</span>を考えると，骰子を振って4の目が出た場合は<span class="math inline">\(4\)</span>は<span class="math inline">\(A\)</span>に属している(<span class="math inline">\(4\in A\)</span>)ので「事象<span class="math inline">\(A\)</span>が起こった」ことになり，5の目が出た場合は<span class="math inline">\(5\not\in A\)</span>なので「事象<span class="math inline">\(A\)</span>は起こらなかった」ことになる．</p>
+</div>
+<div id="exm-finite-trial-10" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.10 (ルーレット回し)</strong></span> 事象<span class="math inline">\(A\)</span>を区間<span class="math inline">\((0,0.5]\)</span>とする．ルーレットを回して止まったとき印が<span class="math inline">\(0.5\)</span>を指していたら<span class="math inline">\(0.5\in A\)</span>なので「事象<span class="math inline">\(A\)</span>が起こった」ことになり，<span class="math inline">\(\pi/4=0.785\cdots\)</span>を指していたら<span class="math inline">\(\pi/4\not\in A\)</span>なので「事象<span class="math inline">\(A\)</span>は起こらなかった」ことになる．</p>
+</div>
+</section>
+<section id="sec-event-operation" class="level3 page-columns page-full" data-number="1.2.2">
+<h3 data-number="1.2.2" class="anchored" data-anchor-id="sec-event-operation"><span class="header-section-number">1.2.2</span> 事象の演算</h3>
+<p>事象を用いた演算については以下の4つが重要である．また，事象は集合なので，事象の演算は集合論での演算に対応することに注意する．</p>
+<ul>
+<li><strong>和事象</strong> (sum event) – <span class="math inline">\(A\)</span>または<span class="math inline">\(B\)</span>が起こることを表す．<span class="math inline">\(A,B\)</span>の和集合 (union) <span class="math inline">\(A\cup B\)</span>で表記する．</li>
+<li><strong>交事象</strong> (product event) – <span class="math inline">\(A\)</span>と<span class="math inline">\(B\)</span>が同時に起こることを表す．<span class="math inline">\(A,B\)</span>の交集合 (intersection) <span class="math inline">\(A\cap B\)</span>で表記する．</li>
+<li><strong>差事象</strong> (difference event) – <span class="math inline">\(A\)</span>が起こり<span class="math inline">\(B\)</span>が起こらないことを表す．<span class="math inline">\(A,B\)</span>の差 (difference) <span class="math inline">\(A\backslash B\)</span>で表記する．</li>
+<li><strong>余事象</strong> (complementary event) – <span class="math inline">\(A\)</span>が起こらないことを表す．<span class="math inline">\(A\)</span>の補集合 (complement) <span class="math inline">\(A^c\)</span>，または<span class="math inline">\(\bar{A}\)</span>で表記する．</li>
+</ul>
+<p>これらに関連して特殊な概念および演算として以下の3つがある．</p>
+<ul>
+<li><strong><span class="math inline">\(\circ\)</span>:</strong><strong>排反事象</strong> (exclusive event) – 事象<span class="math inline">\(A,B\)</span>が同時に起こらないことを表す．<span class="math inline">\(A,B\)</span>が<strong>互いに素</strong> (disjoint) ともいう．この関係は空集合(空事象)<span class="math inline">\(\emptyset\)</span>を用いて<span class="math inline">\(A\cap B=\emptyset\)</span>で表現される．</li>
+<li><strong><span class="math inline">\(\circ\)</span>:</strong><strong>直和</strong> (direct sum, disjoint union) – 排反事象の和<span class="math inline">\(A\cup B\)</span>を<span class="math inline">\(A+B\)</span>と書く．逆に<span class="math inline">\(A+B\)</span>と書いた場合<span class="math inline">\(A\)</span>と<span class="math inline">\(B\)</span>が排反であることが暗黙の了解となる．3つ以上の事象についても同様である．</li>
+<li><strong><span class="math inline">\(\circ\)</span>:</strong><strong>固有差</strong> – <span class="math inline">\(A\supset B\)</span>のとき，すなわち事象<span class="math inline">\(B\)</span>が起これば必ず事象<span class="math inline">\(A\)</span>が起こるとき，<span class="math inline">\(A\)</span>と<span class="math inline">\(B\)</span>の差事象<span class="math inline">\(A\backslash B\)</span>を<span class="math inline">\(A-B\)</span>と書く．</li>
+</ul>
+<p>なお，差事象は余事象を用いると<span class="math inline">\(A\backslash B =A\cap B^c\)</span>と書くこともできる．また，余事象は固有差を用いると<span class="math inline">\(A^{c}=\Omega-A\)</span>と書くことができる．</p>
+<div id="exm-finite-trial-11" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.11 (骰子振り)</strong></span> 3つの事象</p>
+<blockquote class="blockquote">
+<p>事象<span class="math inline">\(A\)</span>として「偶数の目」<span class="math inline">\(A=\{2,4,6\}\)</span>，事象<span class="math inline">\(B\)</span>として「奇数の目」<span class="math inline">\(B=\{1,3,5\}\)</span>，事象<span class="math inline">\(C\)</span>として「素数の目」<span class="math inline">\(C=\{2,3,5\}\)</span></p>
+</blockquote>
+<p>を考えると，例えば</p>
+<blockquote class="blockquote">
+<p><span class="math inline">\(A\)</span>の余事象は<span class="math inline">\(B=A^{c}\)</span>，<span class="math inline">\(B\)</span>と<span class="math inline">\(C\)</span>の交事象は<span class="math inline">\(B\cap C=\{3,5\}\)</span>，<span class="math inline">\(A\)</span>と<span class="math inline">\(C\)</span>の和事象は<span class="math inline">\(A\cup C=\{2,3,4,5,6\}\)</span>，<span class="math inline">\(A\)</span>と<span class="math inline">\(B\)</span>の直和は全事象<span class="math inline">\(A+B=\Omega=\{1,2,3,4,5,6\}\)</span></p>
+</blockquote>
+<p>のようになる．</p>
+</div>
+<p><a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;練習問題 (1) (2)</p></div></div></section>
+<section id="sec-event-by-condition" class="level3 page-columns page-full" data-number="1.2.3">
+<h3 data-number="1.2.3" class="anchored" data-anchor-id="sec-event-by-condition"><span class="header-section-number">1.2.3</span> 条件による事象の表現</h3>
+<p>事象は見本点<span class="math inline">\(\omega\)</span>に関する<strong>条件</strong> (condition)として表すこともある．この場合は条件を表す式<span class="math inline">\(\alpha(\omega)\)</span>を用いて<span class="math display">\[\begin{equation*}
+A=\left\{\omega|\;\alpha(\omega)\right\}
+\end{equation*}\]</span>のように書く．場合によっては条件<span class="math inline">\(\alpha\)</span>を事象<span class="math inline">\(A\)</span>と同一視して，事象<span class="math inline">\(\alpha\)</span>ということもあるので注意する．</p>
+<div id="exm-finite-trial-12" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.12 (骰子振り)</strong></span> 「偶数の目」という事象<span class="math inline">\(A\)</span>は<span class="math display">\[\begin{equation*}
+A
+=\{\omega|\;\omega\text{が偶数}\}
+=\{2,4,6\}
+\end{equation*}\]</span>のように表される．</p>
+</div>
+<div id="exm-finite-trial-13" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.13 (ルーレット回し)</strong></span> 「区間<span class="math inline">\((0,0.5]\)</span>の数」という事象<span class="math inline">\(A\)</span>は<span class="math display">\[\begin{equation*}
+A=\{\omega|\;0&lt;\omega\le0.5\}
+\end{equation*}\]</span>のように表される．</p>
+</div>
+<p>同様に和事象，交事象，余事象をそれぞれ条件に関する論理式を用いて</p>
+<ul>
+<li><span class="math inline">\(\alpha\)</span>または<span class="math inline">\(\beta\)</span> : <span class="math inline">\(\alpha\vee\beta\)</span> (和事象) <span class="math display">\[\begin{equation*}
+\{\omega|\;\alpha(\omega)\vee\beta(\omega)\}
+=\{\omega|\;\alpha(\omega)\}\cup\{\omega|\;\beta(\omega)\}
+\end{equation*}\]</span></li>
+<li><span class="math inline">\(\alpha\)</span>かつ<span class="math inline">\(\beta\)</span> : <span class="math inline">\(\alpha\wedge\beta\)</span> (交事象) <span class="math display">\[\begin{equation*}
+\{\omega|\;\alpha(\omega)\wedge\beta(\omega)\}
+=\{\omega|\;\alpha(\omega)\}\cap\{\omega|\;\beta(\omega)\}
+\end{equation*}\]</span></li>
+<li><span class="math inline">\(\alpha\)</span>の否定 : <span class="math inline">\(\alpha^\neg\)</span> (余事象) <span class="math display">\[\begin{equation*}
+\{\omega|\;\alpha(\omega)^\neg\}
+=\Omega-\{\omega|\;\alpha(\omega)\}
+\end{equation*}\]</span></li>
+</ul>
+<p>のように表すこともある．</p>
+<div id="exm-finite-trial-14" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.14 (骰子振り)</strong></span> それぞれの事象を条件で書くと<span class="math display">\[\begin{align*}
+&amp;\{\omega|\;(\omega\text{が偶数})^\neg\}
+=\{\omega|\;\omega\text{が奇数}\}\quad\text{(余事象)},\\
+&amp;\{\omega|\;(\omega\text{が奇数})\wedge(\omega\text{が素数})\}
+=\{3,5\}\quad\text{(交事象)},\\
+&amp;\{\omega|\;(\omega\text{が偶数})\vee(\omega\text{が素数})\}
+=\{2,3,4,5,6\}\quad\text{(和事象)},\\
+&amp;\{\omega|\;(\omega\text{が偶数})\vee(\omega\text{が奇数})\}
+=\{1,2,3,4,5,6\}\quad\text{(和事象)}
+\end{align*}\]</span>となる．</p>
+</div>
+<p><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn2"><p><sup>2</sup>&nbsp;練習問題 (3) (4)</p></div></div></section>
+</section>
+<section id="有限試行の確率空間" class="level2 page-columns page-full" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="有限試行の確率空間"><span class="header-section-number">1.3</span> 有限試行の確率空間</h2>
+<p>これまでの準備をもとに，各事象の起こり易さである確率を計算する関数を定義し，確率を考える空間を規定する．この節では有限試行の場合について考える．</p>
+<section id="有限試行の確率測度" class="level3 page-columns page-full" data-number="1.3.1">
+<h3 data-number="1.3.1" class="anchored" data-anchor-id="有限試行の確率測度"><span class="header-section-number">1.3.1</span> 有限試行の確率測度</h3>
+<p>まず見本空間上で事象の起こる確率を表す関数としての確率測度を定義する．</p>
+<div id="def-finite-trial-1" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 1.1 (確率測度)</strong></span> 見本空間<span class="math inline">\(\Omega\)</span>と任意の事象<span class="math inline">\(A,B\subset\Omega\)</span>に対して以下の性質をもつ実数値集合関数<span class="math inline">\(P\)</span>(<span class="math inline">\(\Omega\)</span>の部分集合に作用して実数を出力する関数)を<strong>確率測度</strong> (probability measure) または<strong>確率分布</strong> (probability distribution) あるいは単に<strong>分布</strong> (distribution) という．<span class="math display">\[\begin{align*}
+\tag{P.1}&amp;P(A)\ge0, &amp;&amp;\text{(\textbf{正値性}; positivity)} \\
+\tag{P.2}&amp;P(A+B)=P(A)+P(B), &amp;&amp;\text{(\textbf{加法性}; additivity)} \\
+\tag{P.3}&amp;P(\Omega)=1
+&amp;&amp;\text{(\textbf{全確率}は$1$)}
+\end{align*}\]</span> </p>
+</div>
+<p>確率測度とはある事象が起こる頻度を測るものさしである．上の条件は確率に要請される自然な性質に対応し，それぞれ</p>
+<ul>
+<li><strong>(P.1):</strong>ある事象の起こる確率は<span class="math inline">\(0\)</span>または正の値を取る</li>
+<li><strong>(P.2):</strong>排反な事象の和の確率はそれぞれの事象の確率の和となる</li>
+<li><strong>(P.3):</strong>ある試行を行ったとき見本空間の中のどれか1つの見本点は必ず観測される</li>
+</ul>
+<p>ことを意味する．</p>
+<div id="exm-finite-trial-15" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.15 (骰子振り)</strong></span> いかさまのない骰子を1回振る試行<span class="math inline">\(T\)</span>の確率測度<span class="math inline">\(P\)</span>とは，<span class="math display">\[\begin{align*}
+&amp;P(\{1\})=P(\{2\})=P(\{3\})=P(\{4\})=P(\{5\})=P(\{6\})=\frac{1}{6}\\
+&amp;P(\text{素数の目が出る})=
+P(\{2,3,5\})=\frac{1}{2}
+\end{align*}\]</span>のように，適当な事象を入れるとその事象の起こる確率を返してくれる関数<span class="math inline">\(P\)</span>である．</p>
+</div>
+<p><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn3"><p><sup>3</sup>&nbsp;練習問題 (5) (6)</p></div></div><p>上に挙げた性質(P.1–3)が確率を定義するために必要であることは「骰子振り」におけるさまざまな状況を考えれば明らかであろう．</p>
+</section>
+<section id="確率空間" class="level3 page-columns page-full" data-number="1.3.2">
+<h3 data-number="1.3.2" class="anchored" data-anchor-id="確率空間"><span class="header-section-number">1.3.2</span> 確率空間</h3>
+<p>ある試行の確率を考える枠組は，その見本空間と確率測度によって次のように規定される．</p>
+<div id="def-finite-trial-2" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 1.2 (確率空間)</strong></span> 見本空間<span class="math inline">\(\Omega\)</span>と事象の集合(集合族)<span class="math inline">\(\mathcal{F}\)</span>と確率測度<span class="math inline">\(P\)</span>の組<span class="math inline">\((\Omega,\mathcal{F},P)\)</span>を，<strong>確率空間</strong> (probability space) と呼ぶ．</p>
+</div>
+<p>確率測度<span class="math inline">\(P\)</span>は「事象」の起こる確率を計算する関数であるから，事象の集合(集合族)<span class="math inline">\(\mathcal{F}\)</span>は<span class="math inline">\(P\)</span>の定義域であり，確率を考えるべき「事象」<span class="math inline">\(=\)</span>「<span class="math inline">\(\Omega\)</span>の部分集合」の集合である．通常は空集合と見本空間全体を含む<span class="math inline">\(\Omega\)</span>のあらゆる部分集合の集合(羃集合<span class="math inline">\(2^\Omega\)</span>; 部分集合は，各要素について見ると含むか含まないかの2通り，全体では<span class="math inline">\(\Omega\)</span>の要素数乗個ある)を考えればよい．なお，「集合の集合」という言い方は数学的には正しい言い方ではなく，後に集合族という概念を説明する．</p>
+<p>試行<span class="math inline">\(T\)</span>が定まると，その見本空間<span class="math inline">\(\Omega\)</span>，考えるべき事象の集合<span class="math inline">\(\mathcal{F}\)</span>，およびそのの確率法則<span class="math inline">\(P\)</span>を考えることができる．この確率空間<span class="math inline">\((\Omega,\mathcal{F},P)\)</span>を，試行<span class="math inline">\(T\)</span>を明示して<strong>試行<span class="math inline">\(T\)</span>の確率空間</strong>と呼ぶことがある．確率空間<span class="math inline">\((\Omega,\mathcal{F},P)\)</span>は試行<span class="math inline">\(T\)</span>の数学的側面を完全に表していることになる．</p>
+<p>試行<span class="math inline">\(T\)</span>の結果，どの見本点がどのくらいの頻度で起こるかを表す<strong>確率法則</strong> (probability low)<span class="math inline">\(P\)</span>は，試行<span class="math inline">\(T\)</span>の見本空間<span class="math inline">\(\Omega\)</span>上の確率測度<span class="math inline">\(P\)</span>によって記述されるので，通常は確率法則と確率測度を同一視する．本稿では<span class="math inline">\(P\)</span>のことを確率法則と呼んだり確率測度，あるいは確率分布と呼んだりすることがあるが，基本的には同じものを指し示していると思えばよい．</p>
+<div id="thm-finite-sample-space" class="theorem page-columns page-full">
+<p><span class="theorem-title"><strong>定理 1.1</strong></span> 事象の演算に関しては以下の関係が成り立つ．<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a><span class="math display">\[\begin{align*}
+\tag{1}
+&amp;P\Bigl(\sum_{i=1}^nA_i\Bigr)=\sum_{i=1}^nP(A_i)\\
+\tag{2}
+&amp;P(A-B)=P(A)-P(B)\\
+\tag{3}
+&amp;P(A^c)=1-P(A)\\
+\tag{4}
+&amp;P(A\cup B)=P(A)+P(B)-P(A\cap B)\\
+\tag{5}
+&amp;P(A)=\sum_{\omega\in A}P\{\omega\}
+\end{align*}\]</span></p>
+<div class="no-row-height column-margin column-container"><div id="fn4"><p><sup>4</sup>&nbsp;<span class="math inline">\(\sum_{i=1}^nA_i = A_1+A_2+\dotsb+A_n\)</span> は直和を意味しており， <span class="math inline">\(A_i,\;i=1,2,\dotsc\)</span>は排反(互いに素)であることを，また<span class="math inline">\(A-B\)</span>については<span class="math inline">\(A\supset B\)</span>であることを暗黙のうちに表わしていることに注意する．なお以降では記法を簡便にするため， 1点<span class="math inline">\(\omega\)</span>からなる集合<span class="math inline">\(\{\omega\}\)</span>の確率測度を <span class="math inline">\(P\{\omega\}\)</span>と表すことがあるので注意する．</p></div></div></div>
+<p><a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn5"><p><sup>5</sup>&nbsp;練習問題 (7)</p></div></div><p>当たり前ではあるが有限試行の場合，(5)の性質よりあらゆる見本点<span class="math inline">\(\omega\)</span>についてその起こる確率<span class="math inline">\(P\{\omega\}\)</span>が決まれば確率法則<span class="math inline">\(P\)</span>は完全に定まることがわかる．</p>
+<div id="exm-finite-trial-16" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.16 (骰子振り)</strong></span> いかさまのない骰子を1回振る試行<span class="math inline">\(T\)</span>において素数の目が出る確率は<span class="math display">\[\begin{align*}
+P(\text{素数の目})
+&amp;=P(\{2,3,5\})\\
+&amp;=P\{2\}+P\{3\}+P\{5\}
+=\frac{1}{6}+\frac{1}{6}+\frac{1}{6}
+=\frac{1}{2}
+\end{align*}\]</span>となる．</p>
+</div>
+<div id="exm-finite-trial-17" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.17 (コイン投げ)</strong></span> 2枚のコインを投げる試行<span class="math inline">\(T\)</span>において2つとも表が出る確率を考える．<span class="math inline">\(\langle\text{表，表}\rangle\)</span>，<span class="math inline">\(\langle\text{表，裏}\rangle\)</span>，<span class="math inline">\(\langle\text{裏，表}\rangle\)</span>，<span class="math inline">\(\langle\text{裏，裏}\rangle\)</span>の4通りが等しい確率で起こるので<span class="math display">\[\begin{equation*}
+P\left(\langle\text{表，表}\rangle\right)
+=\frac{1}{4}
+\end{equation*}\]</span>である．</p>
+</div>
+<p><a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn6"><p><sup>6</sup>&nbsp;練習問題 (8) (9) (10)</p></div></div></section>
+</section>
+<section id="試行が有限でない場合の問題点" class="level2 page-columns page-full" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="試行が有限でない場合の問題点"><span class="header-section-number">1.4</span> 試行が有限でない場合の問題点</h2>
+<p>次に一般の試行<span class="math inline">\(T\)</span>と，それに付随する確率空間<span class="math inline">\((\Omega,\mathcal{F},P)\)</span>がどのようなものになるかを考えてみよう．確率測度が持つべき性質は有限試行の場合とほぼ同じであるが，<span class="math inline">\(\Omega\)</span>の要素の数が有限でないということが本質的な問題を引き起こすことがある．</p>
+<p>まず以下のような無限試行で確率の値を求める問題を考えてみよう．</p>
+<div id="exm-finite-trial-18" class="exm theorem example page-columns page-full">
+<p><span class="theorem-title"><strong>例 1.18 (骰子振り)</strong></span> 「1が出るまで骰子を振り続ける」という試行で<span class="math inline">\(\langle 6,5,4,3,2,1\rangle\)</span>という系列が得られる確率は，6回骰子を振った場合の<span class="math inline">\(6^6\)</span>通りの中のただ1通りであり，どの系列が出るかは等しい確率なので<span class="math display">\[\begin{equation*}
+P\left(\langle 6,5,4,3,2,1\rangle\right)
+=\frac{1}{6^6}
+\end{equation*}\]</span>となる．また，ちょうど6回で1が出て終わる確率は，最初の5回は1以外の目が出て，最後に1の目が出る<span class="math inline">\(5^5\)</span>通りの場合があるので<span class="math display">\[\begin{equation*}
+P\left(\langle *,*,*,*,*,1\rangle\right)
+=\frac{5^5}{6^6}
+\end{equation*}\]</span>である．ただし<span class="math inline">\(*\)</span>は1以外の目を表すものとする．<a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn7"><p><sup>7</sup>&nbsp;確率の積でも計算できるが，まだ独立性を定義していないので，ここでは場合の数で説明している．</p></div></div></div>
+<p>この試行は無限試行であるが，特定の見本点の確率を求めるには有限試行と同じように計算することができる．</p>
+<p>一方，次の無限試行の例を考えてみよう．</p>
+<div id="exm-finite-trial-19" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.19</strong></span> 「ルーレット回し」の試行で，ちょうど<span class="math inline">\(0.5\)</span>の値が出る確率はいくつか？</p>
+</div>
+<p>この問題を有限試行と同じように扱うと以下のような矛盾が生じる．</p>
+<p>まず，事象<span class="math inline">\(A\)</span>を適当な数の集合として，これを<span class="math inline">\(A=\{a,b,c,\dotsc\}\)</span>と書くことにする．前出の加法性に従うなら事象<span class="math inline">\(A=\{a,b,c,\dotsc\}\)</span>に対して，1回の試行で例えば見本点<span class="math inline">\(a\)</span>と<span class="math inline">\(b\)</span>が同時に観測されることはないので，<span class="math display">\[\begin{equation*}
+P(A)=P\{a\}+P\{b\}+P\{c\}+\dotsb
+\end{equation*}\]</span>として良さそうである．仮に各要素の出現確率が同じ<span class="math inline">\(\epsilon&gt;0\)</span>という値である場合<span class="math display">\[\begin{equation*}
+P\{a\}=P\{b\}=P\{c\}=\dotsb=\epsilon\quad (\not=0)
+\end{equation*}\]</span>を考えてみよう．「ルーレット回し」の場合には，円盤が精確に作られているのであればこの条件が成り立つと考えて良いだろう．無限試行の場合には，事象<span class="math inline">\(A\)</span>が無限個の要素を持っている場合もあることに注意しよう．このときにはどんな小さな<span class="math inline">\(\epsilon\)</span>であっても，足し合わせるうちにいつか<span class="math inline">\(1\)</span>を越え，最終的には<span class="math display">\[\begin{equation*}
+P(A)=\epsilon+\epsilon+\epsilon+\dotsb\quad \to\infty
+\end{equation*}\]</span>となってしまう．これは確率の値が<span class="math inline">\(1\)</span>を越えてしまうので，明らかに矛盾である．このことから，事象<span class="math inline">\(A\)</span>に含まれる見本点が無限個あり，各見本点が同様に起こり易い場合には，<span class="math display">\[\begin{equation*}
+P\{a\}=P\{b\}=P\{c\}=\dotsb=0
+\end{equation*}\]</span>でなくてはならないことになる．一方，任意の見本点についてその確率が<span class="math inline">\(0\)</span>なら，いくら足しても<span class="math display">\[\begin{equation*}
+P(A)=P\{a\}+P\{b\}+P\{c\}+\dotsb=0
+\end{equation*}\]</span>である．さらに見本空間全体についてこの議論を行えば<span class="math inline">\(P(\Omega)=0\)</span>となってしまうので，全事象の確率がうまく定義できなくなってしまい，やはり矛盾が生じることになる．</p>
+<p>この問題をうまく解決するには，加法性の概念を考え直す必要がある．この時，事象を構成する要素の数の「無限の程度」が，数えられるものであるかどうかということが実は重要な問題となる．</p>
+</section>
+<section id="まとめ" class="level2 unnumbered page-columns page-full">
+<h2 class="unnumbered anchored" data-anchor-id="まとめ">まとめ</h2>
+<ul>
+<li>確率論の基本用語: 試行，見本点，見本空間，事象</li>
+<li>事象は見本空間の部分集合</li>
+<li>事象の演算は集合の演算と等価</li>
+<li>有限試行の確率測度の基本的な性質(正値性，加法性，全確率)</li>
+<li>確率空間は見本空間，事象の集合(定義域)，確率測度の三つ組</li>
+</ul>
+<section id="練習問題" class="level3 unnumbered page-columns page-full">
+<h3 class="unnumbered anchored" data-anchor-id="練習問題">練習問題</h3>
+<ol type="1">
+<li>和事象，交事象，差事象，余事象，排反事象，固有差，直和をベン図 (Venn diagram) を描いて説明せよ (図<a href="#fig-venn-diag" class="quarto-xref"><span>1.1</span></a>参照)．</li>
+</ol>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-venn-diag" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-venn-diag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/venn_diag.svg" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-venn-diag-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;1.1: ベン図の例．交事象<span class="math inline">\(A\cap B\)</span>が示す領域を表している．
+</figcaption>
+</figure>
+</div></div><ol type="1">
+<li><p>よく切ったトランプから1枚カードを引く試行を考える．このとき適当な事象と，事象の演算を考えてみよ．</p></li>
+<li><p>よく切ったトランプから1枚カードを引く試行を考える．このとき適当な事象を条件で記述し，それらの演算を考えてみよ．</p></li>
+<li><p>ド・モルガンの法則 (de Morgan’s laws) について説明せよ．</p></li>
+<li><p>よく切ったトランプから1枚カードを引く試行を考える．この試行の確率測度がどのような関数になるか説明せよ．</p></li>
+<li><p>2つの骰子を投げる試行を考える．この試行の確率測度がどのような関数になるか説明せよ．</p></li>
+<li><p>確率測度の定義にもとづいて，定理<a href="#thm-finite-sample-space" class="quarto-xref"><span>1.1</span></a>の各式を証明せよ．</p></li>
+<li><p>自分を含めて教室に20人の生徒がいるとして，以下の問に答えよ．</p>
+<ol type="1">
+<li>自分と同じ誕生日の人がいる確率はいくつか？</li>
+<li>誰かと誰かが同じ誕生日である確率はいくつか？</li>
+</ol>
+<p>ただし，どの日に生れるかは，一様にばらついている(ある特定の日に生まれた人が多いということはない)とし，閏年は考えないことにする．</p>
+<p>また，計算上必要ならば次の近似式を用いてもよい．<span class="math display">\[\begin{equation*}
+n!\simeq\sqrt{2\pi n}\left(\frac{n}{e}\right)^{n}
+\qquad\text{(Stirlingの公式)}
+\end{equation*}\]</span></p></li>
+<li><p>1から13までのスペードとハートのカードを別々に良く切っておく．教室にいる13人の生徒にスペードを1枚，ハートを1枚ずつ配ったとき，同じ数字のカードを誰かが持っている確率はいくつか？</p></li>
+<li><p><span class="math inline">\(M\)</span>個の箱に無作為に<span class="math inline">\(N\)</span>個の玉を投げ入れたとき，同じ箱に2つ以上の玉が入る確率を求めよ．</p></li>
+</ol>
+</section>
+<section id="ヒント" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="ヒント">ヒント</h3>
+<ol type="1">
+<li><ol start="7" type="1">
+<li>例えば(1)は<span class="math display">\[\begin{align*}
+P(A_1+A_2+\dotsb+A_n)
+&amp;=P\left(A_1+(A_2+\dotsb+A_n)\right)\\
+&amp;=P(A_1)+P(A_2+\dotsb+A_n)
+\end{align*}\]</span>となるので，加法性を順次適用すればよい．また(2)は<span class="math display">\[\begin{equation*}
+A=(A-B)+B
+\end{equation*}\]</span>となることより容易に示すことができる．</li>
+</ol></li>
+<li><ol start="8" type="1">
+<li>どちらも余事象を考えればよい．</li>
+</ol>
+<ol type="1">
+<li>ある人の誕生日が自分の誕生日と違う確率は<span class="math inline">\(1-1/365\)</span>である．</li>
+<li>異なる<span class="math inline">\(N\)</span>人の誕生日と<span class="math inline">\(N+1\)</span>人目の誕生日がさらに異なる確率は<span class="math inline">\(1-N/365\)</span>である．</li>
+</ol></li>
+<li><ol start="9" type="1">
+<li>スペードとハートの2種類のカードが配られているが，スペードを1から13の順に並べ直してハートの1から13の並べ替えだけを考えれば本質的には十分である．これは，例えば13人がプレゼントを持ってきて，無作為に交換したときに自分のプレゼントを受け取らない確率を求める問題と同じである．</li>
+</ol>
+<p>さて，13枚の場合を直接求めることは難しいが，N枚の場合に一般化して以下のように考えると漸化式を求めることができる．</p>
+<p>N枚のカードを良く切って並べたとき，スペードとハートの数字が全て一致していなかったとする．この場合の数を<span class="math inline">\(C_N\)</span>で表すことにする．例えば</p>
+<div class="text-center" style="text-align: center;">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\spadesuit\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th><span class="math inline">\(\dotsm\)</span></th>
+<th>N</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\heartsuit\)</span></td>
+<td>3</td>
+<td>1</td>
+<td>N</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\spadesuit\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th><span class="math inline">\(\dotsm\)</span></th>
+<th>N</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\heartsuit\)</span></td>
+<td>3</td>
+<td>N</td>
+<td>1</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>のように並んでいるとしよう．ここで，ハートの<span class="math inline">\(N\)</span>のカードと，スペードの<span class="math inline">\(N\)</span>の位置にあるハートのカードを入れ替えたとする．上の場合</p>
+<div class="text-center" style="text-align: center;">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\spadesuit\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th><span class="math inline">\(\dotsm\)</span></th>
+<th>N</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\heartsuit\)</span></td>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+<td>N</td>
+</tr>
+</tbody>
+</table>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th><span class="math inline">\(\spadesuit\)</span></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th><span class="math inline">\(\dotsm\)</span></th>
+<th>N</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math inline">\(\heartsuit\)</span></td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+<td>N</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>となる．このとき<span class="math inline">\(1\)</span>から<span class="math inline">\(N-1\)</span>のカードの並びで起こりうる事象は次の2通りである．</p>
+<ul>
+<li><span class="math inline">\(N-1\)</span>枚のカードの並びが全て異なる(左の場合)．</li>
+<li>入れ換えた場所でカードが一致し，それ以外の<span class="math inline">\(N-2\)</span>枚のカードの並びが全て異なる(右の場合)．</li>
+</ul>
+<p>もともと考えていた<span class="math inline">\(N\)</span>枚全てが一致していない並びで，ハートの<span class="math inline">\(N\)</span>のカードが来る位置はスペードの<span class="math inline">\(1\)</span>から<span class="math inline">\(N-1\)</span>の位置に対応する<span class="math inline">\(N-1\)</span>通りであるので，<span class="math display">\[\begin{equation*}
+C_N=(N-1)(C_{N-1}+C_{N-2})
+\end{equation*}\]</span>となる．<span class="math inline">\(C_1\)</span>と<span class="math inline">\(C_2\)</span>の場合の数を数え上げれば任意の<span class="math inline">\(N\)</span>について場合の数を求めることができる．あとは，並べ替えの総数と余事象を考えればよい．</p></li>
+<li><ol start="10" type="1">
+<li>これは(8b)の問題を一般化したものである(<span class="math inline">\(M=365\)</span>, <span class="math inline">\(N=20\)</span>)．事象<span class="math inline">\(A\)</span>を<span class="math display">\[\begin{equation*}
+A=\{\text{1つの箱に2つ以上の玉が入る}\}
+\end{equation*}\]</span>とすると，その余事象の確率は場合の数を数え上げて<span class="math display">\[\begin{equation*}
+P(A^c)=
+\frac{\text{(1つの箱に2つ以上の玉が入らない場合の数)}}
+{\text{($M$個の箱に$N$個の玉を入れる場合の数)}}
+\end{equation*}\]</span>として計算すれば良いので，<span class="math display">\[\begin{align*}
+P(A^c)
+&amp;=
+\frac{\overbrace{M\times(M-1)\times \dotsm\times(M-N+1)}^{\text{$M$個の別々の箱に$N$個の玉が入る}}}
+{\underbrace{M\times M\times \dotsm\times M}_{\text{$M$個のいずれかの箱に$N$個の玉が入る}}}\\
+&amp;=\frac{M!}{M^N(M-N)!}
+\end{align*}\]</span>である．ここでStirlingの公式を使うと<span class="math inline">\(A\)</span>の余事象の確率は<span class="math display">\[\begin{align*}
+P(A^c)
+&amp;\simeq\frac{1}{M^N}\cdot
+\sqrt{2\pi M}\left(\frac{M}{e}\right)^M\cdot
+\frac{1}{\sqrt{2\pi(M-N)}}\left(\frac{e}{M-N}\right)^{M-N}\\
+&amp;=\frac{1}{e^N}\left(\frac{M}{M-N}\right)^{M-N+\frac{1}{2}}
+\end{align*}\]</span>と近似できる．その対数を考えると<span class="math display">\[\begin{align*}
+\log P(A^c)
+&amp;\simeq-N+\left(M-N+\frac{1}{2}\right)\log\frac{M}{M-N}\\
+&amp;=-N-\left(M-N+\frac{1}{2}\right)\log\left(1-\frac{N}{M}\right)
+\end{align*}\]</span>と計算されるので，<span class="math inline">\(\log(1-x)\)</span>は<span class="math inline">\(x\)</span>が小さければ<span class="math display">\[\begin{equation*}
+\log(1-x)\simeq-x-\frac{x^2}{2}
+\end{equation*}\]</span>とTaylor展開により近似できるので，<span class="math inline">\(N\)</span>が<span class="math inline">\(M\)</span>に比べて十分に小さい場合には<span class="math display">\[\begin{align*}
+\log P(A^c)
+&amp;\simeq-N+\left(M-N+\frac{1}{2}\right)
+\left(\frac{N}{M}+\frac{1}{2}\left(\frac{N}{M}\right)^2\right)\\
+&amp;=-\frac{N^2}{2M}+\frac{N}{2M}+\frac{N^2}{4M^2}-\frac{N^3}{2M^2}\\
+&amp;=-\frac{N^2}{2M}+\text{(影響の小さい項)}
+\end{align*}\]</span>として良い．ここで影響の小さい第2項以下を無視して<span class="math inline">\(N\)</span>について解くと<span class="math display">\[\begin{equation*}
+N=\sqrt{M}\cdot\sqrt{-2\log P(A^c)}
+=\sqrt{M}\cdot\sqrt{-2\log (1-P(A))}
+\end{equation*}\]</span>となる．この式は事象<span class="math inline">\(A\)</span>が起こる確率をある値とするために必要な玉の数を箱の数から求める式となっている．<span class="math inline">\(P(A)\)</span>のいくつかの場合について<span class="math inline">\(\sqrt{-2\log P(A^c)}\)</span>を計算すると<span class="math display">\[\begin{align*}
+P(A)&amp;=0.5&amp;P(A^c)&amp;=0.5&amp; \sqrt{-2\log P(A^c)}&amp;=1.18\\
+P(A)&amp;=0.8&amp;P(A^c)&amp;=0.2&amp; \sqrt{-2\log P(A^c)}&amp;=1.79\\
+P(A)&amp;=0.9&amp;P(A^c)&amp;=0.1&amp; \sqrt{-2\log P(A^c)}&amp;=2.15\\
+P(A)&amp;=0.95&amp;P(A^c)&amp;=0.05&amp; \sqrt{-2\log P(A^c)}&amp;=2.45\\
+P(A)&amp;=0.99&amp;P(A^c)&amp;=0.01&amp; \sqrt{-2\log P(A^c)}&amp;=3.03
+\end{align*}\]</span>となるので，例えば誕生日の問題(<span class="math inline">\(M=365[\text{日}]\)</span>)では，<span class="math display">\[\begin{equation*}
+N=1.18\times\sqrt{365}=22.5\simeq23[\text{人}]
+\end{equation*}\]</span>の中に<span class="math inline">\(0.5\)</span>の確率で<span class="math display">\[\begin{equation*}
+N=3.03\times\sqrt{365}=57.9\simeq58[\text{人}]
+\end{equation*}\]</span>の中に<span class="math inline">\(0.99\)</span>の確率で同じ誕生日の人がいると概算できる．</li>
+</ol></li>
+</ol>
+
+
+</section>
+</section>
+
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./index.html" class="pagination-link" aria-label="はじめに">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">はじめに</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./probability_space.html" class="pagination-link" aria-label="一般の確率空間">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">一般の確率空間</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>5&nbsp; 条件付確率と独立性 – 確率論</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./limit_theorem.html" rel="next">
+<link href="./random_variable.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./conditional_probability.html"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">条件付確率と独立性</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">確率論</a> 
+        <div class="sidebar-tools-main">
+    <a href="./probability.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./finite_trial.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">有限試行の確率空間</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./probability_space.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">一般の確率空間</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./probability_density.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">確率密度</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./random_variable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">確率変数</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./conditional_probability.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">条件付確率と独立性</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./limit_theorem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">独立変数の和の性質</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./biblio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">文献に関する補遺</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">付録</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./random_number.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">計算機による乱数の生成</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#条件付確率とbayesの定理" id="toc-条件付確率とbayesの定理" class="nav-link active" data-scroll-target="#条件付確率とbayesの定理"><span class="header-section-number">5.1</span> 条件付確率とBayesの定理</a>
+  <ul class="collapse">
+  <li><a href="#条件付確率" id="toc-条件付確率" class="nav-link" data-scroll-target="#条件付確率"><span class="header-section-number">5.1.1</span> 条件付確率</a></li>
+  <li><a href="#bayesの定理" id="toc-bayesの定理" class="nav-link" data-scroll-target="#bayesの定理"><span class="header-section-number">5.1.2</span> Bayesの定理</a></li>
+  </ul></li>
+  <li><a href="#独立性" id="toc-独立性" class="nav-link" data-scroll-target="#独立性"><span class="header-section-number">5.2</span> 独立性</a>
+  <ul class="collapse">
+  <li><a href="#確率変数の独立性" id="toc-確率変数の独立性" class="nav-link" data-scroll-target="#確率変数の独立性"><span class="header-section-number">5.2.1</span> 確率変数の独立性</a></li>
+  <li><a href="#事象の独立性" id="toc-事象の独立性" class="nav-link" data-scroll-target="#事象の独立性"><span class="header-section-number">5.2.2</span> 事象の独立性</a></li>
+  </ul></li>
+  <li><a href="#まとめ" id="toc-まとめ" class="nav-link" data-scroll-target="#まとめ">まとめ</a>
+  <ul class="collapse">
+  <li><a href="#練習問題" id="toc-練習問題" class="nav-link" data-scroll-target="#練習問題">練習問題</a></li>
+  <li><a href="#ヒント" id="toc-ヒント" class="nav-link" data-scroll-target="#ヒント">ヒント</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-conditional-probability" class="quarto-section-identifier"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">条件付確率と独立性</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="条件付確率とbayesの定理" class="level2 page-columns page-full" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="条件付確率とbayesの定理"><span class="header-section-number">5.1</span> 条件付確率とBayesの定理</h2>
+<p>条件付確率とは，一種の因果関係を記述するための確率論の枠組である．一般の因果律では原因と結果の間に自然な時間関係が存在するが，条件付確率は時間的な前後とは関係なく事象の間に定義される．また事象をうまく分解することによって導かれるBayesの定理を利用して逆向きの関係を陽に計算することもできるため，確率的な推論には欠くことのできない重要な概念でもある．</p>
+<section id="条件付確率" class="level3 page-columns page-full" data-number="5.1.1">
+<h3 data-number="5.1.1" class="anchored" data-anchor-id="条件付確率"><span class="header-section-number">5.1.1</span> 条件付確率</h3>
+<div id="def-conditional-probability-1" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 5.1</strong></span> 確率空間<span class="math inline">\((\Omega,\mathcal{F},P)\)</span>において2つの事象<span class="math inline">\(A,B\subset\Omega\)</span>を考える．ただし，事象<span class="math inline">\(A\)</span>は空でない<span class="math inline">\(A\not=\emptyset\)</span>とする．事象<span class="math inline">\(A\)</span>のもとにおける事象<span class="math inline">\(B\)</span>の<strong>条件付確率</strong> (conditional probability) を<span class="math inline">\(P(B|A)\)</span>または<span class="math inline">\(P_A(B)\)</span>と表記し，<span class="math display">\[\begin{equation*}
+P(B|A)=P_A(B)=\frac{P(A\cap B)}{P(A)}
+\end{equation*}\]</span>で定義する．</p>
+</div>
+<p>事象<span class="math inline">\(A\)</span>と<span class="math inline">\(B\)</span>が同時に起こる確率<span class="math inline">\(P(A\cap B)\)</span>は<strong>同時確率</strong> (joint probability) と言い，これは</p>
+<blockquote class="blockquote">
+<p>「事象<span class="math inline">\(A\)</span>と事象<span class="math inline">\(B\)</span>が同時に起きている確率」</p>
+</blockquote>
+<p>を表す．一方，条件付確率は</p>
+<blockquote class="blockquote">
+<p>「事象<span class="math inline">\(A\)</span>が起きたときに事象<span class="math inline">\(B\)</span>が起きている確率」</p>
+</blockquote>
+<p>を与えることになる(図<a href="#fig-cond1" class="quarto-xref"><span>5.1</span></a>参照)．</p>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-cond1" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-cond1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/cond.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-cond1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;5.1: 条件付確率の意味．<span class="math inline">\(A\)</span>に対する<span class="math inline">\(A\cap B\)</span>の割合．
+</figcaption>
+</figure>
+</div></div><p>なお，<span class="math inline">\(P(A)=0\)</span>のときは<span class="math inline">\(P(B|A)\)</span>は意味がないが，適当に一点<span class="math inline">\(\omega_0\in A\)</span>を選び<span class="math display">\[\begin{equation*}
+P(B|A)=
+\begin{cases}
+1,&amp; \omega_0\in B\\
+0,&amp; \omega_0\not\in B
+\end{cases}
+\end{equation*}\]</span>とすると都合がよいことが多い．</p>
+<div id="exm-conditional-probability-1" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 5.1</strong></span> 骰子を一回振る試行について，以下の事象を定義する．<span class="math display">\[\begin{align*}
+A&amp;=\{\text{偶数の目が出る}\}\\
+B&amp;=\{\text{素数の目が出る}\}
+\end{align*}\]</span>このとき<span class="math display">\[\begin{align*}
+P(B|A)
+&amp;=P(\text{偶数の目が出たとき，それが素数である})\\
+&amp;=\frac{P(A\cap B)}{P(A)}
+=\frac{P(\text{偶数かつ素数の目が出る})}{P(\text{偶数の目が出る})}\\
+&amp;=\frac{P\{2\}}{P(\{2,4,6\})}
+=\frac{1/6}{1/2}=\frac{1}{3}\\
+P(B^c|A)
+&amp;=P(\text{偶数の目が出たとき，それが素数でない})\\
+&amp;=\frac{2/6}{1/2}=\frac{2}{3}
+=1-P(B|A)
+\end{align*}\]</span>となる．</p>
+</div>
+<p>条件付確率を考える際に良く使われるのは，確率変数を用いた表現である．例えば，確率変数が一つの値を取る場合を考えると，これは<span class="math display">\[\begin{align*}
+A&amp;=\{\omega|X(\omega)=x\} \Leftrightarrow
+A=X^{-1}(x)\; (x\in\Omega^X) \\
+B&amp;=\{\omega|Y(\omega)=y\} \Leftrightarrow
+B=Y^{-1}(y)\; (y\in\Omega^Y)
+\end{align*}\]</span>のようにある事象に対応づけられる．これを用いて<span class="math display">\[\begin{equation*}
+P(Y\!=\!y|X\!=\!x)\quad\text{または}\quad P_{X=x}(Y\!=\!y)
+\end{equation*}\]</span>といった条件付確率を考えることができる．</p>
+<p>同様に確率変数がある集合に含まれる場合<span class="math display">\[\begin{align*}
+A&amp;=\{\omega|X(\omega)\in E\} \Leftrightarrow
+A=X^{-1}(E)\; (E\subset\Omega^X) \\
+B&amp;=\{\omega|Y(\omega)\in F\} \Leftrightarrow
+B=Y^{-1}(F)\; (F\subset\Omega^Y)
+\end{align*}\]</span>となるが，この場合は<span class="math display">\[\begin{equation*}
+P(Y\!\in F|X\!\in E)\quad\text{または}\quad P_{X\in E}(Y\in F)
+\end{equation*}\]</span>というように書かれる．</p>
+<p>また，こうした確率変数を用いた表記では同時確率は単に変数を並べて<span class="math display">\[\begin{align*}
+P(X\!=\!x,Y\!=\!y)
+&amp;=P(\{\omega|X(\omega)=x\}\cap\{\omega|Y(\omega)=y\})\\
+P(X\!\in E,Y\!\in F)
+&amp;=P(\{\omega|X(\omega)\in E\}\cap\{\omega|Y(\omega)\in F\})
+\end{align*}\]</span>と表すことが多い．</p>
+<p>さらに，確率変数<span class="math inline">\(X\)</span>,<span class="math inline">\(Y\)</span>のいろいろな値に対する同時確率や条件付確率をまとめて確率法則(確率分布)として表現する場合には，<span class="math display">\[\begin{equation*}
+P(X,Y),\quad P(Y|X)
+\end{equation*}\]</span>といった記述を行うことが多いので，注意してほしい．</p>
+<p>定義から明らかであるが，条件付確率の以下の性質は重要である．</p>
+<div id="thm-conditional-probability-1" class="theorem">
+<p><span class="theorem-title"><strong>定理 5.1</strong></span> 条件付確率には次の性質がある．</p>
+<ol type="1">
+<li><span class="math inline">\(\Big.P(A\cap B)=P(A)P(B|A)\)</span></li>
+<li><span class="math inline">\(\Big.P(A|A)=1\)</span></li>
+<li><span class="math inline">\(\Big.P(A_1\cap A_2\cap\dotsb\cap A_n) =P(A_1)P(A_2|A_1)\dotsm P(A_n|A_1\cap A_2\cap\dotsb\cap A_{n-1})\)</span></li>
+<li><span class="math inline">\(\Big.P(A\cap B)=P(A)P(B|A)=P(B)P(A|B)\)</span></li>
+</ol>
+</div>
+<p>(2)より事象<span class="math inline">\(A\)</span>を固定したとき<span class="math inline">\(P(\cdot|A)\)</span>は<span class="math inline">\(A\)</span>を見本空間とする確率法則になっていることがわかる．これを<span class="math inline">\(A\)</span>のもとにおける<strong>条件付確率分布</strong> (conditional probability distribution) あるいは<strong>条件付確率法則</strong> (conditional probability law) という．またこの分布のもとでの平均値を<span class="math display">\[\begin{align*}
+\mathbb{E}[Y\mid A]
+&amp;=\sum_{\omega\in A}Y(\omega)P(\omega|A)
+\quad\text{(離散分布の場合)}\\
+\mathbb{E}[Y\mid A]
+&amp;=\int_{A}Y(\omega)P(d\omega|A)
+\quad\text{(連続分布の場合)}
+\end{align*}\]</span>で定義できるが，これを<strong>条件付平均値</strong> (conditional expectation) と呼ぶ．</p>
+</section>
+<section id="bayesの定理" class="level3" data-number="5.1.2">
+<h3 data-number="5.1.2" class="anchored" data-anchor-id="bayesの定理"><span class="header-section-number">5.1.2</span> Bayesの定理</h3>
+<p>また条件付確率では定理の(4)より導かれる次の等式が重要である．<span class="math display">\[\begin{equation*}
+P(A|B)
+=\frac{P(A)P(B|A)}{P(B)}.
+\end{equation*}\]</span>これを用いると，<span class="math inline">\(\Omega=A_1+A_2+\dotsb+A_n\)</span>のとき<span class="math inline">\(A_k\cap B\)</span>は互いに排反な事象となることに注意すれば<span class="math display">\[\begin{equation*}
+P(B)
+=P(\Omega\cap B)
+=P(\sum_{k=1}^nA_k\cap B)
+=\sum_{k=1}^nP(A_k\cap B)
+\end{equation*}\]</span>と分解して記述されるので，<span class="math inline">\(A_i\)</span>のもとにおける<span class="math inline">\(B\)</span>の条件付確率法則から<span class="math inline">\(B\)</span>のもとにおける<span class="math inline">\(A_i\)</span>の条件付確率法則を求める以下の公式が導かれる．</p>
+<div id="thm-bayes" class="theorem">
+<p><span class="theorem-title"><strong>定理 5.2 (Bayesの定理)</strong></span> <span class="math inline">\(\Omega=A_1+A_2+\dotsb+A_n\)</span>のとき<span class="math display">\[\begin{equation*}
+P(A_i|B)
+=\frac{P(A_i)P(B|A_i)}{\sum_{k=1}^nP(A_k)P(B|A_k)}
+\end{equation*}\]</span>となる．</p>
+</div>
+</section>
+</section>
+<section id="独立性" class="level2 page-columns page-full" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="独立性"><span class="header-section-number">5.2</span> 独立性</h2>
+<p>独立性とは2つの確率変数が確率法則の意味で無関係となることである．その定義の仕方はいくつかあるが，本質は条件付確率の性質によって理解できる．</p>
+<section id="確率変数の独立性" class="level3 page-columns page-full" data-number="5.2.1">
+<h3 data-number="5.2.1" class="anchored" data-anchor-id="確率変数の独立性"><span class="header-section-number">5.2.1</span> 確率変数の独立性</h3>
+<p>まず有限試行の場合を考える．</p>
+<p>二つの確率変数<span class="math inline">\(X,Y\)</span>が互いに<strong>独立</strong> (independent) であるとは，任意の<span class="math inline">\(x,y\)</span>に対して<span class="math display">\[\begin{equation*}
+P(X\!=\!x,Y\!=\!y)=P(X\!=\!x)P(Y\!=\!y)
+\end{equation*}\]</span>となることであると定義される．左辺の<span class="math inline">\(X=x\)</span>と<span class="math inline">\(Y=y\)</span>が同時に起こる確率は条件付確率を用いると<span class="math display">\[\begin{equation*}
+P(X\!=\!x,Y\!=\!y)=P(X\!=\!x)P(Y\!=\!y|X\!=\!x)
+\end{equation*}\]</span>であるから，一般に<span class="math inline">\(X\)</span>の値に応じて<span class="math inline">\(Y\)</span>の起こる確率は変化する．独立な場合は<span class="math inline">\(X\)</span>,<span class="math inline">\(Y\)</span>がそれぞれ起こる確率の積であり，<span class="math inline">\(Y\)</span>の起こる確率は<span class="math inline">\(X\)</span>に左右されないこと<span class="math display">\[\begin{equation*}
+P(Y\!=\!y|X\!=\!x)=P(Y\!=\!y)
+\end{equation*}\]</span>を示している．</p>
+<p>無限試行の場合の厳密な定義は少々面倒であるが，大雑把に言うと任意の事象(集合)<span class="math inline">\(E\subset\Omega^X\)</span>,<span class="math inline">\(F\subset\Omega^Y\)</span>に対して<span class="math display">\[\begin{equation*}
+P(X\!\in E,Y\!\in F)=P(X\!\in E)P(Y\!\in F)
+\end{equation*}\]</span>が成り立つことと思えばよい．確率密度を持つ場合には<span class="math inline">\(X,Y\)</span>の同時確率分布の密度関数( <strong>同時確率密度</strong> ; joint probability density) を<span class="math inline">\(f(x,y)\)</span>，<span class="math inline">\(X,Y\)</span>のそれぞれの確率分布の密度関数( <strong>周辺確率密度</strong> ; marginal probability density) を<span class="math inline">\(g(x),h(y)\)</span>とすると，確率変数<span class="math inline">\(X,Y\)</span>が互いに独立とは任意の<span class="math inline">\(x,y\)</span>に対して<span class="math display">\[\begin{equation*}
+f(x,y)=g(x)h(y)
+\end{equation*}\]</span>となることである．</p>
+<p>一般の場合には特性関数を用いて<span class="math display">\[\begin{equation*}
+\mathbb{E}[e^{isX+itY}]=\mathbb{E}[e^{isX}]\mathbb{E}[e^{itY}]
+\end{equation*}\]</span>が成り立つことと同値である( <strong>Kacの定理</strong> )．独立性に関連して重要な性質を以下に纏めておく．</p>
+<div id="thm-conditional-probability-3" class="theorem page-columns page-full">
+<p><span class="theorem-title"><strong>定理 5.3</strong></span> 独立性に関しては以下の性質が成り立つ．</p>
+<ol type="1">
+<li>確率変数<span class="math inline">\(X,Y\)</span>が独立<span class="math inline">\(\Leftrightarrow\)</span> <span class="math inline">\(\Big.P(Y|X)=P(Y)\ \text{a.s.}\)</span> (周辺分布<span class="math inline">\(P(Y)\)</span>と条件付分布<span class="math inline">\(P(Y|X)\)</span>が確率<span class="math inline">\(1\)</span>で等しい)</li>
+<li>確率変数<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>が独立<span class="math inline">\(\Rightarrow\)</span> 変数変換した確率変数<span class="math display">\[\begin{equation*}
+Y_1=\phi_1(X_1),Y_2=\phi_2(X_2),\dotsc,Y_n=\phi_n(X_n)
+\end{equation*}\]</span>は独立(逆が成り立つとは限らないことに注意)</li>
+<li>確率変数<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>が独立<span class="math inline">\(\Rightarrow\)</span> <span class="math display">\[\begin{equation*}
+\mathbb{E}[X_1X_2\dotsm X_n]=\mathbb{E}[X_1]\mathbb{E}[X_2]\dotsm\mathbb{E}[X_n]
+\end{equation*}\]</span> (平均値の乗法性)</li>
+<li>確率変数<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>の任意の2変数が独立<span class="math inline">\(\Rightarrow\)</span> <span class="math display">\[\begin{equation*}
+\mathrm{Var}(X_1+X_2+\dotsb+X_n)=\mathrm{Var}(X_1)+\mathrm{Var}(X_2)+\dotsb+\mathrm{Var}(X_n)
+\end{equation*}\]</span> (分散の加法性) <a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></li>
+</ol>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;平均値の加法性は独立の仮定とは無関係に成り立つ．</p></div></div></div>
+</section>
+<section id="事象の独立性" class="level3 page-columns page-full" data-number="5.2.2">
+<h3 data-number="5.2.2" class="anchored" data-anchor-id="事象の独立性"><span class="header-section-number">5.2.2</span> 事象の独立性</h3>
+<p>確率変数の独立に対して<strong>事象の独立</strong>という概念もある．集合<span class="math inline">\(A\)</span>の指示関数(または定義関数ともいう)を<span class="math display">\[\begin{equation*}
+1_A(\omega)=
+\begin{cases}
+1,&amp; \omega\in A\\
+0,&amp; \omega\not\in A
+\end{cases}
+\end{equation*}\]</span>で定義する．指示関数は実数値関数であり，<span class="math inline">\(Y=1_A(\omega)\)</span>とおくと<span class="math inline">\(Y\)</span>は見本点<span class="math inline">\(\omega\)</span>が事象<span class="math inline">\(A\)</span>に含まれたかどうかを表す確率変数と考えることができる．ここで確率変数の独立性の定義を用いて，事象<span class="math inline">\(A_1,A_2,\dotsc,A_n\)</span>のそれぞれの指示関数で定義される確率変数<span class="math inline">\(Y_1,Y_2,\dotsc,Y_n\)</span>が互いに独立である場合，事象<span class="math inline">\(A_1,A_2,\dotsc,A_n\)</span>は独立であるという．</p>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-independence" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-independence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/cond.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-independence-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;5.2: 独立性の直観的な意味． <span class="math inline">\(A\)</span>の中に限っても，全体で考えても <span class="math inline">\(B\)</span>の起こる頻度は変わらないとき， <span class="math inline">\(A\)</span>と<span class="math inline">\(B\)</span>は独立である．
+</figcaption>
+</figure>
+</div></div><div id="thm-conditional-probability-4" class="theorem">
+<p><span class="theorem-title"><strong>定理 5.4</strong></span> 以下の3つは同値である．</p>
+<ol type="1">
+<li>事象<span class="math inline">\(A_1,A_2,\dotsc,A_n\)</span>が独立</li>
+<li><span class="math inline">\(B_i=A_i\)</span>または<span class="math inline">\(B_i=A_i^c\)</span>としたとき<span class="math display">\[\begin{equation*}
+P(B_1\cap B_2\cap\dotsb\cap B_n)
+=P(B_1)P(B_2)\dotsm P(B_n)
+\end{equation*}\]</span></li>
+<li><span class="math inline">\(\forall k=2,3,\dotsc,n\)</span>, <span class="math inline">\(1\leq\forall i_1&lt;\forall i_2&lt;\dotsb\forall i_k\leq n\)</span> <span class="math display">\[\begin{equation*}
+P(A_{i_1}\cap A_{i_2}\cap\dotsb\cap A_{i_k})
+=P(A_{i_1})P(A_{i_2})\dotsm P(A_{i_k})
+\end{equation*}\]</span></li>
+</ol>
+</div>
+</section>
+</section>
+<section id="まとめ" class="level2 unnumbered page-columns page-full">
+<h2 class="unnumbered anchored" data-anchor-id="まとめ">まとめ</h2>
+<p><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn2"><p><sup>2</sup>&nbsp;練習問題 (1) (2) (3) (4) (5) (6) (7) (8) (9) (10) (11)</p></div></div><ul>
+<li>同時確率，周辺確率，条件付確率</li>
+<li>条件付確率分布，条件付確率密度，条件付平均値</li>
+<li>条件付確率とBeyesの定理</li>
+<li>確率変数と事象の独立性</li>
+</ul>
+<section id="練習問題" class="level3 unnumbered page-columns page-full">
+<h3 class="unnumbered anchored" data-anchor-id="練習問題">練習問題</h3>
+<ol type="1">
+<li><p>K先生はテニス観戦が趣味で，お気に入りのS選手の成績で大会の翌日の機嫌が大きく変化する．詳しく調べた結果，次のことが判った．</p>
+<ul>
+<li>K先生の機嫌は，良いか悪いかの二通りしかない．</li>
+<li>S選手がベスト4に残る(1位から4位のいずれかになる)と，0.6の確率で機嫌が良い．</li>
+<li>S選手がベスト4に残らないと，0.6の確率で機嫌が悪い．</li>
+<li>S選手が優勝(1位になる)すると，0.9の確率で機嫌が良い．</li>
+<li>S選手は，0.2の確率でベスト4に残る．</li>
+<li>S選手は，0.05の確率で優勝する．</li>
+</ul>
+<p>このとき，以下の問いに答えよ．</p>
+<ol type="1">
+<li>K先生の機嫌が良いときに，前日の大会でS選手がベスト4に残った確率はいくつか？</li>
+<li>K先生の機嫌が良いときに，前日の大会でS選手が優勝した確率はいくつか？</li>
+<li>S選手がベスト4には残ったけれど優勝できなかった(2位から4位のいずれかになった)ときに，K先生の機嫌が良い確率はいくつか？</li>
+</ol></li>
+<li><p>野球とサッカーの好きなW先生は，お気に入りのチーム(野球のAチームとサーカーのBチーム) の成績で翌日の機嫌が大きく変化する．詳しく調べた結果，次のことが判った．</p>
+<ul>
+<li>W先生の機嫌は，良いか悪いかの二通りしかない．</li>
+<li>Aチームが勝つと0.75の確率で機嫌が良い．</li>
+<li>Aチームが負けると0.7の確率で機嫌が悪い．</li>
+<li>Bチームが負けると0.6の確率で機嫌が悪い．</li>
+<li>Aチーム・Bチームがともに負けると0.9の確率で機嫌が悪い．</li>
+<li>Aチームの勝率は0.6である．</li>
+<li>Bチームの勝率は0.5である．</li>
+<li>AチームとBチームの勝ち負けは独立と考えてよい．</li>
+</ul>
+<p>このとき，以下の問いに答えよ．</p>
+<ol type="1">
+<li>Aチーム・Bチームがともに勝つとき、W先生の機嫌が良い確率はいくつか?</li>
+<li>W先生の機嫌が悪いときに、前日Bチームが負けた確率はいくつか?</li>
+<li>W先生の機嫌が良いときに、前日Aチームが負けてBチームが勝った確率はいくつか?</li>
+</ol></li>
+<li><p>アイスクリームと水着の売上と夏の気温の関係を調べたところ，以下のことがわかった．</p>
+<ul>
+<li>それぞれの売上は，冷夏かそうでないかに関係する．</li>
+<li>冷夏の場合，0.8の確率でアイスクリームの売上は例年より小さい．</li>
+<li>冷夏の場合，アイスクリームと水着の売上がともに例年より大きくなる確率は0.1である．</li>
+<li>冷夏でない場合，アイスクリームと水着の売上の大小は互いに独立である．</li>
+<li>冷夏でない場合，アイスクリームと水着の売上がともに例年より大きくなる確率は0.6である．</li>
+<li>冷夏である確率は0.3である．</li>
+</ul>
+<p>なお，売上の大小は例年の平均値と比べて，大きいか小さいかの2通りだけを考えるものとする．</p>
+<p>さらに，確率変数<span class="math inline">\(X\)</span>,<span class="math inline">\(Y\)</span>によってアイスクリームと水着の売上をそれぞれ表し，売上が例年より大きいとき<span class="math inline">\(+1\)</span>の値を，小さいとき<span class="math inline">\(-1\)</span>の値をとるものとすると次のことがわかった．</p>
+<ul>
+<li><span class="math inline">\(X\)</span>の平均値は0.17であり，<span class="math inline">\(Y\)</span>の平均値は0.24である．</li>
+</ul>
+<p>これらを踏まえて，以下の問に答えなさい．</p>
+<ol type="1">
+<li>冷夏のとき，アイスクリームと水着の売上がともに例年より小さくなる確率はいくつか？</li>
+<li>冷夏でないとき，アイスクリームの売上が例年より大きくなる確率はいくつか？</li>
+<li>冷夏でないとき，水着の売上が例年より大きくなる確率はいくつか？</li>
+<li>水着の売上が例年より大きいとき，アイスクリームの売上も大きい確率はいくつか？</li>
+<li>ある年のアイスクリームの売上は例年より小さく，水着の売上は大きかったとする．この年が冷夏であった確率はいくつか？</li>
+<li>確率変数<span class="math inline">\(X\)</span>と<span class="math inline">\(Y\)</span>の共分散はいくつか？</li>
+</ol></li>
+<li><p>簡易検査によって疑わしい人を抽出し，その後精密検査を行う癌検診について考える．簡易検査としてはA,Bの2種があり，それぞれについて以下のことが判っているとする．</p>
+<ul>
+<li>検査Aによって，癌でないにも関わらず精密検査が必要と判断される確率は0.1(10%)である．</li>
+<li>検査Aによって，癌である人は全て精密検査が必要と判断される．</li>
+<li>検査Aによって精密検査が必要とされた人の中で，癌の人の割合は0.04(4%)である．</li>
+<li>検査Bによって，癌でないにも関わらず精密検査が必要と判断される確率は0.02(2%)である．</li>
+<li>検査Bによって，癌である人の0.8(80%)が精密検査が必要と判断される．</li>
+<li>検査A,Bでの判断結果は独立な事象である．</li>
+</ul>
+<p>以上の状況を踏まえて以下の問に答えなさい．</p>
+<ol type="1">
+<li>癌の人の割合はどのくらいか？</li>
+<li>検査Bで精密検査は必要ないと判断されたにもかかわらず癌である人の割合はいくつか？</li>
+<li>検査Bで精密検査が必要と判断された人のどのくらいの割合が癌であるか？</li>
+<li>検査A,Bでともに精密検査が必要と判断された人のどのくらいの割合が癌であるか？</li>
+</ol></li>
+<li><p>ある病気の検査をする2種類の検査A,Bについて以下のことが判っているとする．</p>
+<ul>
+<li>この病気に罹っている人の割合は全人口の0.1(10%)である．</li>
+<li>検査Aによって陽性(病気に罹っている)と診断される人は0.36(36%)である．</li>
+<li>検査Aによって陽性と診断された人の中で本当に病気に罹っている人の割合は0.25(25%)である．</li>
+<li>検査Bによって病気の人が陽性と診断される確率は0.8(80%)である．</li>
+<li>検査Bによって病気でない人が陽性と診断される確率は0.1(10%)である．</li>
+<li>検査A,Bの診断結果は独立である．</li>
+</ul>
+<p>以上の状況を踏まえて以下の問に答えなさい．</p>
+<ol type="1">
+<li>検査Aによって病気の人が陽性と診断される確率はいくつか？</li>
+<li>検査Aによって病気でない人が陽性と診断される確率はいくつか？</li>
+<li>検査Bで陽性と診断された人の中で，病気の人の割合はいくつか？</li>
+<li>検査Aで陽性だが検査Bで陽性でないと診断された人の中で，病気の人の割合はいくつか？</li>
+<li>検査A,Bでともに陽性でないと診断された人の中で，病気の人の割合はいくつか？</li>
+</ol></li>
+<li><p>W大の全学生にWebを用いて以下の調査を行った．</p>
+<ul>
+<li><strong>質問1:</strong>あなたは奨学金を受け取っていますか？</li>
+<li><strong>質問2:</strong>あなたはアルバイトをしていますか？</li>
+</ul>
+<p>全学生のうち20%の学生が回答し，回答者の中で</p>
+<ul>
+<li>奨学金を受け取っている学生(質問1に「はい」と回答)は60%，</li>
+<li>アルバイトをしている学生(質問2に「はい」と回答)は50%，</li>
+<li>奨学金を受けながらアルバイトもしている学生(質問1と2に「はい」と回答)は30%，</li>
+</ul>
+<p>であった．回答率が低いので，別途全学生に対して聞き取り調査を行った結果</p>
+<ul>
+<li>奨学金を受け取っている学生は28%，</li>
+<li>奨学金を受けながらアルバイトもしている学生は14%，</li>
+<li>奨学金も受けずアルバイトもしていない学生は44%，</li>
+</ul>
+<p>であることがわかった．</p>
+<p>以下の問に答えなさい．</p>
+<ol type="1">
+<li>Web調査に回答した学生のうち，奨学金は受けずにアルバイトをしている学生は何%か？</li>
+<li>Web調査に回答した学生のうち，奨学金も受けずアルバイトもしていない学生は何%か？</li>
+<li>全学生の中でアルバイトをしている学生は何%か？</li>
+<li>Web調査に回答しなかった学生のうち，アルバイトをしている学生は何%か？</li>
+<li>Web調査に回答しなかった学生のうち，奨学金を受け取っていない学生は何%か？</li>
+<li>Web調査に回答しなかった学生のうち，奨学金を受けながらアルバイトもしている学生は何%か？</li>
+<li>Web調査に回答しなかった学生のうち，奨学金は受けずにアルバイトをしている学生は何%か？</li>
+<li>奨学金を受け取っている学生のうちでWeb調査に回答した学生は何%か？</li>
+</ol></li>
+<li><p>ある大学の学生の猫好きと犬好きとカメラ好きの関係を調べることを考える．まず，全学生の40%が利用している写真投稿サイトの猫と犬の写真を調べたところ以下のことがわかった．</p>
+<ul>
+<li>猫を投稿する人(猫好き)は犬を投稿する人(犬好き)の丁度2倍である．</li>
+<li>猫も犬も投稿しない人(猫も犬も嫌い)は全体の0.1である．</li>
+<li>猫と犬の両方を投稿する人(猫も犬も好き)は全体の0.3である．</li>
+</ul>
+<p>以降この投稿サイトを利用する学生を「カメラ好き」と考えることにする．</p>
+<p>また，全学生に対して別途アンケート調査を行ったところ以下のことがわかった．</p>
+<ul>
+<li>犬好きの人の割合は0.46である．</li>
+<li>犬は好きだが猫は嫌いの人の割合は0.16である．</li>
+<li>猫好きであるがカメラ好きでない(投稿したことのない)人で犬好きと犬嫌いは同数である．</li>
+</ul>
+<p>調査に誤差はなく，調査結果はそれぞれの条件での割合を正しく捉えているとして，以下の問に答えなさい．</p>
+<ol type="1">
+<li>猫好きな人の割合はいくつか？</li>
+<li>真の猫好き(猫は好きだが犬は嫌い)な人の割合はいくつか？</li>
+<li>カメラ嫌いの人の中で犬好きな人の割合はいくつか？</li>
+<li>猫好きな人の中でカメラ好きな人の割合はいくつか？</li>
+<li>猫も犬も好きな人の中でカメラ嫌いな人の割合はいくつか？</li>
+</ol></li>
+<li><p><span class="math inline">\(A\)</span>先生は相撲好きで，お気に入りの二人の力士<span class="math inline">\(B\)</span>と<span class="math inline">\(C\)</span>の勝敗が翌日の機嫌に大きく影響する．詳しく調べた結果</p>
+<ul>
+<li><span class="math inline">\(A\)</span>先生の機嫌は「良い」か「悪い」の二通りしかない．</li>
+<li><span class="math inline">\(B\)</span>と<span class="math inline">\(C\)</span>がともに勝つと機嫌が良い確率は<span class="math inline">\(0.9\)</span>である．</li>
+<li><span class="math inline">\(B\)</span>か<span class="math inline">\(C\)</span>のどちらか一方が勝つと機嫌が良い確率は<span class="math inline">\(0.7\)</span>である．</li>
+<li><span class="math inline">\(B\)</span>と<span class="math inline">\(C\)</span>がどちらも負けると機嫌が悪い確率は<span class="math inline">\(0.9\)</span>である．</li>
+<li><span class="math inline">\(B\)</span>の勝率は<span class="math inline">\(0.8\)</span>，<span class="math inline">\(C\)</span>の勝率は<span class="math inline">\(0.75\)</span>である．</li>
+<li><span class="math inline">\(B\)</span>と<span class="math inline">\(C\)</span>の勝敗は独立と考えてよい(<span class="math inline">\(B\)</span>と<span class="math inline">\(C\)</span>は対戦していない)．</li>
+</ul>
+<p>であることが判った．このとき，以下の問に答えよ．</p>
+<ol type="1">
+<li><span class="math inline">\(A\)</span>先生の機嫌が良いとき，前日に<span class="math inline">\(B\)</span>と<span class="math inline">\(C\)</span>がともに勝った確率はいくつか？</li>
+<li><span class="math inline">\(A\)</span>先生の機嫌が悪いとき，前日に<span class="math inline">\(B\)</span>と<span class="math inline">\(C\)</span>のどちらか一方しか勝てなかった確率はいくつか？</li>
+<li><span class="math inline">\(A\)</span>先生の機嫌が良いにもかかわらず前日に<span class="math inline">\(B\)</span>と<span class="math inline">\(C\)</span>のどちらも負けた確率はいくつか？</li>
+</ol></li>
+<li><p>アイスクリームの売上と電力消費量が前年より増加するかどうかと，夏の暑くなるか涼しくなるかの関係を調べたところ</p>
+<ul>
+<li>アイスクリームの売上は<span class="math inline">\(0.6\)</span>の確率で前年より増加する．</li>
+<li>前年より暑くなるとアイスクリームの売上は<span class="math inline">\(0.8\)</span>の確率で増加する．</li>
+<li>電力消費量は<span class="math inline">\(0.65\)</span>の確率で前年より増加する．</li>
+<li>前年より涼しいと電力消費量は<span class="math inline">\(0.5\)</span>の確率で減少する．</li>
+<li>前年より暑くなる確率は<span class="math inline">\(0.6\)</span>である．</li>
+<li>夏の暑さで条件付けたときアイスクリームの売上と電力消費量の増減は独立である．</li>
+</ul>
+<p>ことが判った．このとき，以下の問に答えよ．</p>
+<ol type="1">
+<li>アイスクリームの売上は増加し電力消費量は減少したとき，前年より暑くなった確率はいくつか？</li>
+<li>アイスクリームの売上は減少し電力消費量は増加したとき，前年より暑くなった確率はいくつか？</li>
+</ol></li>
+<li><p>高田馬場のラーメン屋<span class="math inline">\(A\)</span>の売上は，前の週のレストラン口コミサイト<span class="math inline">\(B\)</span>と<span class="math inline">\(C\)</span>における評価点の上下に強く影響される．詳しく調べた結果</p>
+<ul>
+<li>売上，および評価点は上がるか下るかの二通りしかない．</li>
+<li><span class="math inline">\(B,C\)</span>共に評価点が上がったときに売上が上がる確率は<span class="math inline">\(0.9\)</span>である．</li>
+<li><span class="math inline">\(B,C\)</span>の一方のみ評価点が上がったときに売上が上がる確率は<span class="math inline">\(0.6\)</span>である．</li>
+<li><span class="math inline">\(B,C\)</span>共に評価点が下がったときに売上が下がる確率は<span class="math inline">\(0.8\)</span>である．</li>
+<li><span class="math inline">\(B\)</span>の評価点が上がる確率は<span class="math inline">\(0.5\)</span>である．</li>
+<li><span class="math inline">\(C\)</span>の評価点が上がる確率は<span class="math inline">\(0.6\)</span>である．</li>
+<li><span class="math inline">\(B\)</span>の評価点が上がるとき<span class="math inline">\(X=1\)</span>，下がるとき<span class="math inline">\(X=0\)</span>，<span class="math inline">\(C\)</span>の評価点が上がるとき<span class="math inline">\(Y=1\)</span>，下がるとき<span class="math inline">\(Y=0\)</span>となる確率変数<span class="math inline">\(X,Y\)</span>を考えると，<span class="math inline">\(X,Y\)</span>の共分散は<span class="math inline">\(0.1\)</span>である．</li>
+</ul>
+<p>であることが判った．このとき，以下の問に答えよ．</p>
+<ol type="1">
+<li><span class="math inline">\(B,C\)</span>共に評価点が上がる確率はいくつか？</li>
+<li><span class="math inline">\(A\)</span>の売上が下がったとき，<span class="math inline">\(B,C\)</span>共に評価点が下がった確率はいくつか？</li>
+<li><span class="math inline">\(A\)</span>の売上が上がったとき，<span class="math inline">\(B,C\)</span>の一方のみ評価点が上がった確率はいくつか？</li>
+</ol></li>
+<li><p>人間の声は波の性質を持っているので，一般には<span class="math display">\[\begin{equation*}
+s(t)=A(t)\sin(\omega(t) t + \theta(t)),
+\end{equation*}\]</span>のように表される．図<a href="#fig-signal1" class="quarto-xref"><span>5.3</span></a>に示したように<span class="math inline">\(A(t)\)</span>は点線で表された時間によって変化する振幅を表し，<span class="math inline">\(\omega(t),\theta(t)\)</span>は(図には陽に現れていないが) 時間によって変化する角速度・位相を表している．</p></li>
+</ol>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-signal1" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-signal1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/signal1.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-signal1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;5.3: 音声信号の概念図．
+</figcaption>
+</figure>
+</div></div><p>実際の信号は図<a href="#fig-signal2" class="quarto-xref"><span>5.4</span></a>のような波形をしており，ある程度長い時間で考えると振幅・角速度・位相が激しく変動しているが，短い時間だけ切り出して考えると振幅・角速度・位相は変化せず一定と看倣すことができ，通常 <span class="math inline">\(A,\omega,\theta\)</span>を時不変とした<span class="math display">\[\begin{equation*}
+s(t)=A\sin(\omega t + \theta)
+\end{equation*}\]</span>で十分良く近似できる．</p>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-signal2" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-signal2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<p><img src="figs/signal2-p1.svg" class="img-fluid figure-img"></p>
+<p><img src="figs/signal2-p2.svg" class="img-fluid figure-img"></p>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-signal2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;5.4: 実際の音声信号．長い時間で見た場合(上)と短い時間を拡大した場合(下)
+</figcaption>
+</figure>
+</div></div><p>また，人間が感じる音の大きさはエネルギーによって決まるが，波のエネルギーは振幅の2乗に比例するので<span class="math display">\[\begin{equation*}
+\text{(音の大きさ)}\propto A^2
+\end{equation*}\]</span>となる．</p>
+<p>さて二人の人が同時に同じ音程で同じ大きさの声を出した場合を考えよう．上の考察から，ある短い時間においてはそれぞれの声は<span class="math display">\[\begin{align*}
+s_1(t)&amp;=A\sin(\omega t + \theta_1)\\
+s_2(t)&amp;=A\sin(\omega t + \theta_2)
+\end{align*}\]</span>で近似できる．この場合，一見振幅が<span class="math inline">\(2A\)</span>となるので，音の大きさは<span class="math inline">\((2A)^2/A^2=4\)</span>倍となりそうであるが，我々が通常経験するように音の大きさは<span class="math inline">\(2\)</span>倍にしか感じられない．</p>
+<p>このことを，位相<span class="math inline">\(\theta_1,\theta_2\)</span>が<span class="math inline">\([0,2\pi]\)</span>上で独立に，かつ一様にばらつくことを仮定して説明せよ．</p>
+</section>
+<section id="ヒント" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="ヒント">ヒント</h3>
+<ol type="1">
+<li><ol type="1">
+<li>問題文に沿ってK先生の機嫌に関する事象とS選手の成績に関する事象の関係を，条件付確率・周辺確率として記述し，Bayesの定理を用いる．</li>
+</ol></li>
+<li><ol start="2" type="1">
+<li>前問と同様にW先生の機嫌に関する事象を，条件付確率・周辺確率として記述し，Bayesの定理を用いる．</li>
+</ol></li>
+<li><ol start="3" type="1">
+<li>前問と同様に事象を整理して条件付確率・周辺確率を求め，必要な量を計算すればよい．</li>
+</ol></li>
+<li><ol start="11" type="1">
+<li>位相が独立に一様に分布するとして，二人の声の和の2乗平均(分散)を計算すればよい．</li>
+</ol></li>
+</ol>
+
+
+</section>
+</section>
+
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./random_variable.html" class="pagination-link" aria-label="確率変数">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">確率変数</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./limit_theorem.html" class="pagination-link" aria-label="独立変数の和の性質">
+        <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">独立変数の和の性質</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

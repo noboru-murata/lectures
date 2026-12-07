@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>3&nbsp; 最尤推定量 – 統計学</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./testing.html" rel="next">
+<link href="./mean.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./mle.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">最尤推定量</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">統計学</a> 
+        <div class="sidebar-tools-main">
+    <a href="./statistics.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./estimator.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">母数の推定</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mean.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">平均値の推定</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mle.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">最尤推定量</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./testing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">検定</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./biblio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">文献に関する補遺</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">付録</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./asymptotics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./statistics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">簡単な記述統計量</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sample.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">標本分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./point.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">点推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./interval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">区間推定</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#尤度と最尤法" id="toc-尤度と最尤法" class="nav-link active" data-scroll-target="#尤度と最尤法"><span class="header-section-number">3.1</span> 尤度と最尤法</a>
+  <ul class="collapse">
+  <li><a href="#尤度関数" id="toc-尤度関数" class="nav-link" data-scroll-target="#尤度関数"><span class="header-section-number">3.1.1</span> 尤度関数</a></li>
+  <li><a href="#最尤推定量" id="toc-最尤推定量" class="nav-link" data-scroll-target="#最尤推定量"><span class="header-section-number">3.1.2</span> 最尤推定量</a></li>
+  </ul></li>
+  <li><a href="#最尤推定量の性質" id="toc-最尤推定量の性質" class="nav-link" data-scroll-target="#最尤推定量の性質"><span class="header-section-number">3.2</span> 最尤推定量の性質</a>
+  <ul class="collapse">
+  <li><a href="#一致性" id="toc-一致性" class="nav-link" data-scroll-target="#一致性"><span class="header-section-number">3.2.1</span> 一致性</a></li>
+  <li><a href="#漸近正規性" id="toc-漸近正規性" class="nav-link" data-scroll-target="#漸近正規性"><span class="header-section-number">3.2.2</span> 漸近正規性</a></li>
+  <li><a href="#cramér-raoの不等式" id="toc-cramér-raoの不等式" class="nav-link" data-scroll-target="#cramér-raoの不等式"><span class="header-section-number">3.2.3</span> Cramér-Raoの不等式*</a></li>
+  </ul></li>
+  <li><a href="#練習問題" id="toc-練習問題" class="nav-link" data-scroll-target="#練習問題">練習問題</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-mle" class="quarto-section-identifier"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">最尤推定量</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="尤度と最尤法" class="level2 page-columns page-full" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="尤度と最尤法"><span class="header-section-number">3.1</span> 尤度と最尤法</h2>
+<p>これまでは観測値が<span class="math display">\[\begin{equation*}
+X_i=\theta+\varepsilon_i,\quad i=1,\dotsc,n
+\end{equation*}\]</span>という簡単な確率モデルに従う場合を考えてきた．この簡単なモデルに対しても，一般には不偏推定量の中に一様最小分散推定量(どんな状況でも推定量の分散を比較すると他の推定量と同じかそれより小さくなる推定量) があるとは限らない．しかしながら，不偏推定量に更に条件を加えると具体的に最小分散推定量を構成することができる場合がある．例えば位置共変性を課すとPitman推定量が不偏推定量の中で最良となる．実は位置共変性を課さなくてもPitman推定量は良い(推定の結果が安定している)推定を与えることは多いが，観測データが多くなると被積分関数が多数の関数の積となり計算が繁雑となり，実際の問題に適用するには問題となることもある．</p>
+<div id="fig-gaussmix" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-gaussmix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/gaussmix.svg" class="img-fluid figure-img" style="width:50.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-gaussmix-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;3.1: 多峰性のある分布の例．
+</figcaption>
+</figure>
+</div>
+<p>またより一般の確率モデルとして，観測値<span class="math inline">\(X\)</span>が平均以外のいくつかの母数を持つ確率密度関数で記述される確率法則に従っていると考え，それらの母数の推定を行いたい場合も多い．例えば観測値<span class="math inline">\(X\)</span>の起きやすい範囲が2つあり，分布の形状が双峰性を持つような場合には，2つの異なる平均値<span class="math inline">\(\theta_1,\theta_2\)</span>をもつ正規分布を重ね合わせた密度<span class="math display">\[\begin{equation*}
+f(x,\theta_1,\theta_2)
+=\frac{1}{2\sqrt{2\pi}\sigma}e^{\frac{-(x-\theta_1)^2}{2\sigma^2}}
++\frac{1}{2\sqrt{2\pi}\sigma}e^{\frac{-(x-\theta_2)^2}{2\sigma^2}}
+\end{equation*}\]</span>によって分布をモデル化し，母数<span class="math inline">\(\theta_1,\theta_2\)</span>を推定するといった方法がしばしば用いられる．この例では等分散で山の高さも同じであるが，このモデルを多峰(山が多数)で不均一な混合(山の高さが異なる)に一般化したものは混合正規分布と呼ばれ，データの解析に良く用いられている．</p>
+<p>ここでは，一般の確率モデルにおける母数推定の問題を取り上げ，その推定量を与える考え方の一つである最尤法について説明する．後ほど述べるように最尤推定量は一般に不偏ではなく，また最小分散ではない．ここまで述べた基準では良い推定量とはいえないが，観測値の数が大きくなるに従いほぼ不偏で最小分散な推定量になっていく性質があるため，実用上はかなりよい方法となっていることを示す．</p>
+<section id="尤度関数" class="level3" data-number="3.1.1">
+<h3 data-number="3.1.1" class="anchored" data-anchor-id="尤度関数"><span class="header-section-number">3.1.1</span> 尤度関数</h3>
+<p>確率変数<span class="math inline">\(X\)</span>が確率密度関数<span class="math inline">\(f(x,\theta)\)</span>によって表される確率法則に従っているとする．この分布に従う<span class="math inline">\(n\)</span>個の独立な観測値が得られたとすると，その<span class="math inline">\(X_1,\dots,X_n\)</span>の同時密度関数は独立性の仮定より<span class="math display">\[\begin{equation*}
+f(x_1,x_2,\dotsc,x_n)
+=\prod_{i=1}^n f(x_i,\theta)
+\end{equation*}\]</span>と書くことができる．直感的には，母数<span class="math inline">\(\theta\)</span>の確率モデルから<span class="math display">\[\begin{equation*}
+x_1\leq X_1\leq x_1+\Delta_1,\;
+x_2\leq X_2\leq x_2+\Delta_2,\;
+\dotsc,\;
+x_n\leq X_n\leq x_n+\Delta_n
+\end{equation*}\]</span>の範囲の観測データが得られる確率は同時密度関数を用いて<span class="math display">\[\begin{align*}
+&amp;P\left((X_1,X_2,\dotsc,X_n)
+\in[x_1,x_1+\Delta_1]\times[x_2,x_2+\Delta_2]
+\times\dotsb\times[x_n,x_n+\Delta_n]\right)\\
+&amp;\simeq f(x_1,x_2,\dots,x_n)\Delta_1\Delta_2\dotsm\Delta_n\\
+&amp;=\prod_{i=1}^n f(x_i,\theta)\Delta_i
+\end{align*}\]</span>で表される．つまり，同時密度関数の値は<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>という観測データの集合が得られる確率に比例する．</p>
+<p>一方，同時密度関数を母数<span class="math inline">\(\theta\)</span>の関数として考えてみると，母数<span class="math inline">\(\theta\)</span>を変化させて観測値<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>に対する同時密度関数の値を計算することによって，観測値<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>を生成した確率モデルとしてどの<span class="math inline">\(\theta\)</span>が尤もらしいかを知ることができる．</p>
+<p>このように観測値<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>に対する同時確率密度<span class="math display">\[\begin{equation*}
+f(x_1,x_2,\dotsc,x_n)
+=\prod_{i=1}^n f(x_i,\theta)
+=L(\theta)
+\end{equation*}\]</span>を<span class="math inline">\(\theta\)</span>の関数<span class="math inline">\(L(\theta)\)</span>として考えたとき，これを「母数の尤もらしさを測る関数」という意味で<strong>尤度関数</strong> (likelihood function) と呼ぶ．また，母数<span class="math inline">\(\theta\)</span>での尤度関数の値を，観測値<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>における母数<span class="math inline">\(\theta\)</span>の<strong>尤度</strong> (likelihood) と呼ぶ．</p>
+</section>
+<section id="最尤推定量" class="level3 page-columns page-full" data-number="3.1.2">
+<h3 data-number="3.1.2" class="anchored" data-anchor-id="最尤推定量"><span class="header-section-number">3.1.2</span> 最尤推定量</h3>
+<p>最尤推定量は尤度関数を最大にする母数の値として以下のように定義される．</p>
+<div id="def-mle-1" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 3.1 (最尤推定量)</strong></span> 母数<span class="math inline">\(\theta\)</span>の定義域を<span class="math inline">\(\Theta\)</span>とする．尤度関数<span class="math inline">\(L(\theta)\)</span>を最大にする<span class="math inline">\(\theta\)</span>の値<span class="math inline">\(\hat\theta^*\)</span> <span class="math display">\[\begin{equation*}
+L(\hat\theta^*)
+=\max_{\theta\in\Theta}L(\theta)
+=\max_{\theta\in\Theta}\prod_{i=1}^n f(X_i,\theta)
+\end{equation*}\]</span> (あるいは以下のように書く場合もある) <span class="math display">\[\begin{equation*}
+\hat\theta^*
+=\arg\max_{\theta\in\Theta}L(\theta)
+\end{equation*}\]</span> を<strong>最尤推定量</strong> (maximum likelihood estimator) という．</p>
+</div>
+<p>最尤推定量の考え方をみるために，再び簡単なモデル<span class="math display">\[\begin{equation*}
+X_i=\theta+\varepsilon_i,\quad i=1,\dots,n
+\end{equation*}\]</span>を考えてみることにする(図<a href="#fig-mle" class="quarto-xref"><span>3.2</span></a>参照)．尤度関数<span class="math inline">\(L(\theta)\)</span>の最大値を求めるということは密度関数<span class="math inline">\(f(x-\theta)\)</span>を<span class="math inline">\(\theta\)</span>の関数と考え，<span class="math inline">\(\theta\)</span>をいろいろ動かして観測値<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>に対して一番“良く合う”ところを探すことに対応する(図<a href="#fig-mle" class="quarto-xref"><span>3.2</span></a> (b),(c))．この場合「良く合う」とは独立な確率変数の同時密度関数の定義に従って「密度の高さの積が一番大きくなるところ」と定義される．</p>
+<div id="fig-mle" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-mle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/mle.svg" class="img-fluid figure-img" style="width:95.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-mle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;3.2: 最尤推定の考え方: (a) <span class="math inline">\(X\)</span>の分布(密度関数)と観測値．このモデルでは観測値と母数は同じ軸上に描くことができるので，全てのグラフの横軸は同じで，真の母数は<span class="math inline">\(\theta_0\)</span>で表している． (b) ある母数における観測値の密度の積が尤度となる． (c) 尤度をいろいろな母数の値において計算し，観測値と一番良く合うところ(生成確率の高くなるところ)を探す． (d) 計算された尤度関数において尤度の最大値を与える母数<span class="math inline">\(\hat\theta\)</span>を推定値とする．
+</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="最尤推定量の性質" class="level2 page-columns page-full" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="最尤推定量の性質"><span class="header-section-number">3.2</span> 最尤推定量の性質</h2>
+<p>以下の議論では計算の簡単のため<span class="math inline">\(\theta\)</span>は1次元の母数として扱うが，多次元の場合も少々繁雑ではあるが同様に計算できる．</p>
+<section id="一致性" class="level3 page-columns page-full" data-number="3.2.1">
+<h3 data-number="3.2.1" class="anchored" data-anchor-id="一致性"><span class="header-section-number">3.2.1</span> 一致性</h3>
+<p>まず最尤推定量の良さを見るために，尤度の対数で定義される<span class="math display">\[\begin{equation*}
+\frac{1}{n}\log L(\theta)
+=\frac{1}{n}\sum_{i=1}^n\log f(X_i,\theta)
+\end{equation*}\]</span>という量の性質を考えてみる．<span class="math inline">\(\log f(X,\theta)\)</span>は確率変数<span class="math inline">\(X\)</span>の関数であるのでそれ自身も確率変数であり，また観測値<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>が独立であることに注意すると，<span class="math inline">\(\log L(\theta)\)</span>は独立な確率変数の和であるから，<span class="math inline">\(n\)</span>が大きくなっていくと大数の法則により<span class="math display">\[\begin{equation*}
+\frac{1}{n}\log L(\theta)
+=\frac{1}{n}\sum_{i=1}^n\log f(X_i,\theta)
+\to
+\mathbb{E}_{\theta_0}[\log f(X,\theta)]
+\quad (n\to\infty)
+\end{equation*}\]</span>に近づく．ただし，<span class="math inline">\(\theta_0\)</span>は観測値<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>の従う分布の真の母数とし，<span class="math inline">\(\mathbb{E}_{\theta_0}[\cdot]\)</span>は<span class="math inline">\(\theta_0\)</span>を母数とする分布のもとでの平均を表すものとする．すなわち<span class="math display">\[\begin{equation*}
+\mathbb{E}_{\theta_0}[\cdot]
+=\int \cdot f(x,\theta_0)dx
+\end{equation*}\]</span>である．このとき<span class="math display">\[\begin{align*}
+\frac{1}{n}\log L(\theta)-\frac{1}{n}\log L(\theta_0)
+\to&amp;
+\mathbb{E}_{\theta_0}[\log f(X,\theta)]-\mathbb{E}_{\theta_0}[\log f(X,\theta_0)]
+\quad (n\to\infty)
+\end{align*}\]</span>となるが，右辺は対数の性質により<span class="math display">\[\begin{align*}
+&amp;=\mathbb{E}_{\theta_0}\left[\log\frac{f(X,\theta)}{f(X,\theta_0)}\right]
+\end{align*}\]</span>となる．また対数関数<span class="math inline">\(y=\log x\)</span>の<span class="math inline">\(x=1\)</span>における接線を考える(図<a href="#fig-log" class="quarto-xref"><span>3.3</span></a>参照)と<span class="math inline">\(\log x\leq x-1\)</span>が成り立つことが容易にわかるので<span class="math display">\[\begin{align*}
+&amp;\leq \mathbb{E}_{\theta_0}\left[\frac{f(X,\theta)}{f(X,\theta_0)}-1\right]\\
+&amp;=\int\left(\frac{f(x,\theta)}{f(x,\theta_0)}-1\right)f(x,\theta_0)dx\\
+&amp;=\int f(x,\theta)dx -\int f(x,\theta_0)dx\\
+&amp;=1-1=0
+\end{align*}\]</span>となる．最後の積分は確率密度関数の積分が<span class="math inline">\(1\)</span>であることを用いている．したがって<span class="math inline">\(n\)</span>が十分大きければ<span class="math display">\[\begin{equation*}
+\frac{1}{n}\log L(\theta)\leq\frac{1}{n}\log L(\theta_0)
+\end{equation*}\]</span>が成り立つことがわかる．このとき等号は<span class="math inline">\(x\)</span>によらず常に<span class="math display">\[\begin{equation*}
+\frac{f(x,\theta)}{f(x,\theta_0)}=1
+\end{equation*}\]</span>のとき，すなわち<span class="math display">\[\begin{equation*}
+f(x,\theta)=f(x,\theta_0)
+\end{equation*}\]</span>のときにしか成り立たないので，<span class="math inline">\(n\)</span>が大きいと<span class="math inline">\(\theta_0\)</span>と異なる任意の<span class="math inline">\(\theta\)</span>について<span class="math display">\[\begin{equation*}
+\frac{1}{n}\log L(\theta)
+&lt;\frac{1}{n}\log L(\theta_0)
+\end{equation*}\]</span>がほぼ確実に成り立つことがわかる．</p>
+<div id="fig-log" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/log.svg" class="img-fluid figure-img" style="width:50.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;3.3: <span class="math inline">\(\log(x)\)</span>と<span class="math inline">\(x-1\)</span>の関係
+</figcaption>
+</figure>
+</div>
+<p>対数関数<span class="math inline">\(\log\)</span>は単調増加関数なので，対数をとった尤度関数<span class="math inline">\(\log L(\theta_0)\)</span>と<span class="math inline">\(\log L(\theta)\)</span>の大小関係はそのまま尤度関数<span class="math inline">\(L(\theta_0)\)</span>と<span class="math inline">\(L(\theta)\)</span>の大小関係と一致することに注意すると，この不等式は<span class="math inline">\(n\)</span>が大きいときに真の値<span class="math inline">\(\theta_0\)</span>から離れた<span class="math inline">\(\theta\)</span>が尤度関数<span class="math inline">\(L(\theta)\)</span>を最大とする確率は小さく，真の値から離れた<span class="math inline">\(\theta\)</span>が推定値として選ばれなくなることを意味している．逆に言えば<span class="math inline">\(n\)</span>が大きくなると最尤推定量<span class="math inline">\(\hat\theta^*\)</span>は真の母数の値<span class="math inline">\(\theta_0\)</span>に近づいていく<span class="math display">\[\begin{equation*}
+\hat\theta^*\to\theta_0,\quad(n\to\infty)
+\end{equation*}\]</span>ことがわかる．<span class="math inline">\(n\)</span>が大きくなったときに成り立つ推定量のこのような性質を，一般に<strong>一致性</strong> (consistency) といい，最尤推定量は一致性をもつことがわかる．正確に表現すると以下のようになる．</p>
+<div id="thm-mle-1" class="theorem">
+<p><span class="theorem-title"><strong>定理 3.1 (最尤推定量の一致性)</strong></span> 全ての<span class="math inline">\(x\)</span>に対して<span class="math inline">\(f(x)&gt;0\)</span>で<span class="math inline">\(f\)</span>が連続ならば，最尤推定量<span class="math inline">\(\hat\theta^*\)</span>は<strong>一致推定量</strong> (consistent estimator) になる．すなわち，任意の<span class="math inline">\(\varepsilon&gt;0\)</span>に対して<span class="math display">\[\begin{equation*}
+P\left(|\hat\theta^*-\theta_0|&lt;\varepsilon\;\big|\;\theta=\theta_0\right)
+\to1\quad(n\to\infty)
+\end{equation*}\]</span>が成り立つ．ただし<span class="math inline">\(P(\cdot|\theta=\theta_0)\)</span>は真の母数の値が<span class="math inline">\(\theta_0\)</span>であるという条件のもとでの確率を表すものとする．</p>
+</div>
+</section>
+<section id="漸近正規性" class="level3" data-number="3.2.2">
+<h3 data-number="3.2.2" class="anchored" data-anchor-id="漸近正規性"><span class="header-section-number">3.2.2</span> 漸近正規性</h3>
+<p>さてもう少し細かく最尤推定量の性質を考えてみることにする．<span class="math inline">\(f\)</span>が連続で2階微分可能とすると，<span class="math inline">\(L(\theta)\)</span>は滑らかな関数で<span class="math inline">\(\hat\theta^*\)</span>で最大<span class="math display">\[\begin{equation*}
+L(\hat\theta^*)=\max_{\theta\in\Theta}L(\theta)
+\end{equation*}\]</span>となることから<span class="math display">\[\begin{equation*}
+\frac{\partial}{\partial\theta}L(\hat\theta^*)
+=\sum_{i=1}^n\frac{\partial}{\partial\theta}\log f(X_i,\hat\theta^*)
+=0
+\end{equation*}\]</span>となる．ただし<span class="math display">\[\begin{align*}
+\frac{\partial}{\partial\theta}L(\hat\theta^*)
+&amp;=\frac{\partial}{\partial\theta}L(\theta)\Big|_{\theta=\hat\theta^*}\\
+\frac{\partial}{\partial\theta}\log f(X_i,\hat\theta^*)
+&amp;=\frac{\partial}{\partial\theta}\log f(X_i,\theta)\Big|_{\theta=\hat\theta^*}
+\end{align*}\]</span>のことである．この式を<span class="math inline">\(\theta_0\)</span>のまわりでTaylor展開すると<span class="math display">\[\begin{equation*}
+\sum_{i=1}^n\frac{\partial}{\partial\theta}\log f(X_i,\theta_0)
++(\hat\theta^*-\theta_0)
+\sum_{i=1}^n\frac{\partial^2}{\partial\theta^2}\log f(X_i,\tilde\theta)
+=0
+\end{equation*}\]</span>となる．ただし<span class="math inline">\(\tilde\theta\)</span>は<span class="math inline">\(\{X_i\}\)</span>に依存して決まる<span class="math inline">\(\theta_0\)</span>と<span class="math inline">\(\hat\theta^*\)</span>との間の値である．これから<span class="math display">\[\begin{equation*}
+\sqrt{n}(\hat\theta^*-\theta_0)
+\left\{-\frac{1}{n}\sum_{i=1}^n
+\frac{\partial^2}{\partial\theta^2}\log f(X_i,\tilde\theta)
+\right\}
+=
+\frac{1}{\sqrt{n}}\sum_{i=1}^n
+\frac{\partial}{\partial\theta}\log f(X_i,\theta_0)
+\end{equation*}\]</span>と書き換えることができる．</p>
+<p>さて，前に述べた最尤推定量の一致性から，<span class="math inline">\(n\)</span>が大きくなると<span class="math inline">\(\hat\theta^*\to\theta_0\)</span>となるので，その間にある<span class="math inline">\(\tilde\theta\)</span>に関しても<span class="math inline">\(\tilde\theta\to\theta_0\)</span>がいえる．したがって大数の法則により<span class="math display">\[\begin{equation*}
+-\frac{1}{n}\sum_{i=1}^n
+\frac{\partial^2}{\partial\theta^2}\log f(X_i,\tilde\theta)
+\to
+\mathbb{E}_{\theta_0}\left[
+-\frac{\partial^2}{\partial\theta^2}\log f(X_i,\theta_0)\right]
+=I(\theta_0)
+\end{equation*}\]</span>に近づくことがわかる．ここで<span class="math inline">\(I\)</span>は<strong>Fisher情報量</strong> (Fisher information) と呼ばれる量であり，<span class="math display">\[\begin{align*}
+I(\theta_0)
+&amp;=\mathbb{E}_{\theta_0}\left[
+-\frac{\partial^2}{\partial\theta^2}\log f(X_i,\theta_0)\right]\\
+&amp;=\mathbb{E}_{\theta_0}\left[\left(
+\frac{\partial}{\partial\theta}\log f(X_i,\theta_0)\right)^2\right]
+\end{align*}\]</span>と2通りの書き方ができる．これについては次節で詳しく説明する．</p>
+<p>一方，<span class="math display">\[\begin{equation*}
+Y_i=\frac{\partial}{\partial\theta}\log f(X_i,\theta_0)
+\end{equation*}\]</span>として，新しい確率変数<span class="math display">\[\begin{equation*}
+Z=\frac{Y_1+Y_2+\dotsb+Y_n}{\sqrt{n}}
+=\frac{1}{\sqrt{n}}\sum_{i=1}^nY_i
+\end{equation*}\]</span>を考えると<span class="math display">\[\begin{align*}
+&amp;\mathbb{E}_{\theta_0}[Y_i]
+=\mathbb{E}_{\theta_0}\left[
+\frac{\partial}{\partial\theta}\log f(X_i,\theta_0)\right]
+=0\\
+&amp;\mathrm{Var}_{\theta_0}(Y_i)
+=\mathrm{Var}_{\theta_0}\left(
+\frac{\partial}{\partial\theta}\log f(X_i,\theta_0)\right)
+=\mathbb{E}_{\theta_0}\left[\left(
+\frac{\partial}{\partial\theta}\log f(X_i,\theta_0)\right)^2\right]
+=I(\theta_0)
+\end{align*}\]</span>であるから，<span class="math inline">\(n\to\infty\)</span>のとき中心極限定理により<span class="math inline">\(Z\)</span>の分布は平均<span class="math inline">\(0\)</span>，分散<span class="math inline">\(I(\theta_0)\)</span>の正規分布<span class="math inline">\(\mathcal{N}(0,I(\theta_0))\)</span>に近づく，すなわち<span class="math display">\[\begin{equation*}
+Z \sim \mathcal{N}(0,I(\theta_0))\quad(n\to\infty)
+\end{equation*}\]</span>となる(<span class="math inline">\(\sim\)</span>は左辺の確率変数が右辺の分布に従うことを表す)．</p>
+<p>以上の結果を踏まえると，<span class="math inline">\(n\to\infty\)</span>のとき<span class="math display">\[\begin{equation*}
+\sqrt{n}I(\theta_0)(\hat\theta^*-\theta_0)=Z
+\sim \mathcal{N}(0,I(\theta_0))\quad(n\to\infty)
+\end{equation*}\]</span>であるので<span class="math display">\[\begin{equation*}
+\sqrt{n}(\hat\theta^*-\theta_0)
+=\frac{Z}{I(\theta_0)}
+\sim \mathcal{N}\left(0,\frac{I(\theta_0)}{I(\theta_0)^2}\right)
+= \mathcal{N}\left(0,\frac{1}{I(\theta_0)}\right)
+\end{equation*}\]</span>となる．<span class="math inline">\(n\)</span>が大きいときに成り立つことを<strong>漸近的</strong>に成り立つと言い，上の関係は最尤推定量の<strong>漸近正規性</strong> (asymptotic normality) と呼ばれる性質である．纏めると以下のようになる．</p>
+<div id="thm-mle-2" class="theorem">
+<p><span class="theorem-title"><strong>定理 3.2 (最尤推定量の漸近正規性)</strong></span> <span class="math inline">\(f(x)&gt;0\)</span>が連続で2階微分可能ならば<span class="math inline">\(\sqrt{n}(\hat\theta^*-\theta_0)\)</span>は<span class="math inline">\(n\to\infty\)</span>で正規分布<span class="math inline">\(\mathcal{N}(0,I(\theta_0)^{-1})\)</span>に近づく．</p>
+</div>
+<p>より直観的には最尤推定量は<span class="math display">\[\begin{align*}
+\mathbb{E}_{\theta_0}[\hat\theta^*]
+&amp;=\theta_0+o\left(\frac{1}{\sqrt{n}}\right)\\
+\mathrm{Var}_{\theta_0}(\hat\theta^*)
+&amp;=\frac{1}{nI(\theta_0)}+o\left(\frac{1}{n}\right)
+\end{align*}\]</span>という性質を持つと考えられる．すなわち<span class="math inline">\(n\)</span>が大きくなるとほぼ不偏性が成り立ち，またほぼ<span class="math inline">\(1/nI(\theta_0)\)</span>という分散を持つと考えられる．<span class="math inline">\(n\)</span>が大きくなるにしたがって成り立つ不偏性を<strong>漸近不偏性</strong> (asymptotic unbiasedness) と呼ぶ．また，<span class="math inline">\(n\)</span>が大きくなったときに最尤推定量の持つ分散は，これは次節で述べるCramér-Raoの不等式の下界に相当し，実は不偏な推定量の中で最小の分散を達成している．これを<strong>漸近有効性</strong> (asymptotic efficiency) という．</p>
+</section>
+<section id="cramér-raoの不等式" class="level3" data-number="3.2.3">
+<h3 data-number="3.2.3" class="anchored" data-anchor-id="cramér-raoの不等式"><span class="header-section-number">3.2.3</span> Cramér-Raoの不等式*</h3>
+<p>分布の形がわかっている場合，密度関数が適当な正則条件を満たしているならば推定量の分散の下界に関して次の重要な定理が成り立つ．</p>
+<div id="thm-mle-3" class="theorem">
+<p><span class="theorem-title"><strong>定理 3.3 (Cramér-Raoの不等式)</strong></span> <span class="math inline">\(X_1,X_2,\dots,X_n\)</span>が互いに独立に母数<span class="math inline">\(\theta\)</span>を含む密度関数<span class="math inline">\(f(x,\theta)\)</span>を持つ分布に従うとする．このときFisher情報量を<span class="math display">\[\begin{align*}
+I(\theta)
+&amp;=\mathbb{E}_{\theta}\left[\left(
+\frac{\partial}{\partial\theta}\log f(X,\theta)\right)^2\right]\\
+&amp;=\mathbb{E}_{\theta}\left[
+-\frac{\partial^2}{\partial\theta^2}\log f(X,\theta)\right]
+\end{align*}\]</span>で定義すると，任意の不偏推定量<span class="math inline">\(\hat\theta\)</span>について<span class="math display">\[\begin{equation*}
+\mathrm{Var}_{\theta}(\hat\theta)\geq\frac{1}{nI(\theta)}
+\end{equation*}\]</span>が成り立つ．</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em> (略証). </span>まず<span class="math inline">\(\int f(x,\theta)dx=1\)</span>の両辺を<span class="math inline">\(\theta\)</span>について微分すると<span class="math display">\[\begin{align*}
+0
+&amp;=\int\frac{\partial}{\partial\theta}f(x,\theta)dx\\
+&amp;=
+\int\frac{\partial}{\partial\theta}f(x,\theta)
+\cdot\frac{f(x,\theta)}{f(x,\theta)}dx\\
+&amp;=\int\left(\frac{\partial}{\partial\theta}\log f(x,\theta)\right)
+f(x,\theta)dx\\
+&amp;=\mathbb{E}_{\theta}\left[
+\frac{\partial}{\partial\theta}\log f(X,\theta)\right]
+\end{align*}\]</span>得られる．これを更にもう一度微分すると<span class="math display">\[\begin{align*}
+0
+&amp;=\frac{\partial}{\partial\theta}
+\left\{\int\left(\frac{\partial}{\partial\theta}\log f(x,\theta)
+\right)f(x,\theta)dx\right\}\\
+&amp;=\int\left(\frac{\partial^2}{\partial\theta^2}\log f(x,\theta)
+\right)f(x,\theta)dx
++\int\left(\frac{\partial}{\partial\theta}\log f(x,\theta)
+\right)\left(\frac{\partial}{\partial\theta}f(x,\theta)\right)dx\\
+&amp;=\int\left(\frac{\partial^2}{\partial\theta^2}\log f(x,\theta)
+\right)f(x,\theta)dx
++\int\left(\frac{\partial}{\partial\theta}\log f(x,\theta)
+\right)^2 f(x,\theta)dx\\
+&amp;=\mathbb{E}_{\theta}\left[
+\frac{\partial^2}{\partial\theta^2}\log f(X,\theta)\right]
++\mathbb{E}_{\theta}\left[\left(
+\frac{\partial}{\partial\theta}\log f(X,\theta)\right)^2\right]
+\end{align*}\]</span>となり，Fisher情報量<span class="math inline">\(I(\theta)\)</span>の2通りの定義が等しいことが確認できる．</p>
+<p>さて，任意の不偏推定量を<span class="math inline">\(\hat\theta=\hat\theta(X_1,X_2,\dots,X_n)\)</span>とすると，不偏性の定義から<span class="math display">\[\begin{equation*}
+\int\hat\theta(x_1,x_2,\dotsc,x_n)\prod_{i=1}^nf(x_i,\theta)dx_i
+=\theta
+\end{equation*}\]</span>が成り立つ．両辺を<span class="math inline">\(\theta\)</span>で微分すると<span class="math display">\[\begin{equation*}
+\int\hat\theta(x_1,x_2,\dotsc,x_n)
+\frac{\partial}{\partial\theta}\prod_{i=1}^nf(x_i,\theta)dx_i
+=1
+\end{equation*}\]</span>を得る．一方，密度関数の定義から<span class="math display">\[\begin{equation*}
+\int\prod_{i=1}^nf(x_i,\theta)dx_i=1
+\end{equation*}\]</span>であるので，両辺を<span class="math inline">\(\theta\)</span>で微分すると<span class="math display">\[\begin{equation*}
+\int\frac{\partial}{\partial\theta}\prod_{i=1}^nf(x_i,\theta)dx_i
+=0
+\end{equation*}\]</span>が成り立つ．したがって，上の不偏推定量の関係式と合わせて<span class="math display">\[\begin{equation*}
+\int(\hat\theta-\theta)
+\frac{\partial}{\partial\theta}\prod_{i=1}^nf(x_i,\theta)dx_i
+=1
+\end{equation*}\]</span>を得る．独立な変数の同時密度の微分が<span class="math display">\[\begin{align*}
+\frac{\partial}{\partial\theta}\prod_{i=1}^nf(x_i,\theta)
+&amp;=\sum_{j=1}^n
+\frac{\partial}{\partial\theta}f(x_j,\theta)
+\frac{\prod_{i=1}^nf(x_i,\theta)}{f(x_j,\theta)}\\
+&amp;=\sum_{j=1}^n
+\frac{\partial}{\partial\theta}\log f(x_j,\theta)
+\prod_{i=1}^nf(x_i,\theta)\\
+&amp;=\left(\sum_{i=1}^n
+\frac{\partial}{\partial\theta}\log f(x_i,\theta)\right)
+\prod_{i=1}^nf(x_i,\theta)
+\end{align*}\]</span>となることに注意して書き換えると<span class="math display">\[\begin{equation*}
+\int(\hat\theta-\theta)
+\left(\sum_{i=1}^n
+\frac{\partial}{\partial\theta}\log f(x_i,\theta)\right)
+\prod_{i=1}^nf(x_i,\theta)dx_i
+=1
+\end{equation*}\]</span>となる．ところで<span class="math display">\[\begin{equation*}
+Z=\sum_{i=1}^n\frac{\partial}{\partial\theta}\log f(X_i,\theta)
+\end{equation*}\]</span>と置くと，前に得た<span class="math display">\[\begin{equation*}
+\int\left(\frac{\partial}{\partial\theta}\log f(x,\theta)
+\right)f(x,\theta)dx
+=\mathbb{E}_{\theta}\left[
+\frac{\partial}{\partial\theta}\log f(X,\theta)\right]
+=0
+\end{equation*}\]</span>より，<span class="math display">\[\begin{equation*}
+\mathbb{E}_{\theta}[Z]
+=\mathbb{E}_{\theta}\left[\sum_{i=1}^n
+\frac{\partial}{\partial\theta}\log f(X_i,\theta)\right]
+=0
+\end{equation*}\]</span>となるので，上式は<span class="math inline">\(\hat\theta\)</span>と<span class="math inline">\(Z\)</span>の共分散が1であることを示している．ここで分散・共分散に関するCauchy-Schwartzの不等式を用いると<span class="math display">\[\begin{equation*}
+\mathrm{Var}_{\theta}(\hat\theta)\cdot \mathrm{Var}_{\theta}(Z)
+\geq\left\{\mathrm{Cov}_{\theta}(\hat\theta,Z)
+\right\}^2=1
+\end{equation*}\]</span>すなわち<span class="math display">\[\begin{align*}
+&amp;\left\{
+\int(\hat\theta-\theta)^2\prod_{i=1}^nf(x_i,\theta)dx_i
+\right\}
+\left\{
+\int\left(\sum_{i=1}^n
+\frac{\partial}{\partial\theta}\log f(x_i,\theta)\right)^2
+\prod_{i=1}^nf(x_i,\theta)dx_i
+\right\}\\
+&amp;\geq
+\left\{
+\int(\hat\theta-\theta)
+\left(\sum_{i=1}^n
+\frac{\partial}{\partial\theta}\log f(x_i,\theta)\right)
+\prod_{i=1}^nf(x_i,\theta)dx_i
+\right\}^2=1
+\end{align*}\]</span>という不等式が得られる．また<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>の独立性より<span class="math display">\[\begin{align*}
+\mathrm{Var}_{\theta}(Z)&amp;=\int\left(\sum_{i=1}^n
+\frac{\partial}{\partial\theta}\log f(x_i,\theta)\right)^2
+\prod_{i=1}^nf(x_i,\theta)dx_i\\
+&amp;=\mathbb{E}_{\theta}\left[\left(\sum_{i=1}^n
+\frac{\partial}{\partial\theta}\log f(X_i,\theta)\right)^2\right]\\
+&amp;=\sum_{i=1}^n\mathbb{E}_{\theta}\left[\left(
+\frac{\partial}{\partial\theta}\log f(X_i,\theta)\right)^2\right]\\
+&amp;=n\mathbb{E}_{\theta}\left[\left(
+\frac{\partial}{\partial\theta}\log f(X,\theta)\right)^2\right]\\
+&amp;=nI(\theta)
+\end{align*}\]</span>となるので，これらを使って纏めると<span class="math display">\[\begin{equation*}
+\mathrm{Var}_{\theta}(\hat\theta)\times nI(\theta)\geq 1
+\end{equation*}\]</span>という不等式が得られ，題意が証明された．</p>
+</div>
+<p>密度関数に関する適当な条件とは，この場合母数<span class="math inline">\(\theta\)</span>について微分できること，また定理に現れる微分したものの平均が存在しなくてはならないことだと考えておけばよい．これは微分したものが極端に大きな値を取らないことを要請しており，直観的には密度関数が母数<span class="math inline">\(\theta\)</span>に関して滑らかに変化していることを言っている．</p>
+<p>ただし一般にこの不等式の下界を達成する不偏推定量が簡単に構成できるとは限らない．</p>
+<p>先に述べたように一般に最尤推定量の不偏性は漸近的にしか成り立たないが，その分散は上の定理で示された下界を漸近的に達成している．これを，<strong>漸近有効性</strong> (asymptotic efficiency) という．この意味で最尤推定量はかなり実用的な推定方式であることがわかる．ただし最尤推定は万能ではない．</p>
+<p>例えば小数サンプルの場合，外れ値(outlier)があると過適応(overfit)しやすいという性質がある．これは対数尤度 <span class="math inline">\(\log f\)</span> が有界でないため，確率密度値が小さく本来あまり起らないはずの見本点が偶々観測された場合，この見本点の影響が非常に強く出てしまうためである．こうした影響を逃れるために縮小推定量や外れ値の判別分析などの併用が行われるが，どういった方法が良いかを一般に論じることは難しい．</p>
+<p>また，確率分布に関する事前知識がない場合には尤度関数を決めることができないため，現実の問題においては分布に関して何らかの仮定を置いて尤度関数を考える必要がある．しかしながら，その仮定が正しいかどうかを十分吟味することなく機械的に最尤法を利用するのは危険な場合もあるので，注意しなくてはならない．</p>
+<p>いずれにせよ弱点を十分に知った上で，吟味して使えば最尤推定は非常に有効な道具になる．</p>
+</section>
+</section>
+<section id="練習問題" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="練習問題">練習問題</h2>
+<ol type="1">
+<li><p>確率モデル<span class="math display">\[\begin{equation*}
+X=\theta+\varepsilon,
+\quad\text{$\theta$は未知の母数，$\varepsilon$は誤差}
+\end{equation*}\]</span>に従う独立な<span class="math inline">\(n\)</span>個の確率変数<span class="math inline">\(X_1,\ X_2,\dots,X_n\)</span>が観測されたとき，これらの観測値を用いて未知の母数<span class="math inline">\(\theta\)</span>を推定することを考える．誤差<span class="math inline">\(\varepsilon\)</span>の確率密度関数<span class="math inline">\(f(\varepsilon)\)</span>が与えられたとき，観測値<span class="math inline">\(X_1,\ X_2,\dots,X_n\)</span>の尤度関数を<span class="math display">\[\begin{equation*}
+L(\theta)=\prod_{i=1}^n f(X_i-\theta)
+\end{equation*}\]</span>として，最尤推定量<span class="math display">\[\begin{equation*}
+\hat\theta_{\mathrm{ML}}(X_1,X_2,\dots,X_n)
+=\text{尤度関数} L(\theta) \text{を最大とする} \theta
+\end{equation*}\]</span>を考える．ただし最尤推定量において尤度を最大とする<span class="math inline">\(\theta\)</span>が一つ以上あるときは，可能な全てを答えるものとする．また，記号として定義する<span class="math display">\[\begin{equation*}
+\bar{X}=\frac{1}{n}\sum_{i=1}^nX_i\ \text{(標本平均)},\quad
+X_{\min}=\min_{i}{X_i}\ \text{(最小値)},\quad
+X_{\max}=\max_{i}{X_i}\ \text{(最大値)}
+\end{equation*}\]</span>を適宜用いてできるだけ簡略に答えること．</p>
+<ol type="1">
+<li>誤差の分布が<span class="math inline">\([-1,1]\)</span>上の一様分布，すなわち誤差の確率密度関数が<span class="math display">\[\begin{equation*}
+f(\varepsilon)=
+\begin{cases}
+\frac{1}{2}&amp; -1\leq\varepsilon\leq 1\\
+0&amp; \text{それ以外}
+\end{cases}
+\end{equation*}\]</span>で表されるとき，最尤推定量を求めよ．</li>
+<li>誤差の分布が平均<span class="math inline">\(0\)</span>，分散<span class="math inline">\(1\)</span>の正規分布，すなわち誤差の確率密度関数が<span class="math display">\[\begin{equation*}
+g(\varepsilon)
+=\frac{1}{\sqrt{2\pi}}e^{-\frac{\varepsilon^2}{2}},
+\quad(-\infty&lt;\varepsilon&lt;\infty)
+\end{equation*}\]</span>で表されるとき，最尤推定量を求めよ．</li>
+</ol></li>
+<li><p><span class="math inline">\(n\)</span>個の確率変数<span class="math inline">\(X_1,\ X_2,\dots,X_n\)</span>は独立で，いずれも確率モデル<span class="math display">\[\begin{equation*}
+X=\theta+\varepsilon,
+\quad\text{($\theta$は未知の母数，$\varepsilon$は誤差)}
+\end{equation*}\]</span>に従うとする．これらを観測して未知の母数<span class="math inline">\(\theta\)</span>を推定することを考える．誤差<span class="math inline">\(\varepsilon\)</span>の確率密度関数<span class="math inline">\(f(\varepsilon)\)</span>が与えられたとき，観測値<span class="math inline">\(X_1,\ X_2,\dots,X_n\)</span>の尤度関数を<span class="math display">\[\begin{equation*}
+L(\theta)=\prod_{i=1}^n f(X_i-\theta)
+\end{equation*}\]</span>として，最尤推定量<span class="math display">\[\begin{equation*}
+\hat\theta_{\mathrm{ML}}(X_1,X_2,\dots,X_n)
+=\text{尤度関数} L(\theta) \text{を最大とする} \theta
+\end{equation*}\]</span>を考える．ただし最大となる<span class="math inline">\(\theta\)</span>が一つ以上存在するときは，全ての可能な値を答えるものとする．また，新たな記号として観測値を小さい順に並べたものを<span class="math display">\[\begin{equation*}
+X_{(1)}&lt; X_{(2)}&lt;\dots&lt;X_{(n)}
+\end{equation*}\]</span>で定義するので，適宜用いてできるだけ簡略に答えること．</p>
+<ol type="1">
+<li>誤差の分布が<span class="math inline">\([-1,1]\)</span>上の一様分布で表され，<span class="math inline">\(n\)</span>個の観測値が得られるときの最尤推定量を求めよ．</li>
+<li>誤差の分布が平均<span class="math inline">\(0\)</span>，分散<span class="math inline">\(1\)</span>の正規分布で表され，<span class="math inline">\(n\)</span>個の観測値が得られるときの最尤推定量を求めよ．</li>
+<li>誤差の分布が確率密度関数<span class="math display">\[\begin{equation*}
+f(\varepsilon)=
+\frac{1}{2}e^{-|\varepsilon|}
+\quad(-\infty&lt;\varepsilon&lt;\infty)
+\end{equation*}\]</span>で表されるとする．2個の観測値<span class="math inline">\(X_1,X_2\)</span>が得られるときの最尤推定量を求めよ．</li>
+<li>前の問で<span class="math inline">\(n\)</span>個の観測値が得られるときの最尤推定量を，<span class="math inline">\(n\)</span>が奇数のときと偶数のときに分けて求めよ．</li>
+</ol></li>
+<li><p><span class="math inline">\(n\)</span>個の確率変数<span class="math inline">\(X_1,\ X_2,\dots,X_n\)</span>は独立で，いずれも確率モデル<span class="math display">\[\begin{equation*}
+X=\theta+\gamma\varepsilon,
+\quad\text{($\theta,\gamma$は未知の母数で，$\gamma&gt;0$とする．)}
+\end{equation*}\]</span>に従うとする．これらを観測して<span class="math inline">\(\theta\)</span>や<span class="math inline">\(\gamma\)</span>を推定することを考える．確率変数<span class="math inline">\(X\)</span>の確率密度関数が<span class="math inline">\(\theta\)</span>, <span class="math inline">\(\gamma\)</span>を用いて<span class="math inline">\(f(x,\theta,\gamma)\)</span>で表されるとき，<span class="math inline">\(\theta\)</span>および<span class="math inline">\(\gamma\)</span>の最尤推定量は尤度関数<span class="math display">\[\begin{equation*}
+L(\theta,\gamma)=\prod_{i=1}^n f(X_i,\theta,\gamma),
+\end{equation*}\]</span>あるいはその対数をとって<span class="math display">\[\begin{equation*}
+\log L(\theta,\gamma)=\sum_{i=1}^n \log f(X_i,\theta,\gamma),
+\end{equation*}\]</span>を最大化する<span class="math inline">\(\theta\)</span>と<span class="math inline">\(\gamma\)</span>の組で与えられる．以下の問いに答えよ．</p>
+<ol type="1">
+<li><span class="math inline">\(\varepsilon\)</span>の確率密度関数<span class="math inline">\(g(\varepsilon)\)</span>が与えられたとき，観測値<span class="math inline">\(X\)</span>の確率密度関数<span class="math inline">\(f(x,\theta,\gamma)\)</span>を<span class="math inline">\(g\)</span>を用いて表せ．</li>
+<li><span class="math inline">\(\varepsilon\)</span>が平均<span class="math inline">\(0\)</span>，分散<span class="math inline">\(1\)</span>の正規分布に従うとする．<span class="math inline">\(\theta\)</span>の最尤推定量を求めよ．</li>
+<li>前問の<span class="math inline">\(\gamma\)</span>の最尤推定量を求めよ．ただし，前問で求めた<span class="math inline">\(\theta\)</span>の最尤推定量は<span class="math inline">\(\hat\theta\)</span>と書いてよい．</li>
+<li><span class="math inline">\(\varepsilon\)</span>が確率密度関数<span class="math display">\[\begin{equation*}
+g(\varepsilon)=
+\frac{1}{2}e^{-|\varepsilon|},
+\quad(-\infty&lt;\varepsilon&lt;\infty)
+\end{equation*}\]</span>で表される分布に従うとする．<span class="math inline">\(n\)</span>が奇数のとき<span class="math inline">\(\theta\)</span>の最尤推定量を求めよ．</li>
+<li>前問の<span class="math inline">\(\gamma\)</span>の最尤推定量を求めよ．ただし，前問で求めた<span class="math inline">\(\theta\)</span>の最尤推定量は<span class="math inline">\(\hat\theta\)</span>と書いてよい．</li>
+</ol></li>
+</ol>
+
+
+</section>
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./mean.html" class="pagination-link" aria-label="平均値の推定">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">平均値の推定</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./testing.html" class="pagination-link" aria-label="検定">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">検定</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

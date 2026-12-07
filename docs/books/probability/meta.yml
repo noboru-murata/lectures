@@ -1,0 +1,20 @@
+id: probability
+title: 確率論
+subtitle: 確率空間と極限定理
+kind: book
+lang: ja
+authors:
+- name: 村田 昇
+order: 1
+license: CC-BY-NC-4.0
+publish:
+  notes: false
+  figures_cleared: true
+items:
+- kind: web
+  path: index.html
+  label: web 版
+- kind: book-pdf
+  path: probability.pdf
+  label: PDF
+updated: '2026-12-07'

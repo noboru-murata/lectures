@@ -13,6 +13,9 @@ publish:
   notes: false
   figures_cleared: true
 session_label: 第%d講
+books:
+- probability
+- statistics
 items:
 - kind: report-pdf
   path: pdfs/probability.pdf

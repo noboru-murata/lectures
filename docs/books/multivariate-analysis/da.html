@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>4&nbsp; 判別分析 – 多変量解析</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ca.html" rel="next">
+<link href="./pca.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./da.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">判別分析</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">多変量解析</a> 
+        <div class="sidebar-tools-main">
+    <a href="./multivariate_analysis.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./preliminary.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">準備</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ra.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">回帰分析</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./pca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">主成分分析</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./da.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">判別分析</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mds.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">多次元尺度構成法</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./tsa.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">時系列解析</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#sec-da-introduction" id="toc-sec-da-introduction" class="nav-link active" data-scroll-target="#sec-da-introduction"><span class="header-section-number">4.1</span> 目的と考え方</a>
+  <ul class="collapse">
+  <li><a href="#sec-da-aim" id="toc-sec-da-aim" class="nav-link" data-scroll-target="#sec-da-aim"><span class="header-section-number">4.1.1</span> 目的</a></li>
+  <li><a href="#sec-da-data" id="toc-sec-da-data" class="nav-link" data-scroll-target="#sec-da-data"><span class="header-section-number">4.1.2</span> 観測データ</a></li>
+  <li><a href="#sec-da-model" id="toc-sec-da-model" class="nav-link" data-scroll-target="#sec-da-model"><span class="header-section-number">4.1.3</span> 確率モデル</a></li>
+  <li><a href="#sec-da-posterior" id="toc-sec-da-posterior" class="nav-link" data-scroll-target="#sec-da-posterior"><span class="header-section-number">4.1.4</span> 事後確率</a></li>
+  </ul></li>
+  <li><a href="#sec-da-method" id="toc-sec-da-method" class="nav-link" data-scroll-target="#sec-da-method"><span class="header-section-number">4.2</span> 計算法</a>
+  <ul class="collapse">
+  <li><a href="#sec-da-one-equal" id="toc-sec-da-one-equal" class="nav-link" data-scroll-target="#sec-da-one-equal"><span class="header-section-number">4.2.1</span> 等しい分散を持つ1次元正規分布の場合</a></li>
+  <li><a href="#sec-da-one-diff" id="toc-sec-da-one-diff" class="nav-link" data-scroll-target="#sec-da-one-diff"><span class="header-section-number">4.2.2</span> 異なる分散を持つ1次元正規分布の場合</a></li>
+  <li><a href="#sec-da-multi-equal" id="toc-sec-da-multi-equal" class="nav-link" data-scroll-target="#sec-da-multi-equal"><span class="header-section-number">4.2.3</span> 等しい分散を持つ多次元正規分布の場合</a></li>
+  <li><a href="#sec-da-multi-diff" id="toc-sec-da-multi-diff" class="nav-link" data-scroll-target="#sec-da-multi-diff"><span class="header-section-number">4.2.4</span> 異なる分散を持つ多次元正規分布の場合</a></li>
+  </ul></li>
+  <li><a href="#sec-da-eval" id="toc-sec-da-eval" class="nav-link" data-scroll-target="#sec-da-eval"><span class="header-section-number">4.3</span> 分析の評価</a>
+  <ul class="collapse">
+  <li><a href="#sec-da-error-rate" id="toc-sec-da-error-rate" class="nav-link" data-scroll-target="#sec-da-error-rate"><span class="header-section-number">4.3.1</span> 誤り率</a></li>
+  <li><a href="#sec-da-errors" id="toc-sec-da-errors" class="nav-link" data-scroll-target="#sec-da-errors"><span class="header-section-number">4.3.2</span> 訓練誤差と予測誤差</a></li>
+  <li><a href="#sec-da-roc" id="toc-sec-da-roc" class="nav-link" data-scroll-target="#sec-da-roc"><span class="header-section-number">4.3.3</span> ROC曲線</a></li>
+  </ul></li>
+  <li><a href="#sec-case-da" id="toc-sec-case-da" class="nav-link" data-scroll-target="#sec-case-da"><span class="header-section-number">4.4</span> 解析の事例</a>
+  <ul class="collapse">
+  <li><a href="#値線形判別の例" id="toc-値線形判別の例" class="nav-link" data-scroll-target="#値線形判別の例"><span class="header-section-number">4.4.1</span> 2値線形判別の例</a></li>
+  <li><a href="#多値判別の例" id="toc-多値判別の例" class="nav-link" data-scroll-target="#多値判別の例"><span class="header-section-number">4.4.2</span> 多値判別の例</a></li>
+  <li><a href="#企業年度別利益データによる例" id="toc-企業年度別利益データによる例" class="nav-link" data-scroll-target="#企業年度別利益データによる例"><span class="header-section-number">4.4.3</span> 企業年度別利益データによる例</a></li>
+  </ul></li>
+  <li><a href="#sec-da-appendix" id="toc-sec-da-appendix" class="nav-link" data-scroll-target="#sec-da-appendix"><span class="header-section-number">4.5</span> 補遺</a>
+  <ul class="collapse">
+  <li><a href="#練習問題" id="toc-練習問題" class="nav-link" data-scroll-target="#練習問題">練習問題</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-da" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">判別分析</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-da-introduction" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="sec-da-introduction"><span class="header-section-number">4.1</span> 目的と考え方</h2>
+<section id="sec-da-aim" class="level3" data-number="4.1.1">
+<h3 data-number="4.1.1" class="anchored" data-anchor-id="sec-da-aim"><span class="header-section-number">4.1.1</span> 目的</h3>
+<p><strong>判別分析</strong> (discriminant analysis)は，多次元の特徴量に与えられた<strong>クラスラベル</strong>(または<strong>カテゴリ</strong> ; class label, category)を予測するための関係式を構成する方法である．以下では特徴量を表す確率変数を<span class="math inline">\(X\)</span>，クラスを表す確率変数を<span class="math inline">\(C\)</span>とする．特徴量<span class="math inline">\(X\)</span>としては<span class="math inline">\(p\)</span>次元の実数値を考える．2値判別の場合はクラス<span class="math inline">\(C\)</span>として2つのラベル(<span class="math inline">\(1/0\)</span>，<span class="math inline">\(+1/-1\)</span>，a/b，<span class="math inline">\(\circ\)</span>/<span class="math inline">\(\times\)</span>など)を考える．一方，多値判別の場合は多数のラベルを対象とした分類を考える．具体的には，特徴量を入力，クラスを出力とする判別関数を構成し，特徴量の値から新しいデータがどのクラスに属するかを推測することになる．判別関数を構成する考え方としては，確率分布に基づいて構成する方法と，確率分布を陽に考えず誤判別率などの評価関数を決めて最適化問題として解く方法があるが，本稿では前者を扱うことにする．</p>
+<div id="exm-da-1" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 4.1</strong></span> 年齢ごと(15,20,25,30歳)の身長・体重から，50歳のときに心臓病の有無(<span class="math inline">\(\circ\)</span>=“心臓病がない”，<span class="math inline">\(\times\)</span>=“心臓病がある”) を調べたとする．既知のデータを使って判別関数<span class="math display">\[\begin{equation*}
+\text{(心臓病の有無)}=f(\text{年齢ごとの身長・体重})
+\end{equation*}\]</span>を作ることによって，新規のデータに対して心臓病の有無を予測することを考える．</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 10%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>15歳</th>
+<th></th>
+<th>20歳</th>
+<th></th>
+<th>25歳</th>
+<th></th>
+<th>30歳</th>
+<th></th>
+<th>50歳</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td>身長</td>
+<td>体重</td>
+<td>身長</td>
+<td>体重</td>
+<td>身長</td>
+<td>体重</td>
+<td>身長</td>
+<td>体重</td>
+<td>心臓病</td>
+</tr>
+<tr class="even">
+<td></td>
+<td>[cm]</td>
+<td>[kg]</td>
+<td>[cm]</td>
+<td>[kg]</td>
+<td>[cm]</td>
+<td>[kg]</td>
+<td>[cm]</td>
+<td>[kg]</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>A</td>
+<td>150</td>
+<td>41</td>
+<td>170</td>
+<td>65</td>
+<td>170</td>
+<td>67</td>
+<td>170</td>
+<td>72</td>
+<td><span class="math inline">\(\circ\)</span></td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>165</td>
+<td>50</td>
+<td>166</td>
+<td>55</td>
+<td>166</td>
+<td>55</td>
+<td>166</td>
+<td>55</td>
+<td><span class="math inline">\(\times\)</span></td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td><span class="math inline">\(\cdots\)</span></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(\cdots\)</span></td>
+<td><span class="math inline">\(\times\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\vdots\)</span></td>
+<td><span class="math inline">\(\vdots\)</span></td>
+<td><span class="math inline">\(\vdots\)</span></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(\vdots\)</span></td>
+</tr>
+<tr class="odd">
+<td>Z</td>
+<td>160</td>
+<td>50</td>
+<td>163</td>
+<td>60</td>
+<td>170</td>
+<td>60</td>
+<td>170</td>
+<td>64</td>
+<td>?</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="sec-da-data" class="level3" data-number="4.1.2">
+<h3 data-number="4.1.2" class="anchored" data-anchor-id="sec-da-data"><span class="header-section-number">4.1.2</span> 観測データ</h3>
+<p>取り扱うデータは特徴量とクラスラベルの<span class="math inline">\(n\)</span>組で，<span class="math inline">\(i\)</span>番目のデータを <span class="math inline">\((\boldsymbol{x}_i,c_i)\)</span> で表すことにする．</p>
+<ul>
+<li><strong>特徴量:</strong>一般に幾つあってもよい．以下では<span class="math inline">\(p\)</span>次元とし，<span class="math inline">\(\boldsymbol{x}_i=(x_{i1},x_{i2},\dotsc,x_{ip})^\mathsf{T}\)</span>で表す．</li>
+<li><strong>クラスラベル:</strong>データが属するクラスを表す．最も基本的(単純)な場合は2つのクラスを考える(2値判別問題)．2値から多値への拡張の方法はいろいろあるが，講義では2値の場合のみを扱う．</li>
+</ul>
+</section>
+<section id="sec-da-model" class="level3" data-number="4.1.3">
+<h3 data-number="4.1.3" class="anchored" data-anchor-id="sec-da-model"><span class="header-section-number">4.1.3</span> 確率モデル</h3>
+<p>クラスによらず特徴量の分布が同じ場合には，特徴量からクラスを見分けることはできないので，ここでは各クラス毎に，特徴量が異なる分布に従っていることを仮定する．分布としては様々なものが考えられるが，後に述べる線形判別関数と2次判別関数の構成を考える際には特徴量の分布として多次元正規分布を仮定した計算を行う．</p>
+<p>判別の手続きの中では以下の2つの条件付確率を考える必要がある．</p>
+<ul>
+<li>データから各クラスに属する特徴量の確率モデルを推定する．<span class="math display">\[\begin{equation*}
+\text{(クラスで条件付けた特徴量の分布)}
+=P(X=\boldsymbol{x}|C=c)
+\end{equation*}\]</span></li>
+<li>特徴量の値からどのクラスである確率が大きいかを考える．<span class="math display">\[\begin{equation*}
+\text{(特徴量で条件付けたクラスの分布)}
+=P(C=c|X=\boldsymbol{x})
+\end{equation*}\]</span></li>
+</ul>
+<p>特徴量の条件付確率<span class="math inline">\(P(X=\boldsymbol{x}|C=c)\)</span>からクラスの条件付確率<span class="math inline">\(P(C=c|X=\boldsymbol{x})\)</span>を求めるためには，次節に詳しく述べるようにBayesの定理(公式)を用いる．</p>
+</section>
+<section id="sec-da-posterior" class="level3" data-number="4.1.4">
+<h3 data-number="4.1.4" class="anchored" data-anchor-id="sec-da-posterior"><span class="header-section-number">4.1.4</span> 事後確率</h3>
+<p>特徴量が与えられたときに計算されるクラスの条件付確率を<strong>事後確率</strong> (posterior probability)と呼ぶ．</p>
+<p>例として以下の単純な場合を考えてみよう．</p>
+<div id="exm-da-2" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 4.2</strong></span> まず，心臓病になる人の比率を</p>
+<blockquote class="blockquote">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>50歳のときに心臓が良い人</th>
+<th>50%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>悪い人</td>
+<td>50%</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<p>と仮定する．これは確率分布として<span class="math display">\[\begin{equation*}
+P(C=\text{$\circ$})=\frac{1}{2},\qquad
+P(C=\text{$\times$})=\frac{1}{2}
+\end{equation*}\]</span>と表される．</p>
+<p>それぞれのクラスに属するデータから特徴量の条件付確率<span class="math inline">\(P(X|C)\)</span>を推定する．<span class="math display">\[\begin{align*}
+&amp;\text{心臓が良い人のデータ: }\boldsymbol{x}_1,\dots,\boldsymbol{x}_m
+&amp;&amp;\Rightarrow&amp; P(X|C=\text{$\circ$})\\
+&amp;\text{心臓が悪い人のデータ: }\boldsymbol{x}'_1,\dots,\boldsymbol{x}'_n
+&amp;&amp;\Rightarrow&amp; P(X|C=\text{$\times$})
+\end{align*}\]</span></p>
+</div>
+<p>判別分析においては，クラスの周辺確率(特徴量とクラスの同時確率から特徴量を積分消去して周辺化した確率)を<strong>事前確率</strong> (prior probability)と呼ぶ．これは特徴量が与えられる前に予測できるクラスの確率である．クラスで条件付けた特徴量の条件付確率<span class="math inline">\(P(X|C)\)</span>から事後確率<span class="math inline">\(P(C|X)\)</span>を求めるには以下のよう<strong>Bayesの定理</strong> (Bayes’ theorem)を用いればよい．</p>
+<p>特徴量<span class="math inline">\(X\)</span>とクラス<span class="math inline">\(C\)</span>の同時分布は，クラスの周辺分布(事前確率)とクラスで条件付けた特徴量の分布の積で<span class="math display">\[\begin{equation*}
+P(X,C)=P(C)P(X|C)
+\end{equation*}\]</span>と表される．これを用いると，特徴量<span class="math inline">\(X\)</span>が与えられたときのクラス<span class="math inline">\(C\)</span>の確率である事後確率<span class="math inline">\(P(C|X)\)</span>はBayesの定理により<span class="math display">\[\begin{equation*}
+P(C|X)
+=\frac{P(X,C)}{P(X)}
+=\frac{P(X,C)}{\sum_{C}P(X,C)}
+=\frac{P(C)P(X|C)}{\sum_{C}P(C)P(X|C)}
+\end{equation*}\]</span>で計算される．判別は2つの事後確率の大きさを比べて行えばよい．</p>
+<div id="exm-da-3" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 4.3</strong></span> 2値判別の問題では2つの事後確率<span class="math display">\[\begin{align*}
+&amp;P(C=\text{$\circ$}|X=\boldsymbol{x})\\
+&amp;P(C=\text{$\times$}|X=\boldsymbol{x})
+\end{align*}\]</span>をそれぞれ直接計算する必要はなく，その大小関係を知るには比のみを計算すればよい．例えば上記の例では事前確率が各クラス<span class="math inline">\(1/2\)</span>であることを用いれば<span class="math display">\[\begin{align*}
+\frac{P(C=\text{$\circ$}|X=\boldsymbol{x})}{P(C=\text{$\times$}|X=\boldsymbol{x})}
+&amp;=
+\frac{P(C=\text{$\circ$})P(X=\boldsymbol{x}|C=\text{$\circ$})}
+{P(C=\text{$\times$})P(X=\boldsymbol{x}|C=\text{$\times$})}\\
+&amp;=\frac{P(X=\boldsymbol{x}|C=\text{$\circ$})}{P(X=\boldsymbol{x}|C=\text{$\times$})}
+\gtrless 1,\qquad
+\begin{cases}
+&gt;1,&amp; C=\text{$\circ$}\\
+&lt;1,&amp; C=\text{$\times$}
+\end{cases}
+\end{align*}\]</span>のように，条件付確率の比と1の大小関係で判別すれば良い．</p>
+</div>
+<p>より一般には<span class="math inline">\(P(C=\circ)\not=P(C=\times)\;(\not=\frac{1}{2})\)</span> (<span class="math inline">\(\circ\)</span>と<span class="math inline">\(\times\)</span>の出現確率が50%-50%でない)となるが，この場合には右辺の基準1を事前確率の比(分子分母が逆となるので注意)で置き換えれば良い．すなわち<span class="math display">\[\begin{equation*}
+\frac{P(C=\text{$\circ$})P(X=\boldsymbol{x}|C=\text{$\circ$})}
+{P(C=\text{$\times$})P(X=\boldsymbol{x}|C=\text{$\times$})}
+\gtrless 1
+\end{equation*}\]</span>あるいは事前分布を移項して<span class="math display">\[\begin{equation*}
+\frac{P(X=\boldsymbol{x}|C=\text{$\circ$})}
+{P(X=\boldsymbol{x}|C=\text{$\times$})}
+\gtrless\frac{P(C=\text{$\times$})}{P(C=\text{$\circ$})}, \qquad
+\begin{cases}
+&gt;,&amp; C=\text{$\circ$}\\
+&lt;,&amp; C=\text{$\times$}
+\end{cases}
+\end{equation*}\]</span>とすればよい．例えば<span class="math inline">\(P(C=\times)=\frac{2}{3}\)</span>の場合右辺の比の値は<span class="math inline">\(2\)</span>となる．このルールで<span class="math inline">\(\circ\)</span>と判定されるのは，<span class="math inline">\(\circ\)</span>で条件付けた確率が<span class="math inline">\(\times\)</span>より2倍以上大きい場合だけなので，<span class="math inline">\(\circ\)</span>と判定され難くなることがわかる．</p>
+</section>
+</section>
+<section id="sec-da-method" class="level2 page-columns page-full" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="sec-da-method"><span class="header-section-number">4.2</span> 計算法</h2>
+<p>以下では，線形判別および2次判別の考え方を扱う．まずは特徴量<span class="math inline">\(X\)</span>が1次元で，各クラスで条件付けた分布が正規分布となる場合を想定し，具体的な判別ルールを構成する．その後，多次元の場合を考えることにする．</p>
+<section id="sec-da-one-equal" class="level3" data-number="4.2.1">
+<h3 data-number="4.2.1" class="anchored" data-anchor-id="sec-da-one-equal"><span class="header-section-number">4.2.1</span> 等しい分散を持つ1次元正規分布の場合</h3>
+<p>特徴量<span class="math inline">\(X\)</span>が1次元正規分布に従っているとする．1次元の特徴量の例としては，例えば前節の例のデータのうち30歳のときの身長と体重に着目してBMI (Body Mass Index)を計算し，これを特徴量<span class="math inline">\(X\)</span>として心臓病の有無の判別するといった場合を考えることができる．さらにこの1次元の特徴量が正規分布に従っていると仮定できる場合には，判別ルールは以下のように具体的に書き下すことができる．</p>
+<p>2つのクラス(<span class="math inline">\(0/1\)</span>, <span class="math inline">\(+1/\!-\!1\)</span>, <span class="math inline">\(c_{1}/c_{2}\)</span>等何でもよいが，ここでは視覚的に区別しやすい<span class="math inline">\(\circ\)</span>/<span class="math inline">\(\times\)</span>で表す) で条件付けたそれぞれの特徴量が，分散は同じであるが平均が異なる正規分布(密度関数) <span class="math display">\[\begin{align*}
+P(X=x|C=\text{$\circ$})
+&amp;=\frac{1}{\sqrt{2\pi\sigma^{2}}}
+\exp\left(-\frac{(x-\mu_1)^{2}}{2\sigma^{2}}\right)\\
+P(X=x|C=\text{$\times$})
+&amp;=\frac{1}{\sqrt{2\pi\sigma^{2}}}
+\exp\left(-\frac{(x-\mu_2)^{2}}{2\sigma^{2}}\right)
+\end{align*}\]</span> に従っているとする．事前確率が<span class="math inline">\(P(C=\circ)=P(C=\times)\)</span>となる場合には，特徴量<span class="math inline">\(X=x\)</span>に対する事後確率の比は特徴量の条件付確率の比<span class="math inline">\(R(x)\)</span><span class="math display">\[\begin{align*}
+R(x)
+&amp;=\frac{P(X=x|C=\text{$\circ$})}{P(X=x|C=\text{$\times$})}
+\\
+&amp;=\exp\left(-\frac{1}{2\sigma^{2}}
+\left\{(x-\mu_1)^{2}-(x-\mu_2)^{2}\right\}\right)
+\\
+&amp;=\exp\left(\frac{1}{2\sigma^{2}}
+\left\{2x(\mu_1-\mu_2)-(\mu_1^{2}-\mu_2^{2})\right\}
+\right)
+\end{align*}\]</span>となるので，<span class="math inline">\(R(x)\)</span>が1より大きいか小さいか調べることによって判別を行うことができる．ここでさらに<span class="math inline">\(F(x)=\log R(x)\)</span>とすると<span class="math display">\[\begin{equation*}
+R(x)
+\begin{cases}
+&gt;1,&amp;C=\text{$\circ$}\\
+&lt;1,&amp;C=\text{$\times$}
+\end{cases}
+\quad\Leftrightarrow\quad
+F(x)
+\begin{cases}
+&gt;0,&amp;C=\text{$\circ$}\\
+&lt;0,&amp;C=\text{$\times$}
+\end{cases}
+\end{equation*}\]</span>となるので，<span class="math inline">\(F(x)\)</span>の正負で判別を行うことができる．このとき<span class="math display">\[\begin{align*}
+F(x)&amp;=
+\frac{1}{2\sigma^{2}}
+\left\{2x(\mu_{1}-\mu_{2})
+-(\mu_{1}^{2}-\mu_{2}^{2})\right\}
+\\
+&amp;=\frac{\mu_{1}-\mu_{2}}{\sigma^{2}}
+\left(x-\frac{\mu_{1}+\mu_{2}}{2}\right)
+\end{align*}\]</span>であるから，<span class="math inline">\(\mu_{1}-\mu_{2}&gt;0\)</span>のときには<span class="math display">\[\begin{equation*}
+\tilde{F}(x)=x-\frac{\mu_{1}+\mu_{2}}{2}\gtrless 0,
+\qquad
+\begin{cases}
+&gt;0,&amp;C=\text{$\circ$}\\
+&lt;0,&amp;C=\text{$\times$}
+\end{cases}
+\end{equation*}\]</span><span class="math inline">\(\mu_{1}-\mu_{2}&lt;0\)</span>のときには<span class="math display">\[\begin{equation*}
+\tilde{F}(x)=x-\frac{\mu_{1}+\mu_{2}}{2}\lessgtr 0,
+\qquad
+\begin{cases}
+&lt;0,&amp;C=\text{$\circ$}\\
+&gt;0,&amp;C=\text{$\times$}
+\end{cases}
+\end{equation*}\]</span>によって判定すればよいことがわかる．</p>
+<p>この判別ルールは<span class="math inline">\(x\)</span>に関する1次(線形)式で表されるので<strong>線形判別分析</strong> (linear discriminant analysis)と呼ばれ，関数<span class="math inline">\(F(x)\)</span>あるいは<span class="math inline">\(\tilde{F}(x)\)</span>を<strong>線形判別関数</strong> (linear discriminant function)という．</p>
+<p>一方<span class="math inline">\(P(C=\circ)\not=P(C=\times)\)</span>の場合には<span class="math display">\[\begin{equation*}
+\frac{P(C=\text{$\circ$})}{P(C=\text{$\times$})}R(x)\gtrless 1
+\quad\Leftrightarrow\quad
+F(x)\gtrless
+\log\frac{P(C=\text{$\times$})}{P(C=\text{$\circ$})}
+=-\log\frac{P(C=\text{$\circ$})}{P(C=\text{$\times$})}
+\end{equation*}\]</span>となるので，<span class="math display">\[\begin{equation*}
+\log\frac{P(C=\text{$\circ$})}{P(C=\text{$\times$})}
+=\gamma
+\end{equation*}\]</span>とおいて<span class="math display">\[\begin{equation*}
+F(x)
+=
+\frac{\mu_{1}-\mu_{2}}{\sigma^{2}}
+\left(x-\frac{\mu_{1}+\mu_{2}}{2}\right)
++\gamma
+\end{equation*}\]</span>あるいは<span class="math display">\[\begin{equation*}
+\tilde{F}(x)
+=x-\frac{\mu_{1}+\mu_{2}}{2}
++\frac{\sigma^{2}}{\mu_{1}-\mu_{2}}\gamma
+\end{equation*}\]</span>を判別関数として判定すればよい．右辺の<span class="math inline">\(\gamma\)</span>を含んだ項は，<span class="math inline">\(\circ\)</span>と<span class="math inline">\(\times\)</span>の出現頻度の偏りに応じて<span class="math inline">\(\circ\)</span>が多ければ<span class="math inline">\(\circ\)</span>と判定しやすく，<span class="math inline">\(\times\)</span>が多ければ<span class="math inline">\(\times\)</span>と判定しやすくなるようなバイアスとして働く．</p>
+</section>
+<section id="sec-da-one-diff" class="level3" data-number="4.2.2">
+<h3 data-number="4.2.2" class="anchored" data-anchor-id="sec-da-one-diff"><span class="header-section-number">4.2.2</span> 異なる分散を持つ1次元正規分布の場合</h3>
+<p>2つのクラスが平均・分散ともに異なる正規分布<span class="math display">\[\begin{align*}
+P(X=x|C=\text{$\circ$})
+&amp;=\frac{1}{\sqrt{2\pi\sigma_{1}^{2}}}
+\exp\left(-\frac{(x-\mu_1)^{2}}{2\sigma_{1}^{2}}\right)\\
+P(X=x|C=\text{$\times$})
+&amp;=\frac{1}{\sqrt{2\pi\sigma_{2}^{2}}}
+\exp\left(-\frac{(x-\mu_2)^{2}}{2\sigma_{2}^{2}}\right)
+\end{align*}\]</span>に従う場合にも同様に計算できる．<span class="math inline">\(P(C=\circ)=P(C=\times)\)</span>のとき条件付確率の比<span class="math inline">\(R(x)\)</span>は<span class="math display">\[\begin{align*}
+R(x)
+&amp;=\frac{\sigma_{2}}{\sigma_{1}}
+\exp\left(-\frac{(x-\mu_{1})^{2}}{2\sigma_{1}^{2}}
++\frac{(x-\mu_{2})^{2}}{2\sigma_{2}^{2}}\right)\\
+&amp;=\frac{\sigma_{2}}{\sigma_{1}}
+\exp\left(
+-\frac{1}{2}
+\left(\frac{x-\mu_{1}}{\sigma_{1}}
++\frac{x-\mu_{2}}{\sigma_{2}}\right)
+\left(\frac{x-\mu_{1}}{\sigma_{1}}
+-\frac{x-\mu_{2}}{\sigma_{2}}\right)
+\right)
+\end{align*}\]</span>となる．判別関数はこれの対数を取ることにより得られ<span class="math display">\[\begin{align*}
+F(x)&amp;=\log R(x)\\
+&amp;=\log\frac{\sigma_{2}}{\sigma_{1}}
+-\frac{1}{2}\left\{\frac{(x-\mu_{1})^{2}}{\sigma_{1}^{2}}
+-\frac{(x-\mu_{2})^{2}}{\sigma_{2}^{2}}\right\}
+\end{align*}\]</span>となるので，<span class="math inline">\(x\)</span>に関する2次式となる．これを<strong>2次判別関数</strong> (quadratic discriminant function)と呼ぶ．なお事前分布に偏りがある場合は線形判別と同様にバイアス<span class="math inline">\(\gamma\)</span>を加えればよい．</p>
+</section>
+<section id="sec-da-multi-equal" class="level3 page-columns page-full" data-number="4.2.3">
+<h3 data-number="4.2.3" class="anchored" data-anchor-id="sec-da-multi-equal"><span class="header-section-number">4.2.3</span> 等しい分散を持つ多次元正規分布の場合</h3>
+<p><span class="math inline">\(X\)</span>が<span class="math inline">\(p\)</span>次元の変量の場合には多次元の分布を考える必要がある．多次元正規分布の密度関数は<span class="math display">\[\begin{equation*}
+p(\boldsymbol{x})
+=\frac{1}{\sqrt{(2\pi)^{p}\det\Sigma}}
+\exp\left(-\frac{1}{2}
+(\boldsymbol{x}-\boldsymbol{\mu})^\mathsf{T}\Sigma^{-1}(\boldsymbol{x}-\boldsymbol{\mu})\right)
+\end{equation*}\]</span>と書くことができる．ただし<span class="math inline">\(\Sigma\)</span>は<span class="math inline">\(X\)</span>の分散共分散行列で<span class="math inline">\(p\times p\)</span>の対称行列である．</p>
+<p>ここで，クラス<span class="math inline">\(C=\circ\)</span>および<span class="math inline">\(C=\times\)</span>で条件付けた特徴量<span class="math inline">\(X\)</span>の分布が，ともに分散<span class="math inline">\(\Sigma\)</span>で，平均がそれぞれ<span class="math inline">\(\boldsymbol{\mu}_{1}\)</span>, <span class="math inline">\(\boldsymbol{\mu}_{2}\)</span>の多次元正規分布に従っているとする．計算はやや繁雑になるが，前節と同様にして判別関数は<span class="math display">\[\begin{equation*}
+F(\boldsymbol{x})=\boldsymbol{a}^\mathsf{T}\boldsymbol{x}+b
+\end{equation*}\]</span>という形になることがわかる．ここで<span class="math inline">\(\boldsymbol{a}\)</span>は共通の分散共分散行列<span class="math inline">\(\Sigma\)</span>と各クラスの平均ベクトル<span class="math inline">\(\boldsymbol{\mu}_{1},\boldsymbol{\mu}_{2}\)</span>で決まるベクトルであり，<span class="math inline">\(b\)</span>は分散行列，平均値，および事前確率で決まるスカラーである．<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;練習問題 (1)</p></div></div></section>
+<section id="sec-da-multi-diff" class="level3 page-columns page-full" data-number="4.2.4">
+<h3 data-number="4.2.4" class="anchored" data-anchor-id="sec-da-multi-diff"><span class="header-section-number">4.2.4</span> 異なる分散を持つ多次元正規分布の場合</h3>
+<p>クラス<span class="math inline">\(C=\circ\)</span>および<span class="math inline">\(C=\times\)</span>で条件付けた特徴量<span class="math inline">\(X\)</span>の分布がそれぞれ平均<span class="math inline">\(\boldsymbol{\mu}_{1}\)</span>, <span class="math inline">\(\boldsymbol{\mu}_{2}\)</span>，分散<span class="math inline">\(\Sigma_{1}\)</span>, <span class="math inline">\(\Sigma_{2}\)</span>の多次元正規分布に従っているとする．判別関数は<span class="math display">\[\begin{equation*}
+F(\boldsymbol{x})=\text{($\boldsymbol{x}$の2次形式)}+\text{(定数)}
+\end{equation*}\]</span>という形になる．<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn2"><p><sup>2</sup>&nbsp;練習問題 (2)</p></div></div></section>
+</section>
+<section id="sec-da-eval" class="level2 page-columns page-full" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="sec-da-eval"><span class="header-section-number">4.3</span> 分析の評価</h2>
+<section id="sec-da-error-rate" class="level3 page-columns page-full" data-number="4.3.1">
+<h3 data-number="4.3.1" class="anchored" data-anchor-id="sec-da-error-rate"><span class="header-section-number">4.3.1</span> 誤り率</h3>
+<p>判別の良さを測る最も単純な基準は<strong>誤り率</strong> (error rate)で，<span class="math display">\[\begin{equation*}
+\text{(誤り率)}
+=\frac{\text{(誤って判別されたデータ数)}}
+{\text{(全データ数)}}
+\end{equation*}\]</span>で定義される．</p>
+<p>2値判別問題の場合，誤り率はその誤り方によって更に詳細に分けて考えることができる．判別したいラベル(例えば「病気であること」)を陽性(positive)とし，以下の4つを考える．</p>
+<ul>
+<li>正しく陽性と判定: <strong>真陽性</strong> (true positive; TP) </li>
+<li>誤って陽性と判定: <strong>偽陽性</strong> (false positive; FP) (第I種過誤) </li>
+<li>誤って陰性と判定: <strong>偽陰性</strong> (false negative; FN) (第II種過誤) </li>
+<li>正しく陰性と判定: <strong>真陰性</strong> (true negative; TN) </li>
+</ul>
+<p>偽陽性および偽陰性は検定で広く用いられる第I種過誤と第II種過誤に相当する．また，判別分析の結果を評価するに，上記の分類でデータ数を以下のように並べた正誤表</p>
+<div class="text-center" style="text-align: center;">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th></th>
+<th>真値</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td></td>
+<td>陽性</td>
+<td>陰性</td>
+</tr>
+<tr class="even">
+<td>予測値</td>
+<td>陽性</td>
+<td>真陽性(true positive)</td>
+<td>偽陽性(false positive)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>陰性</td>
+<td>偽陰性(false negative)</td>
+<td>真陰性(true negative)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>が用いられる．パターン認識や機械学習の分野では，これの転置にあたる表</p>
+<div class="text-center" style="text-align: center;">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th></th>
+<th>予測値</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td></td>
+<td>陽性</td>
+<td>陰性</td>
+</tr>
+<tr class="even">
+<td>真値</td>
+<td>陽性</td>
+<td>真陽性(true positive)</td>
+<td>偽陰性(false negative)</td>
+</tr>
+<tr class="odd">
+<td></td>
+<td>陰性</td>
+<td>偽陽性(false positive)</td>
+<td>真陰性(true negative)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>が用いられることが多く，これを<strong>混同行列</strong> (confusion matrix)または<strong>誤差行列</strong> (error matrix)という．</p>
+<p>これらの数を元に判別の評価基準はいろいろ定義されているが，基本的な量としては以下のものが良く用いられる．<span class="math display">\[\begin{align*}
+\text{(真陽性率)}
+&amp;=\frac{TP}{TP+FN} &amp;&amp;\text{(true positive rate)}\\
+\text{(真陰性率)}
+&amp;=\frac{TN}{FP+TN} &amp;&amp;\text{(true negative rate)}\\
+\text{(適合率)}
+&amp;=\frac{TP}{TP+FP} &amp;&amp;\text{(precision)}\\
+\text{(正答率)}
+&amp;=\frac{TP+TN}{TP+FP+TN+FN} &amp;&amp;\text{(accuracy)}
+\end{align*}\]</span>なお真陽性率は<strong>感度</strong> (sensitivity) あるいは<strong>再現率</strong> (recall)，真陰性率は<strong>特異度</strong> (specificity)，正答率は<strong>精度</strong>とも呼ばれ，分野によって名称が異なる場合があるので注意すること．また最近では再現率(真陽性率)と適合率の調和平均を用いた<strong>F-値</strong> (F-measure, F-score) <span class="math display">\[\begin{align*}
+F_{1}&amp;=\frac{2}{{1}/{\text{(再現率)}}+{1}/{\text{(適合率)}}}
+=\frac{2TP}{2TP+FP+FN}
+&amp;&amp;\text{(調和平均)}\\
+F_{\beta}&amp;=\frac{\beta^{2}+1}{{\beta^{2}}/{\text{(真陽性率)}}+{1}/{\text{(適合率)}}}
+&amp;&amp;\text{(重み付き調和平均)}
+\end{align*}\]</span> や，<strong>Matthews correlation coefficient</strong> (MCC) <span class="math display">\[\begin{equation*}
+MCC=
+\frac{TP\times TN-FP\times FN}{\sqrt{(TP+FP)(TP+FN)(TN+FP)(TN+FN)}}
+\end{equation*}\]</span> も用いられる．<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn3"><p><sup>3</sup>&nbsp;練習問題 (3)</p></div></div></section>
+<section id="sec-da-errors" class="level3" data-number="4.3.2">
+<h3 data-number="4.3.2" class="anchored" data-anchor-id="sec-da-errors"><span class="header-section-number">4.3.2</span> 訓練誤差と予測誤差</h3>
+<p>判別関数は通常有限個の既知のデータを用いて構成するが，この既知のデータに対する誤り率を<strong>訓練誤差</strong> (training error)，未知のデータを用いて求めた誤り率を<strong>予測誤差</strong>または<strong>汎化誤差</strong> (predictive error, generalization error)と呼んで区別することがある．</p>
+<p>判別関数を構成するために用いた有限個のデータによって計算された訓練誤差は真の誤り率より良くなることが多い．これは，特定の既知データの判別に特化している可能性があるためであり，これを<strong>過適応</strong> (over-fitting)あるいは<strong>過学習</strong> (over-training)と言う．実際のデータ解析においては未知データに対する判別性能が重要であるから，予測誤差を用いて評価すべきである．</p>
+<p>一般に予測誤差を評価するためには，判別関数を構成するための<strong>訓練データ</strong> (training data)とは別に，予測精度を評価するための<strong>試験データ</strong> (test data)が必要となる．このため，収集したデータを判別関数の推定と精度評価のための訓練データと試験データに分割して用いることがある．しかしながら，取得できるデータ数に限りがある場合は，データの分割の仕方に依存して予測誤差の評価が大きく変わってしまうことがある．こうしたデータ分割の偏りによる精度評価の偏りを避ける方法として<strong>交叉検証法</strong> (交差と書くこともある; cross-validation; CV)がある．交叉検証法ではまず<span class="math inline">\(n\)</span>個のデータを<span class="math inline">\(k\)</span>ブロックにランダムに分割する．第<span class="math inline">\(i\)</span>ブロックを除いた<span class="math inline">\(k-1\)</span>ブロックのデータで判別関数を推定し，除いておいた第<span class="math inline">\(i\)</span>ブロックのデータで予測誤差を評価する．これを<span class="math inline">\(i=1,\dotsc,k\)</span>で繰り返し，<span class="math inline">\(k\)</span>個の予測誤差を得た上で，その平均や分散などの集約統計量を用いて予測誤差を評価する．推定からは除き，予測誤差の評価に用いるデータを<strong>検証データ</strong> (validation data)と呼び，<span class="math inline">\(k\)</span>分割するこの方法を<strong><span class="math inline">\(k\)</span>-重交叉検証法</strong> (<span class="math inline">\(k\)</span>-fold cross-validation; <span class="math inline">\(k\)</span>-vold CV)と言う．この特殊な形として<span class="math inline">\(k=n\)</span>としたものがあり，これを<strong>leave-one-out法</strong> (leave-one-out cross-validation; LOO-CV)と言う．</p>
+</section>
+<section id="sec-da-roc" class="level3" data-number="4.3.3">
+<h3 data-number="4.3.3" class="anchored" data-anchor-id="sec-da-roc"><span class="header-section-number">4.3.3</span> ROC曲線</h3>
+<p>判別問題では事前確率に大きな偏りを持つものを扱う場合が多く，この場合単純な誤り率だけでは評価が不十分なことがある．例えばある心臓病の発生確率が0.1%だとしよう．どんなデータに対しても「心臓病でない」と判定すればこの判別の誤り率は0.001(0.1%)ということになる．さらにこうした問題では，心臓病である人を心臓病でないと誤ることによる損失は，心臓病でない人を心臓病であると誤ることによる損失に比べて著しく大きく，両者を同列で比較することは好ましくない．事前確率の偏りは，理論的にはその比率によって補正されているが，これは誤りの損失までも考慮したものになっていない．</p>
+<p>こうした問題における判別ルールの良さ，あるいは判別の難しさを測る基準の一つとして<strong>受信者動作特性曲線</strong>(receiver operating characteristic curve; ROC curve)がある．線形判別，2次判別をはじめとして，2値判別ルールは<span class="math display">\[\begin{equation*}
+F(x)-c
+\begin{cases}
+&gt;0,&amp;C=\text{$\circ$}\\
+&lt;0,&amp;C=\text{$\times$}
+\end{cases}
+\end{equation*}\]</span>と書けるものが多い．一般に<span class="math inline">\(c\)</span>は特徴量の分布の母数や事前分布などから適切なものが与えられるが，<span class="math inline">\(c\)</span>を自由に動かした上で次の二つの量を考える．<span class="math display">\[\begin{align*}
+\mathrm{TPR}(c)&amp;=(C=\text{$\circ$を正しく判別した比率})\\
+\mathrm{FPR}(c)&amp;=(C=\text{$\times$を誤って判別した比率})
+\end{align*}\]</span>ここで<span class="math inline">\(\mathrm{TPR}\)</span>は<strong>真陽性率</strong> (true positive rate)，<span class="math inline">\(\mathrm{FPR}\)</span>は<strong>偽陽性率</strong> (false positive rate)である．また，定義から陽性率も偽陽性率もクラス事前分布によらないことに注意する．可能な範囲で<span class="math inline">\(c\)</span>を動かし，<span class="math inline">\(\mathrm{FPR}(c)\)</span>を<span class="math inline">\(x\)</span>座標，<span class="math inline">\(\mathrm{TPR}(c)\)</span>を<span class="math inline">\(y\)</span>座標として描かれる曲線がROC曲線となる．</p>
+<p>簡単な場合として同じ分散を持つ2つのクラス条件付正規分布を考える．2つの分布が同じ平均を持ち，全く重なっている場合には<span class="math inline">\(c\)</span>によらず<span class="math inline">\(\mathrm{TPR}(c)=\mathrm{FPR}(c)\)</span>となるので，ROC曲線は<span class="math inline">\((0,0)\)</span>と<span class="math inline">\((1,1)\)</span>を結ぶ直線となる．一方2つの平均が大きく隔っている場合には，<span class="math inline">\(\mathrm{TPR}(c)&gt;0\)</span>となる<span class="math inline">\(c\)</span>ではほぼ<span class="math inline">\(\mathrm{FPR}(c)=0\)</span>が成り立ち，逆に<span class="math inline">\(\mathrm{FPR}(c)&gt;0\)</span>となる<span class="math inline">\(c\)</span>では<span class="math inline">\(\mathrm{TPR}(c)=1\)</span>が成り立つので，ROC曲線は<span class="math inline">\((0,0)\)</span>, <span class="math inline">\((0,1)\)</span>, <span class="math inline">\((1,1)\)</span>を順に結んだ折れ線となる．一般にROC曲線は<span class="math inline">\((0,0)\)</span>と<span class="math inline">\((1,1)\)</span>を結ぶ右肩上りの曲線となるが，この曲線と<span class="math inline">\(x\)</span>軸で囲まれた面積が広いほど良い判別を行うことができると考えられる．この面積のことを<strong>AUC</strong> (area under the ROC curve)という．</p>
+</section>
+</section>
+<section id="sec-case-da" class="level2 page-columns page-full" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="sec-case-da"><span class="header-section-number">4.4</span> 解析の事例</h2>
+<p>Rには判別分析を行うために線形判別のための関数<code>lda()</code>と，2次判別のための関数<code>qda()</code>が用意されている．また，新たなデータのラベルを予測するためには関数<code>predict()</code> (実体は関数<code>predict.lda()</code>と関数<code>predict.qda()</code>の2つ) が用意されている．</p>
+<section id="値線形判別の例" class="level3 page-columns page-full" data-number="4.4.1">
+<h3 data-number="4.4.1" class="anchored" data-anchor-id="値線形判別の例"><span class="header-section-number">4.4.1</span> 2値線形判別の例</h3>
+<p>線形判別分析を行うにはパッケージ<code>MASS</code>に含まれる関数<code>lda()</code>を用いる．基本的な使い方としては，特徴量とクラスラベルを別々に渡して計算する方法と，モデル式とデータフレームを渡して計算する方法がある．</p>
+<p>ここでは乳癌の生検データを集めたデータセット<code>biopsy</code>を用いて2値線形判別を説明する．</p>
+<div id="fig-d-biopsy" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-d-biopsy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p1.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">データの散布図</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p2.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">主成分分析による2次元表示</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p3.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">判別関数の値の分布 (学習データ)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p4.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">AUC (学習データ)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p5.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">判別関数の値の分布 (試験データ)</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p6.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">AUC (試験データ)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-d-biopsy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;4.1: <code>biopsy</code>データの2値線形判別．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>d-biopsy.r</code> (図<a href="#fig-d-biopsy" class="quarto-xref"><span>4.1</span></a> 参照)</p>
+<p>線形判別分析(2値判別)の例</p>
+<p>Biopsy Data on Breast Cancer Patients</p>
+<p>データの読み込み (“MASS::biopsy”を用いる)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(MASS) <span class="co"># パッケージの読み込み (lda/biopsy)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(tidyverse) </span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(ggfortify)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(GGally)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(plotROC)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データの内容を表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">help</span>(biopsy)  <span class="co"># 内容の詳細を表示</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="do">## print(biopsy) # データの表示</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(biopsy)  <span class="co"># 最初の6個を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>       ID V1 V2 V3 V4 V5 V6 V7 V8 V9     class
+1 1000025  5  1  1  1  2  1  3  1  1    benign
+2 1002945  5  4  4  5  7 10  3  2  1    benign
+3 1015425  3  1  1  1  2  2  3  1  1    benign
+4 1016277  6  8  8  1  3  4  3  7  1    benign
+5 1017023  4  1  1  3  2  1  3  1  1    benign
+6 1017122  8 10 10  8  7 10  9  7  1 malignant</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(biopsy)  <span class="co"># 最後の6個を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>        ID V1 V2 V3 V4 V5 V6 V7 V8 V9     class
+694 763235  3  1  1  1  2  1  2  1  2    benign
+695 776715  3  1  1  1  3  2  1  1  1    benign
+696 841769  2  1  1  1  2  1  1  1  1    benign
+697 888820  5 10 10  3  7  3  8 10  2 malignant
+698 897471  4  8  6  4  3  4 10  6  1 malignant
+699 897471  4  8  8  5  4  5 10  4  1 malignant</code></pre>
+<p>データの散布図: 図(a)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(biopsy)[<span class="sc">-</span><span class="dv">1</span>] <span class="co"># NA，および患者のIDを除く</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggpairs</span>(mydata, <span class="at">lower=</span><span class="fu">list</span>(<span class="at">mapping=</span><span class="fu">aes</span>(<span class="at">colour=</span>class)))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>## ggscatmat でも似たことはできるが数値データの散布図のみ</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="do">## ggscatmat(mydata, color="class", alpha=.8) # colour ではない</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>主成分分析による2次元表示: 図(b)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(<span class="fu">prcomp</span>(mydata[<span class="sc">-</span><span class="dv">10</span>]), <span class="at">data=</span>mydata, <span class="at">colour=</span><span class="st">"class"</span>) <span class="sc">+</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="fu">c</span>(.<span class="dv">9</span>,.<span class="dv">9</span>)) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>判別分析 (ランダムに選んだ300個のサンプルで分析)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="do">## set.seed(1234) # 実験の再現性を求める場合</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">nrow</span>(mydata),<span class="dv">300</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>train <span class="ot">&lt;-</span> mydata[idx,] <span class="co"># 学習に用いるデータを選択 </span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">lda</span>(class <span class="sc">~</span> .,<span class="at">data=</span>train) </span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(model) <span class="co"># モデルの概要を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lda(class ~ ., data = train)
+
+Prior probabilities of groups:
+   benign malignant 
+0.6466667 0.3533333 
+
+Group means:
+                V1       V2       V3       V4       V5       V6       V7
+benign    2.938144 1.340206 1.448454 1.355670 2.087629 1.355670 2.159794
+malignant 7.084906 6.575472 6.481132 5.584906 5.122642 7.707547 5.773585
+                V8       V9
+benign    1.247423 1.087629
+malignant 5.783019 2.849057
+
+Coefficients of linear discriminants:
+          LD1
+V1 0.19151383
+V2 0.15320289
+V3 0.09920834
+V4 0.08130145
+V5 0.05708185
+V6 0.26719208
+V7 0.04847164
+V8 0.03192340
+V9 0.04964775</code></pre>
+<p>線形判別関数の値の分布をクラス毎に表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>predict.tr <span class="ot">&lt;-</span> <span class="fu">predict</span>(model) <span class="co"># 学習データの予測</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>res.tr <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x=</span><span class="fu">as.vector</span>(predict.tr<span class="sc">$</span>x), <span class="co"># 学習データの評価用</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">class=</span>train<span class="sc">$</span>class,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                    <span class="at">d=</span><span class="fu">c</span>(<span class="at">benign=</span><span class="dv">0</span>,<span class="at">malignant=</span><span class="dv">1</span>)[train<span class="sc">$</span>class]) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>判別関数の値の分布 (学習データ): 図(c)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(res.tr, <span class="fu">aes</span>(x)) <span class="sc">+</span> <span class="fu">xlim</span>(<span class="sc">-</span><span class="dv">3</span>,<span class="dv">8</span>) <span class="sc">+</span> <span class="co"># 値の範囲を指定</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">fill=</span>class)) <span class="sc">+</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">facet_grid</span>(class <span class="sc">~</span> .) <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"none"</span>) </span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="do">## AUC (学習データ): 図(d)</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>gg <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(res.tr, <span class="fu">aes</span>(<span class="at">m=</span>x, <span class="at">d=</span>d)) <span class="sc">+</span> <span class="fu">geom_roc</span>(<span class="at">colour=</span><span class="st">"red"</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>gg <span class="sc">+</span> <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x=</span>.<span class="dv">9</span>, <span class="at">y=</span>.<span class="dv">1</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>              <span class="at">label=</span><span class="fu">paste</span>(<span class="st">"AUC ="</span>, <span class="fu">round</span>(<span class="fu">calc_auc</span>(gg)<span class="sc">$</span>AUC,<span class="dv">3</span>)))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>上記の結果を用いて残りのサンプルを予測</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> mydata[<span class="sc">-</span>idx,] <span class="co"># 予測対象のデータを選択 </span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>predict.te <span class="ot">&lt;-</span> <span class="fu">predict</span>(model,<span class="at">newdata=</span>test[,<span class="sc">-</span><span class="dv">10</span>])</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>test<span class="sc">$</span>class,<span class="at">est=</span>predict.te<span class="sc">$</span>class) <span class="co"># 判別結果を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>           est
+true        benign malignant
+  benign       247         3
+  malignant     12       121</code></pre>
+<p>線形判別関数の値の分布をクラス毎に表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>res.te <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x=</span><span class="fu">as.vector</span>(predict.te<span class="sc">$</span>x), <span class="co"># 試験データの評価用</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>                    <span class="at">class=</span>test<span class="sc">$</span>class,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">d=</span><span class="fu">c</span>(<span class="at">benign=</span><span class="dv">0</span>,<span class="at">malignant=</span><span class="dv">1</span>)[test<span class="sc">$</span>class]) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>判別関数の値の分布 (試験データ): 図(e)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(res.te, <span class="fu">aes</span>(x)) <span class="sc">+</span> <span class="fu">xlim</span>(<span class="sc">-</span><span class="dv">3</span>,<span class="dv">8</span>) <span class="sc">+</span> <span class="co"># 値の範囲を指定</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">fill=</span>class)) <span class="sc">+</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">facet_grid</span>(class <span class="sc">~</span> .) <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"none"</span>) </span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="do">## AUC (試験データ): 図(f)</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>gg <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(res.te, <span class="fu">aes</span>(<span class="at">m=</span>x, <span class="at">d=</span>d)) <span class="sc">+</span> <span class="fu">geom_roc</span>(<span class="at">colour=</span><span class="st">"red"</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>gg <span class="sc">+</span> <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x=</span>.<span class="dv">9</span>, <span class="at">y=</span>.<span class="dv">1</span>,</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>              <span class="at">label=</span><span class="fu">paste</span>(<span class="st">"AUC ="</span>, <span class="fu">round</span>(<span class="fu">calc_auc</span>(gg)<span class="sc">$</span>AUC,<span class="dv">3</span>)))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="多値判別の例" class="level3 page-columns page-full" data-number="4.4.2">
+<h3 data-number="4.4.2" class="anchored" data-anchor-id="多値判別の例"><span class="header-section-number">4.4.2</span> 多値判別の例</h3>
+<p>以下ではデータセット<code>iris</code>を用いて，多値の判別分析の方法を説明する．</p>
+<div id="fig-d-iris" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-d-iris-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p7.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">データの散布図</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p8.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">3D表示 (Sepal.Widthを除く)</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p9.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">判別得点の散布図</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p10.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">主成分得点の散布図</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p11.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">線形判別の事後確率</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p12.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">2次判別の事後確率</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-d-iris-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;4.2: <code>iris</code>データの多値判別．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>d-iris.r</code> (図<a href="#fig-d-iris" class="quarto-xref"><span>4.2</span></a> 参照)</p>
+<p>多値判別分析の例</p>
+<p>Edgar Anderson’s Iris Data</p>
+<p>パッケージの読み込み (lda/qda)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(MASS)  </span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(tidyverse) </span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(ggfortify)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(GGally)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データの読み込み (“datasets::iris”を用いる)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(iris) <span class="co"># データセットの読み込み</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データの内容を確認</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">help</span>(iris)  <span class="co"># 内容の詳細を表示</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(iris)   <span class="co"># データの構造を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>'data.frame':   150 obs. of  5 variables:
+ $ Sepal.Length: num  5.1 4.9 4.7 4.6 5 5.4 4.6 5 4.4 4.9 ...
+ $ Sepal.Width : num  3.5 3 3.2 3.1 3.6 3.9 3.4 3.4 2.9 3.1 ...
+ $ Petal.Length: num  1.4 1.4 1.3 1.5 1.4 1.7 1.4 1.5 1.4 1.5 ...
+ $ Petal.Width : num  0.2 0.2 0.2 0.2 0.2 0.4 0.3 0.2 0.2 0.1 ...
+ $ Species     : Factor w/ 3 levels "setosa","versicolor",..: 1 1 1 1 1 1 1 1 1 1 ...</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="do">## print(iris) # 全データの表示</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(iris)  <span class="co"># データの最初を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>  Sepal.Length Sepal.Width Petal.Length Petal.Width Species
+1          5.1         3.5          1.4         0.2  setosa
+2          4.9         3.0          1.4         0.2  setosa
+3          4.7         3.2          1.3         0.2  setosa
+4          4.6         3.1          1.5         0.2  setosa
+5          5.0         3.6          1.4         0.2  setosa
+6          5.4         3.9          1.7         0.4  setosa</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(iris)  <span class="co"># データの最後を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>    Sepal.Length Sepal.Width Petal.Length Petal.Width   Species
+145          6.7         3.3          5.7         2.5 virginica
+146          6.7         3.0          5.2         2.3 virginica
+147          6.3         2.5          5.0         1.9 virginica
+148          6.5         3.0          5.2         2.0 virginica
+149          6.2         3.4          5.4         2.3 virginica
+150          5.9         3.0          5.1         1.8 virginica</code></pre>
+<p>データの散布図: 図(a)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggpairs</span>(iris, <span class="at">columns=</span><span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">mapping=</span><span class="fu">aes</span>(<span class="at">colour=</span>Species, <span class="at">alpha=</span>.<span class="dv">5</span>)) <span class="sc">+</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">title=</span><span class="st">"Edgar Anderson's Iris Data"</span>)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="do">## 3D表示 (Sepal.Widthを除く): 図(b)</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="fu">require</span>(lattice)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cloud</span>(Sepal.Length <span class="sc">~</span> Petal.Length <span class="sc">*</span> Petal.Width,</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>      <span class="at">data=</span>iris,　<span class="at">groups=</span>Species, <span class="at">screen=</span><span class="fu">list</span>(<span class="at">z=</span><span class="dv">30</span>, <span class="at">x=</span><span class="sc">-</span><span class="dv">60</span>),</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">main=</span><span class="st">"Edgar Anderson's Iris Data"</span>)</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a><span class="do">## cloud(Sepal.Length ~ Petal.Length * Petal.Width | Species,</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a><span class="do">##       data=iris, screen=list(x=-90, y=70), distance=.4, zoom=.6)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>特徴量とカテゴリによる線形判別関数の構成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">lda</span>(Species <span class="sc">~</span> ., <span class="at">data=</span>iris)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(model) <span class="co"># 結果を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>Call:
+lda(Species ~ ., data = iris)
+
+Prior probabilities of groups:
+    setosa versicolor  virginica 
+ 0.3333333  0.3333333  0.3333333 
+
+Group means:
+           Sepal.Length Sepal.Width Petal.Length Petal.Width
+setosa            5.006       3.428        1.462       0.246
+versicolor        5.936       2.770        4.260       1.326
+virginica         6.588       2.974        5.552       2.026
+
+Coefficients of linear discriminants:
+                    LD1         LD2
+Sepal.Length  0.8293776  0.02410215
+Sepal.Width   1.5344731  2.16452123
+Petal.Length -2.2012117 -0.93192121
+Petal.Width  -2.8104603  2.83918785
+
+Proportion of trace:
+   LD1    LD2 
+0.9912 0.0088 </code></pre>
+<p>判別得点の散布図: 図(c)</p>
+<p>参考<a href="https://www.r-bloggers.com/computing-and-visualizing-lda-in-r/" class="uri">https://www.r-bloggers.com/computing-and-visualizing-lda-in-r/</a></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(iris,</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>                     <span class="at">lda=</span><span class="fu">predict</span>(model, <span class="at">newdata=</span>iris)<span class="sc">$</span>x)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>prop <span class="ot">&lt;-</span> model<span class="sc">$</span>svd<span class="sc">^</span><span class="dv">2</span><span class="sc">/</span><span class="fu">sum</span>(model<span class="sc">$</span>svd<span class="sc">^</span><span class="dv">2</span>) <span class="co"># 判別の寄与率の計算</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mydata) <span class="sc">+</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="fu">aes</span>(lda.LD1,lda.LD2,<span class="at">colour=</span>Species)) <span class="sc">+</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x=</span><span class="fu">paste0</span>(<span class="st">"LD1 ("</span>, <span class="fu">round</span>(prop[<span class="dv">1</span>]<span class="sc">*</span><span class="dv">100</span>,<span class="dv">2</span>),<span class="st">"%)"</span>),</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">y=</span><span class="fu">paste0</span>(<span class="st">"LD1 ("</span>, <span class="fu">round</span>(prop[<span class="dv">2</span>]<span class="sc">*</span><span class="dv">100</span>,<span class="dv">2</span>),<span class="st">"%)"</span>)) <span class="sc">+</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"top"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>主成分得点の散布図: 図(d)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">autoplot</span>(<span class="fu">prcomp</span>(<span class="sc">~</span> . <span class="sc">-</span>Species, <span class="at">data=</span>iris, <span class="at">scale.=</span><span class="cn">TRUE</span>),</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>         <span class="at">data=</span>iris, <span class="at">colour=</span><span class="st">"Species"</span>) <span class="sc">+</span> </span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"top"</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>訓練データと試験データによる線形判別の評価</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="do">## set.seed(1234) # 実験の再現性を求める場合</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">150</span>,<span class="dv">75</span>) <span class="co"># 訓練用データの番号をランダムに選ぶ</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(iris,<span class="fu">table</span>(Species[idx])) <span class="co"># 各種が何個ずつ選ばれたか表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>setosa versicolor  virginica 
+    22         29         24 </code></pre>
+<p>線形判別式の作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>model1 <span class="ot">&lt;-</span> <span class="fu">lda</span>(Species <span class="sc">~</span> ., <span class="at">data=</span>iris, <span class="at">subset=</span>idx,</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">prior=</span><span class="fu">c</span>(<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>,<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>,<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>)) </span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="do">## print(model1) # 結果を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>## データの分布をそのまま使う場合はpriorを指定しない</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="do">## model1 &lt;- lda(Species ~ ., data=iris, subset=idx) </span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="do">## ## モデルの更新を行う場合はupdateを使う (例: Petal.Length を除く)</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="do">## model1 &lt;- update(model1, . ~ . - Petal.Length) </span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>線形判別による予測</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>true <span class="ot">&lt;-</span> iris[<span class="sc">-</span>idx,<span class="dv">5</span>]</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>predict1 <span class="ot">&lt;-</span> <span class="fu">predict</span>(model1, <span class="at">newdata=</span>iris[<span class="sc">-</span>idx,<span class="sc">-</span><span class="dv">5</span>]) </span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(true,<span class="at">predict=</span>predict1<span class="sc">$</span>class)  <span class="co"># 真のクラスラベルと予測結果の比較</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>            predict
+true         setosa versicolor virginica
+  setosa         28          0         0
+  versicolor      0         21         0
+  virginica       0          1        25</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span>(<span class="fu">length</span>(true<span class="sc">!=</span>predict1<span class="sc">$</span>class)<span class="sc">&gt;</span><span class="dv">0</span>) {<span class="co"># 誤ったデータがある場合</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">which</span>(true<span class="sc">!=</span>predict1<span class="sc">$</span>class) <span class="co"># 番号を表示</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>    predict1<span class="sc">$</span>posterior[true<span class="sc">!=</span>predict1<span class="sc">$</span>class,] <span class="co"># 事後確率を表示</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>      setosa   versicolor    virginica 
+1.195732e-22 8.026700e-01 1.973300e-01 </code></pre>
+<p>線形判別の事後確率: 図(e)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cloud</span>(setosa <span class="sc">~</span> versicolor <span class="sc">*</span> virginica, </span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>      <span class="at">data=</span><span class="fu">data.frame</span>(predict1<span class="sc">$</span>posterior),</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">groups=</span>true)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>訓練データと試験データによる2次判別の評価</p>
+<p>2次判別式の作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>model2 <span class="ot">&lt;-</span> <span class="fu">qda</span>(Species <span class="sc">~</span> ., <span class="at">data=</span>iris, <span class="at">subset=</span>idx,</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>               <span class="at">prior=</span><span class="fu">c</span>(<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>,<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>,<span class="dv">1</span><span class="sc">/</span><span class="dv">3</span>)) </span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="do">## print(model2) # 結果を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>2次判別による予測</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>predict2 <span class="ot">&lt;-</span> <span class="fu">predict</span>(model2, <span class="at">newdata=</span>iris[<span class="sc">-</span>idx,<span class="sc">-</span><span class="dv">5</span>]) </span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(true,<span class="at">predict=</span>predict2<span class="sc">$</span>class)  <span class="co"># 真のクラスラベルと予測結果の比較</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>            predict
+true         setosa versicolor virginica
+  setosa         28          0         0
+  versicolor      0         21         0
+  virginica       0          2        24</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span>(<span class="fu">length</span>(true<span class="sc">!=</span>predict2<span class="sc">$</span>class)<span class="sc">&gt;</span><span class="dv">0</span>) {<span class="co"># 誤ったデータがある場合</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">which</span>(true<span class="sc">!=</span>predict2<span class="sc">$</span>class) <span class="co"># 番号を表示</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>    predict2<span class="sc">$</span>posterior[true<span class="sc">!=</span>predict2<span class="sc">$</span>class,] <span class="co"># 事後確率を表示</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>           setosa versicolor virginica
+132 5.671875e-257  0.7863302 0.2136698
+134 7.837035e-142  0.8345640 0.1654360</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="do">## 2次判別の事後確率: 図(f)</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cloud</span>(setosa <span class="sc">~</span> versicolor <span class="sc">*</span> virginica, <span class="co"># 事後確率を図示</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">data=</span><span class="fu">data.frame</span>(predict2<span class="sc">$</span>posterior),</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">groups=</span>true)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="企業年度別利益データによる例" class="level3 page-columns page-full" data-number="4.4.3">
+<h3 data-number="4.4.3" class="anchored" data-anchor-id="企業年度別利益データによる例"><span class="header-section-number">4.4.3</span> 企業年度別利益データによる例</h3>
+<p>以下では，インターネットで公開されている企業別の利益データを収集したものを用いて判別分析を行った例を示す．</p>
+<p>データの内容は以下の通りである．</p>
+<blockquote class="blockquote">
+<pre><code>株度 (kabudo.org) より収集
+
+2007-2012年の各年度における経常利益トップ500社から
+6年間に渡って現れる企業(144社)のみ整理して作成した．
+企業code + 連結/個別で整理して重複したデータがあったもの
+(このサイトの情報の収集ミスかもしれない)は値の低いデータを取り，
+また連結と個別の情報があるものは個別を用いることとした．
+
+company.csv:  CSV形式の元データ
+
+いずれも文字コードはUTF8にそろえてあるので，
+環境によってはShift_JISなどに変換して使用して下さい．
+
+URL: http://kabudo.org/ranking/</code></pre>
+</blockquote>
+<p>( <code>jpcompany.txt</code> , <code>jpcompany.csv</code> )</p>
+<div id="fig-d-jpcompany" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-d-jpcompany-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p13.png" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">データの散布図</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p14.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">判別関数の値の分布</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p15.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">層別の判別関数の値の分布</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p16.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">層別の判別関数の値の分布</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="quarto-layout-row page-full">
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p17.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">層別の判別関数の値の分布</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell page-columns page-full" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full">
+<p><img src="figs/case_da-p18.svg" class="img-fluid figure-img"></p>
+<figcaption class="margin-caption">層別の判別関数の値の分布</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-d-jpcompany-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;4.3: 企業年度別利益率データを用いた利益の増減の判別．
+</figcaption>
+</figure>
+</div>
+<p><strong>Rscript</strong> <code>d-jpcompany.r</code> (図<a href="#fig-d-jpcompany" class="quarto-xref"><span>4.3</span></a> 参照)</p>
+<p>判別分析の例</p>
+<p>企業別の利益データ (2007-2012年度)</p>
+<p>データの読み込み (“jpcompany.csv”を用いる)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="at">file=</span><span class="st">"data/jpcompany.csv"</span>,<span class="at">row.names=</span><span class="dv">1</span>) <span class="co"># データの読み込み</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="fu">scan</span>(<span class="at">file=</span><span class="st">"data/jpcompany.txt"</span>,<span class="at">what=</span><span class="fu">character</span>(),<span class="at">sep=</span><span class="st">";"</span>) <span class="co"># 説明の表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code> [1] "株度 (kabudo.org) より収集"                                      
+ [2] "2007-2012年の各年度における経常利益トップ500社から"              
+ [3] "6年間に渡って現れる企業(144社)のみ整理して作成した．"            
+ [4] "企業code + 連結/個別で整理して重複したデータがあったもの"        
+ [5] "(このサイトの情報の収集ミスかもしれない)は値の低いデータを取り，"
+ [6] "また連結と個別の情報があるものは個別を用いることとした．"        
+ [7] "company.csv:\tCSV形式の元データ"                                 
+ [8] "いずれも文字コードはUTF8にそろえてあるので，"                    
+ [9] "環境によってはShift_JISなどに変換して使用して下さい．"           
+[10] "URL: http://kabudo.org/ranking/"                                 </code></pre>
+<p>データの内容を表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="do">## print(raw)    # 全データの表示</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(raw,<span class="at">n=</span><span class="dv">3</span>) <span class="co"># 最初の3個を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>         コード                   企業名   業種 連.個  売上高.2007
+1605連結   1605 国際石油開発帝石株式会社   鉱業  連結 1.202965e+12
+1878個別   1878         大東建託株式会社 建設業  個別 5.115430e+11
+1925個別   1925   大和ハウス工業株式会社 建設業  個別 1.157660e+12
+         営業利益.2007 経常利益.2007 純利益.2007  売上高.2008 営業利益.2008
+1605連結   7.14211e+11   6.85799e+11 1.73245e+11 1.076164e+12   6.63266e+11
+1878個別   5.07610e+10   5.40920e+10 3.04650e+10 5.143720e+11   6.26190e+10
+1925個別   6.32450e+10   4.99590e+10 7.44600e+09 1.152431e+12   4.75030e+10
+         経常利益.2008 純利益.2008  売上高.2009 営業利益.2009 経常利益.2009
+1605連結   6.16166e+11 1.45062e+11 8.404270e+11   4.61667e+11   4.42027e+11
+1878個別   6.62640e+10 3.64180e+10 4.845690e+11   6.51940e+10   7.80410e+10
+1925個別   2.83200e+10 5.57800e+09 1.034834e+12   3.87820e+10   3.90450e+10
+         純利益.2009  売上高.2010 営業利益.2010 経常利益.2010 純利益.2010
+1605連結  1.0721e+11 9.430800e+11   5.29742e+11   5.08587e+11 1.28699e+11
+1878個別  4.8991e+10 4.602300e+11   6.15320e+10   6.67070e+10 3.78150e+10
+1925個別  1.2969e+10 1.058103e+12   5.84580e+10   5.78170e+10 1.27130e+10
+          売上高.2011 営業利益.2011 経常利益.2011 純利益.2011  売上高.2012
+1605連結 1.186731e+12   7.09357e+11   7.67038e+11  1.9400e+11 1.216533e+12
+1878個別 4.915990e+11   5.81250e+10   6.14690e+10  3.4119e+10 5.084040e+11
+1925個別 1.116665e+12   6.48400e+10   6.50810e+10  1.8077e+10 1.238811e+12
+         営業利益.2012 経常利益.2012 純利益.2012
+1605連結   6.93447e+11   7.18146e+11 1.82961e+11
+1878個別   5.27170e+10   5.70290e+10 3.45560e+10
+1925個別   8.02730e+10   1.02921e+11 4.89510e+10</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="do">## tail(raw,n=3) # 最後の3個を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>判別分析のためにデータを整形</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="do">## class: 2011年から2012年に掛けて営業利益が増収(pos)/減収(neg)</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>特徴量: 売上高に占める各利益の割合</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">class=</span><span class="fu">ifelse</span>(raw[,<span class="dv">26</span>]<span class="sc">-</span>raw[,<span class="dv">22</span>]<span class="sc">&gt;</span><span class="dv">0</span>,<span class="st">"pos"</span>,<span class="st">"neg"</span>))</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>){</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>    mydata <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(mydata,raw[,(<span class="dv">4</span><span class="sc">*</span>k<span class="sc">+</span><span class="dv">1</span>)<span class="sc">+</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>)]<span class="sc">/</span>raw[,<span class="dv">4</span><span class="sc">*</span>k<span class="sc">+</span><span class="dv">1</span>])</span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(mydata)[<span class="dv">2</span><span class="sc">:</span><span class="fu">ncol</span>(mydata)] <span class="ot">&lt;-</span> <span class="co"># 特徴量の名前</span></span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"営業利益率"</span>,<span class="st">"経常利益率"</span>,<span class="st">"純利益率"</span>),<span class="dv">5</span>),</span>
+<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">rep</span>((<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)<span class="sc">+</span><span class="dv">2006</span>,<span class="at">each=</span><span class="dv">3</span>),<span class="at">sep=</span><span class="st">"."</span>)</span>
+<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a><span class="fu">rownames</span>(mydata) <span class="ot">&lt;-</span> raw[,<span class="dv">2</span>]  <span class="co"># 各社の名前</span></span>
+<span id="cb52-9"><a href="#cb52-9" aria-hidden="true" tabindex="-1"></a>mydata <span class="ot">&lt;-</span> <span class="fu">na.exclude</span>(mydata) <span class="co"># 欠損(NA)の除去 </span></span>
+<span id="cb52-10"><a href="#cb52-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(mydata,<span class="at">n=</span><span class="dv">3</span>) <span class="co"># 最初の3個を表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>                         class 営業利益率.2007 経常利益率.2007 純利益率.2007
+国際石油開発帝石株式会社   neg      0.59370888      0.57009057    0.14401500
+大東建託株式会社           neg      0.09923115      0.10574282    0.05955511
+大和ハウス工業株式会社     pos      0.05463176      0.04315516    0.00643194
+                         営業利益率.2008 経常利益率.2008 純利益率.2008
+国際石油開発帝石株式会社      0.61632428      0.57255771   0.134795440
+大東建託株式会社              0.12173874      0.12882505   0.070800899
+大和ハウス工業株式会社        0.04121982      0.02457414   0.004840203
+                         営業利益率.2009 経常利益率.2009 純利益率.2009
+国際石油開発帝石株式会社      0.54932433      0.52595526    0.12756611
+大東建託株式会社              0.13454018      0.16105240    0.10110222
+大和ハウス工業株式会社        0.03747654      0.03773069    0.01253244
+                         営業利益率.2010 経常利益率.2010 純利益率.2010
+国際石油開発帝石株式会社      0.56171481      0.53928299    0.13646668
+大東建託株式会社              0.13369837      0.14494275    0.08216544
+大和ハウス工業株式会社        0.05524793      0.05464213    0.01201490
+                         営業利益率.2011 経常利益率.2011 純利益率.2011
+国際石油開発帝石株式会社      0.59774035      0.64634530    0.16347428
+大東建託株式会社              0.11823661      0.12503890    0.06940413
+大和ハウス工業株式会社        0.05806576      0.05828158    0.01618838</code></pre>
+<p>データの一部とラベルの関係を図示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>item <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">5</span>,<span class="dv">8</span>,<span class="dv">11</span>,<span class="dv">14</span>)</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="do">## print(names(mydata)[item]) # 項目名の表示</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データの散布図: 図(a)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggpairs</span>(mydata,</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">columns=</span>item, <span class="at">mapping=</span><span class="fu">aes</span>(<span class="at">colour=</span>class)) <span class="sc">+</span></span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">text=</span><span class="fu">element_text</span>(<span class="at">family=</span><span class="st">"HiraMaruProN-W4"</span>))</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a><span class="do">## ## ggscatmat を用いる場合 (class以外が表示される)</span></span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a><span class="do">## ggscatmat(mydata,</span></span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a><span class="do">##           columns=item, color="class", alpha=.5) +</span></span>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a><span class="do">##     theme(text=element_text(family="HiraMaruProN-W4"))</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>データ全体で判別式を作成</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">lda</span>(class <span class="sc">~</span> ., <span class="at">data=</span>mydata)</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">true=</span>mydata<span class="sc">$</span>class,<span class="at">predict=</span><span class="fu">predict</span>(model)<span class="sc">$</span>class)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>     predict
+true  neg pos
+  neg  16  41
+  pos   8  70</code></pre>
+<p>線形判別関数の値の分布をクラス毎に表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>predict.tr <span class="ot">&lt;-</span> <span class="fu">predict</span>(model) </span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>res.tr <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x=</span><span class="fu">as.vector</span>(predict.tr<span class="sc">$</span>x), </span>
+<span id="cb58-3"><a href="#cb58-3" aria-hidden="true" tabindex="-1"></a>                    <span class="at">class=</span>mydata<span class="sc">$</span>class,</span>
+<span id="cb58-4"><a href="#cb58-4" aria-hidden="true" tabindex="-1"></a>                    <span class="at">d=</span><span class="fu">c</span>(<span class="at">neg=</span><span class="dv">0</span>,<span class="at">pos=</span><span class="dv">1</span>)[mydata<span class="sc">$</span>class]) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>判別関数の値の分布: 図(b)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(res.tr, <span class="fu">aes</span>(x)) <span class="sc">+</span> </span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">fill=</span>class)) <span class="sc">+</span></span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">facet_grid</span>(class <span class="sc">~</span> .) <span class="sc">+</span> <span class="fu">theme</span>(<span class="at">legend.position=</span><span class="st">"none"</span>) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>全体を用いると判別があまり良好でないので</p>
+<p>2011年の経常利益率で層別に調べてみる</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="do">## (業種別に調べると良いかもしれないが各業種のデータが少ない)</span></span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>conditions <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"経常利益率.2011&lt;0.05"</span>,</span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>                <span class="st">"経常利益率.2011&gt;0.05&amp;経常利益率.2011&lt;0.1"</span>,</span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>                <span class="st">"経常利益率.2011&gt;0.1&amp;経常利益率.2011&lt;0.2"</span>,</span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>                <span class="st">"経常利益率.2011&gt;0.2"</span>)</span>
+<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>){</span>
+<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a>    subdata <span class="ot">&lt;-</span> <span class="fu">subset</span>(mydata, <span class="at">subset=</span><span class="fu">eval</span>(<span class="fu">parse</span>(<span class="at">text=</span>conditions[i])))</span>
+<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a>    submodel <span class="ot">&lt;-</span> <span class="fu">lda</span>(class <span class="sc">~</span> ., <span class="at">data=</span>subdata)</span>
+<span id="cb60-9"><a href="#cb60-9" aria-hidden="true" tabindex="-1"></a>    tbl <span class="ot">&lt;-</span> <span class="fu">table</span>(<span class="at">true=</span>subdata<span class="sc">$</span>class,<span class="at">predict=</span><span class="fu">predict</span>(submodel)<span class="sc">$</span>class)</span>
+<span id="cb60-10"><a href="#cb60-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span>(conditions[i])</span>
+<span id="cb60-11"><a href="#cb60-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span>(tbl)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>線形判別関数の値の分布をクラス毎に表示</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>predict.tr <span class="ot">&lt;-</span> <span class="fu">predict</span>(submodel) </span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>res.tr <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x=</span><span class="fu">as.vector</span>(predict.tr<span class="sc">$</span>x), </span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">class=</span>subdata<span class="sc">$</span>class,</span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>                     <span class="at">d=</span><span class="fu">c</span>(<span class="at">neg=</span><span class="dv">0</span>,<span class="at">pos=</span><span class="dv">1</span>)[subdata<span class="sc">$</span>class]) </span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<p>層別の判別関数の値の分布: 図(c)-(f)</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>    gg <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(res.tr, <span class="fu">aes</span>(x)) <span class="sc">+</span> </span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>        <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">fill=</span>class)) <span class="sc">+</span></span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>        <span class="fu">facet_grid</span>(class <span class="sc">~</span> .) <span class="sc">+</span></span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>        <span class="fu">theme</span>(<span class="at">text=</span><span class="fu">element_text</span>(<span class="at">family=</span><span class="st">"HiraMaruProN-W4"</span>),</span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>              <span class="at">legend.position=</span><span class="st">"none"</span>) <span class="sc">+</span></span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a>        <span class="fu">labs</span>(<span class="at">title=</span>conditions[i])</span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">print</span>(gg)</span>
+<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a><span class="er">}</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>[1] "経常利益率.2011&lt;0.05"
+     predict
+true  neg pos
+  neg   8   2
+  pos   2  14
+[1] "経常利益率.2011&gt;0.05&amp;経常利益率.2011&lt;0.1"
+     predict
+true  neg pos
+  neg  13   5
+  pos   4  19
+[1] "経常利益率.2011&gt;0.1&amp;経常利益率.2011&lt;0.2"
+     predict
+true  neg pos
+  neg  12   3
+  pos   2  24
+[1] "経常利益率.2011&gt;0.2"
+     predict
+true  neg pos
+  neg  13   1
+  pos   1  12</code></pre>
+</section>
+</section>
+<section id="sec-da-appendix" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="sec-da-appendix"><span class="header-section-number">4.5</span> 補遺</h2>
+<p>本稿では判別分析の中で基本的な線形判別と2次判別を取り上げたが，これ以外にまだ書き切れていない項目には以下ようなものがある．</p>
+<ul>
+<li>Fisherの判別分析の基本的な考え方</li>
+<li>ロジスティック回帰による判別</li>
+<li>プロビット回帰による判別</li>
+<li>Support Vector Machine</li>
+<li>Jacknife, Bootstrap, Cross-Validation などのリサンプリングによる判別性能の評価</li>
+</ul>
+<section id="練習問題" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="練習問題">練習問題</h3>
+<ol type="1">
+<li>クラスで条件付けた特徴量の分布が，等しい分散を持つ多次元正規分布の場合の判別関数の具体的な形を求めよ．</li>
+<li>クラスで条件付けた特徴量の分布が，異なる分散を持つ多次元正規分布の場合の判別関数の具体的な形を求めよ．</li>
+<li>F-値やMCCが評価しようとしている判別方法の特性を，具体的な例(どのような場合にこれらの値は高くなり，どのような場合に低くなるのか？) を考えながら説明せよ．</li>
+</ol>
+
+
+</section>
+</section>
+
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./pca.html" class="pagination-link" aria-label="主成分分析">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">主成分分析</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ca.html" class="pagination-link" aria-label="クラスタ分析">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">クラスタ分析</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

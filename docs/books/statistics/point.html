@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>付録 D — 点推定 – 統計学</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./interval.html" rel="next">
+<link href="./sample.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./asymptotics.html">付録</a></li><li class="breadcrumb-item"><a href="./point.html"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">点推定</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">統計学</a> 
+        <div class="sidebar-tools-main">
+    <a href="./statistics.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./estimator.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">母数の推定</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mean.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">平均値の推定</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./mle.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">最尤推定量</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./testing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">検定</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./biblio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">文献に関する補遺</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">付録</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./asymptotics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">極限定理</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./statistics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">簡単な記述統計量</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sample.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">標本分布</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./point.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">点推定</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./interval.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">区間推定</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#点推定と不偏性" id="toc-点推定と不偏性" class="nav-link active" data-scroll-target="#点推定と不偏性"><span class="header-section-number">D.1</span> 点推定と不偏性</a>
+  <ul class="collapse">
+  <li><a href="#平均の点推定" id="toc-平均の点推定" class="nav-link" data-scroll-target="#平均の点推定"><span class="header-section-number">D.1.1</span> 平均の点推定</a></li>
+  <li><a href="#分散の点推定" id="toc-分散の点推定" class="nav-link" data-scroll-target="#分散の点推定"><span class="header-section-number">D.1.2</span> 分散の点推定</a></li>
+  </ul></li>
+  <li><a href="#最尤推定" id="toc-最尤推定" class="nav-link" data-scroll-target="#最尤推定"><span class="header-section-number">D.2</span> 最尤推定</a>
+  <ul class="collapse">
+  <li><a href="#尤度関数" id="toc-尤度関数" class="nav-link" data-scroll-target="#尤度関数"><span class="header-section-number">D.2.1</span> 尤度関数</a></li>
+  <li><a href="#最尤推定量" id="toc-最尤推定量" class="nav-link" data-scroll-target="#最尤推定量"><span class="header-section-number">D.2.2</span> 最尤推定量</a></li>
+  <li><a href="#漸近正規性" id="toc-漸近正規性" class="nav-link" data-scroll-target="#漸近正規性"><span class="header-section-number">D.2.3</span> 漸近正規性</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./asymptotics.html">付録</a></li><li class="breadcrumb-item"><a href="./point.html"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">点推定</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-point" class="quarto-section-identifier">付録 D — 点推定</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>母集団から無作為に抽出したデータ(標本)を用いて，母集団の持つ何らかの特性量について推測を行うことを一般に<strong>推定 (estimation)</strong>と呼ぶ．前回議論した標本から計算される統計量の分布を調べることによって，合理的な推定方法を議論することが本章の目的である．</p>
+<section id="点推定と不偏性" class="level2" data-number="D.1">
+<h2 data-number="D.1" class="anchored" data-anchor-id="点推定と不偏性"><span class="header-section-number">D.1</span> 点推定と不偏性</h2>
+<p>母集団の平均値や分散など，母集団の持つ特徴量を1つの値で推定する方法を<strong>点推定 (point estimation)</strong>と呼ぶ．標本を用いて母集団に関する未知の値を推定する方法を<strong>推定量 (estimator)</strong> と呼び，推定の対象となる量<span class="math inline">\(\theta\)</span>に対して<span class="math display">\[\begin{equation*}
+\hat\theta=\hat\theta(X_{1},X_{2},\dotsc,X_{n})
+\end{equation*}\]</span>のように<span class="math inline">\(\hat\cdot\)</span>を付けて表すことが多い．例えば標本平均や標本分散・不偏分散などが点推定における典型的な推定量となる．</p>
+<p>推定量一般に要請される基本的な性質として<strong>不偏性 (unbiasedness)</strong>がある．これは，対象とする特性量に対して，その推定量の平均が真の値と一致する性質<span class="math display">\[\begin{equation*}
+\mathbb{E}\left[\hat\theta(X_{1},X_{2},\dotsc,X_{n})\right]
+=\theta\;\text{(真の値)}
+\end{equation*}\]</span>を指す．例えば母集団から無作為に抽出したデータを用いて計算される標本平均は明らかに不偏性を持つため，推定された値は真の値のまわりに分布することを意味し，目的とする統計量が偏りなく推定されることを保証している．</p>
+<section id="平均の点推定" class="level3" data-number="D.1.1">
+<h3 data-number="D.1.1" class="anchored" data-anchor-id="平均の点推定"><span class="header-section-number">D.1.1</span> 平均の点推定</h3>
+<p>前章で調べたように，母集団が平均<span class="math inline">\(\mu\)</span>，分散<span class="math inline">\(\sigma^{2}\)</span>の正規分布に従う場合，標本平均<span class="math display">\[\begin{equation*}
+\bar{X}=
+\frac{X_{1}+X_{2}+\dotsb+X_{n}}{n}
+=\frac{1}{n}\sum_{i=1}^{n}X_{i}
+\end{equation*}\]</span>の分布は平均<span class="math inline">\(\mu\)</span>，分散<span class="math inline">\(\sigma^{2}/n\)</span>の正規分布<span class="math display">\[\begin{equation*}
+\bar{X}\sim\mathcal{N}(\mu,\sigma^{2}/n)
+\end{equation*}\]</span>に従う．</p>
+<p>一般の分布でも標本の大きさが十分大きければ，大数の法則によって標本平均が真の平均に次第に近付くことが保証される．標本の大きさが小さい場合には，標本に含まれるデータによって真の平均から離れた値も生じるが，標本分布の平均は真の平均と一致する．したがって標本平均は一般の分布でも不偏であり，不偏性の観点からは安全な推定量であることがわかる．一方，トリム平均やメディアンはそうとは限らない．例えば母集団の分布が対称であればその平均はメディアンを用いても推定することができるが，分布が非対称であればメディアンを用いると推定に偏りが生じそうなことは容易に想像されるだろう．</p>
+</section>
+<section id="分散の点推定" class="level3" data-number="D.1.2">
+<h3 data-number="D.1.2" class="anchored" data-anchor-id="分散の点推定"><span class="header-section-number">D.1.2</span> 分散の点推定</h3>
+<p>母集団が正規分布に従う場合，分散の推定量である標本分散や不偏分散(の定数倍)の分布が<span class="math inline">\(\chi^{2}\)</span>-分布に従うことは，前章で確認した．</p>
+<p>母集団が一般の分布に従う場合には，標本分散や不偏分散の分布を厳密に論じることは一般に難しいが，それらの推定量の平均を計算することはできる．平均<span class="math inline">\(\mu\)</span>，分散<span class="math inline">\(\sigma^{2}\)</span>の分布(正規分布とは限らない)に従う母集団から得られた<span class="math inline">\(n\)</span>個の標本を用いると<span class="math display">\[\begin{align*}
+\mathbb{E}\biggl[\sum_{i=1}^n(X_i-\bar{X})^2\biggr]
+&amp;=\mathbb{E}\left[\sum_{i=1}^n\bigl\{X_i-\mu-(\bar{X}-\mu)\bigr\}^2\right]\\
+&amp;=\mathbb{E}\left[\sum_{i=1}^n(X_i-\mu)^2
+-2\sum_{i=1}^n(X_i-\mu)(\bar{X}-\mu)
++\sum_{i=1}^n(\bar{X}-\mu)^2\right]\\
+&amp;=\mathbb{E}\left[\sum_{i=1}^n(X_i-\mu)^2-n(\bar{X}-\mu)^2\right]\\
+&amp;=n\sigma^2-\sigma^2
+=(n-1)\sigma^2
+\end{align*}\]</span>という関係が成り立つ．これより，不偏分散が不偏であることがわかる．</p>
+</section>
+</section>
+<section id="最尤推定" class="level2" data-number="D.2">
+<h2 data-number="D.2" class="anchored" data-anchor-id="最尤推定"><span class="header-section-number">D.2</span> 最尤推定</h2>
+<p>母集団の平均と分散という基本的な特徴量の推定は，比較的単純で直感的にもわかりやすいものであった．以下では，母集団に関する一般の特徴量として母集団の分布の<strong>母数(パラメタ; parameter)</strong> を推定する方法について考える．</p>
+<section id="尤度関数" class="level3" data-number="D.2.1">
+<h3 data-number="D.2.1" class="anchored" data-anchor-id="尤度関数"><span class="header-section-number">D.2.1</span> 尤度関数</h3>
+<p>確率変数<span class="math inline">\(X\)</span>が従う確率法則の密度関数を<span class="math inline">\(f(x;\theta)\)</span>で表すことにする．このとき<span class="math inline">\(\theta\)</span>は分布の<strong>母数(パラメタ)</strong>と呼ばれ，分布の形状を決める役割りを持つ．例えば，正規分布の密度関数は<span class="math display">\[\begin{equation*}
+f(x;\theta)=
+\frac{1}{\sqrt{2\pi}\sigma}e^{-(x-\mu)^{2}/2\sigma^{2}}
+\end{equation*}\]</span>であるので，母数<span class="math inline">\(\theta\)</span>は分散が既知の場合には<span class="math display">\[\begin{equation*}
+\theta=\mu,
+\end{equation*}\]</span>分散が未知の場合には<span class="math display">\[\begin{equation*}
+\theta=(\mu,\sigma)\quad;
+\text{あるいは}\quad
+\theta=(\mu,\sigma^{2})
+\end{equation*}\]</span>である．上記の場合，<span class="math inline">\(\theta\)</span>の第2成分は<span class="math inline">\(\sigma\)</span>または<span class="math inline">\(\sigma^{2}\)</span>の二通りの母数の表し方があることを示している．つまり，変数変換することにより母数の表現(parametrization)はさまざまな場合があることに注意する．さて，この分布<span class="math inline">\(f(x;\theta)\)</span>に従う<span class="math inline">\(n\)</span>個の独立な観測データ<span class="math inline">\(x_1,\dotsc,x_n\)</span>が得られたとすると，独立性の仮定より同時密度関数は個々の密度関数の積<span class="math display">\[\begin{equation*}
+f(x_1,x_2,\dotsc,x_n)
+=\prod_{i=1}^n f(x_i;\theta)
+\end{equation*}\]</span>で表される．密度関数の値は，<span class="math inline">\(\Delta_{i}\)</span>を微小な値として区間<span class="math display">\[\begin{equation*}
+x_1\leq X_1\leq x_1+\Delta_1,\;
+x_2\leq X_2\leq x_2+\Delta_2,\;
+\dotsc,\;
+x_n\leq X_n\leq x_n+\Delta_n
+\end{equation*}\]</span>から観測値<span class="math inline">\(X_{1},\dotsc,X_{n}\)</span>が得られる確率が<span class="math display">\[\begin{align*}
+&amp;\Pr\left\{(X_1,X_2,\dotsc,X_n)
+\in[x_1,x_1+\Delta_1]\times[x_2,x_2+\Delta_2]
+\times\dotsb\times[x_n,x_n+\Delta_n]\right\}\\
+&amp;\simeq f(x_1,x_2,\dots,x_n)\Delta_1\Delta_2\dotsm\Delta_n\\
+&amp;=\prod_{i=1}^n f(x_i;\theta)\Delta_i
+\end{align*}\]</span>を意味すると考えればよい．つまり，同時密度関数<span class="math inline">\(\prod_{i=1}^n f(x_i;\theta)\)</span>の値は<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>という観測データの集合が得られる確率に比例する．</p>
+<p>一方，同時密度関数を母数<span class="math inline">\(\theta\)</span>の関数として考えると，観測値<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>を生成した確率モデルとしてどの<span class="math inline">\(\theta\)</span>が尤もらしいかを知ることができる．</p>
+<p>このように観測値<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>に対する同時確率密度<span class="math display">\[\begin{equation*}
+f(x_1,x_2,\dotsc,x_n)
+=\prod_{i=1}^n f(x_i;\theta)
+=L(\theta)
+\end{equation*}\]</span>を母数<span class="math inline">\(\theta\)</span>の関数<span class="math inline">\(L(\theta)\)</span>として考えたとき，これを「母数の尤もらしさを測る関数」という意味で<strong>尤度関数 (likelihood function)</strong> と呼ぶ．また，母数<span class="math inline">\(\theta\)</span>での尤度関数の値を，観測値<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>における母数<span class="math inline">\(\theta\)</span>の<strong>尤度 (likelihood)</strong>と呼ぶ．</p>
+</section>
+<section id="最尤推定量" class="level3" data-number="D.2.2">
+<h3 data-number="D.2.2" class="anchored" data-anchor-id="最尤推定量"><span class="header-section-number">D.2.2</span> 最尤推定量</h3>
+<p>最尤推定量は尤度関数を最大にする母数の値として以下のように定義される．</p>
+<p>母数<span class="math inline">\(\theta\)</span>の定義域を<span class="math inline">\(\Theta\)</span>とする．尤度関数<span class="math inline">\(L(\theta)\)</span>を最大にする<span class="math inline">\(\theta\)</span>の値<span class="math inline">\(\hat\theta\)</span> <span class="math display">\[\begin{equation*}
+L(\hat\theta)
+=\max_{\theta\in\Theta}L(\theta)
+=\max_{\theta\in\Theta}\prod_{i=1}^n f(X_i,\theta)
+\end{equation*}\]</span> (あるいは以下のように書く場合もある) <span class="math display">\[\begin{equation*}
+\hat\theta
+=\arg\max_{\theta\in\Theta}L(\theta)
+\end{equation*}\]</span> を<strong>最尤推定量 (maximum likelihood estimator)</strong>という．</p>
+<p>尤度関数<span class="math inline">\(L(\theta)\)</span>の最大値を求めるということは密度関数をいろいろ動かして観測データ<span class="math inline">\(x_1,x_2,\dotsc,x_n\)</span>に一番“良く合うところ”を探すことに対応する．この場合“良く合うところ”とは同時密度関数の定義によれば「密度の高さの積が一番大きくなり，観測データが最も出易いところ」ということである．</p>
+</section>
+<section id="漸近正規性" class="level3" data-number="D.2.3">
+<h3 data-number="D.2.3" class="anchored" data-anchor-id="漸近正規性"><span class="header-section-number">D.2.3</span> 漸近正規性</h3>
+<p>標本が十分に大きいとき，緩やかな条件のもとで最尤推定量の標本分布は正規分布に従うことが知られている．この性質を<strong>漸近正規性 (asymptotic normality)</strong>という．条件の細かな記述は割愛するが，直感的には母数の変化に対して分布が滑らかに変化することが要請される．母数が1次元の場合には漸近正規性は<span class="math display">\[\begin{equation*}
+\hat\theta\sim\mathcal{N}(\theta,1/nI)
+\end{equation*}\]</span>のように表される．ただし，<span class="math inline">\(\theta\)</span>は母数の真の値であり，<span class="math inline">\(I\)</span>は<strong>Fisher情報量 (Fisher information)</strong> と呼ばれる量で，<span class="math display">\[\begin{equation*}
+I=
+\mathbb{E}\left[
+\left(\frac{d}{d\theta}\log f(X;\theta)\right)^{2}
+\right]
+\end{equation*}\]</span>で定義される．</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./sample.html" class="pagination-link" aria-label="標本分布">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">標本分布</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./interval.html" class="pagination-link" aria-label="区間推定">
+        <span class="nav-page-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">区間推定</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>1&nbsp; ベクトル空間 – 信号処理</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./hilbert_space.html" rel="next">
+<link href="./index.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./vector_space.html"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">ベクトル空間</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">信号処理</a> 
+        <div class="sidebar-tools-main">
+    <a href="./signal_processing.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./vector_space.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">ベクトル空間</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./hilbert_space.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Hilbert空間</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./orthonormal_basis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">正規直交基底</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./fourier_expansion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Fourier級数展開</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./fourier_transform.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Fourier変換</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./linear_filter.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">線形フィルタ</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./sampling_theorem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">標本化定理</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./discrete_fourier.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">離散Fourier変換</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#sec-superposition" id="toc-sec-superposition" class="nav-link active" data-scroll-target="#sec-superposition"><span class="header-section-number">1.1</span> 重ね合わせの原理</a></li>
+  <li><a href="#sec-vector-space-2" id="toc-sec-vector-space-2" class="nav-link" data-scroll-target="#sec-vector-space-2"><span class="header-section-number">1.2</span> ベクトル空間</a></li>
+  <li><a href="#sec-independency" id="toc-sec-independency" class="nav-link" data-scroll-target="#sec-independency"><span class="header-section-number">1.3</span> 線形独立性</a></li>
+  <li><a href="#まとめ" id="toc-まとめ" class="nav-link" data-scroll-target="#まとめ">まとめ</a>
+  <ul class="collapse">
+  <li><a href="#練習問題" id="toc-練習問題" class="nav-link" data-scroll-target="#練習問題">練習問題</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-vector-space" class="quarto-section-identifier"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">ベクトル空間</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-superposition" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="sec-superposition"><span class="header-section-number">1.1</span> 重ね合わせの原理</h2>
+<p>「重ね合わせの原理」とは，数学・物理・工学など様々な分野に現れる「複雑な波も単純な波の重ね合わせで表現できる」という現象を一般化した原理で</p>
+<ul>
+<li>線形方程式・Fourier解析</li>
+<li>量子力学</li>
+<li>電気回路</li>
+</ul>
+<p>などのモデル化や解析に使われている．この原理を数学的に取り扱うための道具立てが(線形)ベクトル空間 (vector space) で，信号を数学的に扱うための基本的な考え方となる．</p>
+</section>
+<section id="sec-vector-space-2" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="sec-vector-space-2"><span class="header-section-number">1.2</span> ベクトル空間</h2>
+<div id="def-vector-space-1" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 1.1</strong></span> 以下の性質をもつ集合を体<span class="math inline">\(K\)</span>(四則演算が定義された集合)上の<strong>ベクトル空間</strong> <span class="math inline">\(V\)</span>という． </p>
+<ol type="1">
+<li><span class="math inline">\(a,b\in V\;\Rightarrow\;a+b\in V\)</span></li>
+<li><span class="math inline">\(a,b,c\in V\;\Rightarrow\;(a+b)+c=a+(b+c)\)</span> (結合則) </li>
+<li><span class="math inline">\(a,b\in V\;\Rightarrow\;a+b=b+a\)</span> (交換則) </li>
+<li><span class="math inline">\(\exists0\in V \;\text{s.t.}\;\forall a\in V,\;a+0=a\)</span> (零元) </li>
+<li><span class="math inline">\(\forall a\in V\;\Rightarrow\; \exists -a\in V\;\text{s.t.}\;a+(-a)=0\)</span> (逆元) </li>
+<li><span class="math inline">\(\forall \lambda\in K,\forall a\in V\;\Rightarrow\; \lambda a\in V\)</span> (スカラ倍) </li>
+<li><span class="math inline">\(\forall \lambda,\mu\in K,\forall a\in V\;\Rightarrow\; (\lambda\mu)a=\lambda(\mu a)\)</span> (結合則) </li>
+<li><span class="math inline">\(\exists 1\in K\;\text{s.t.}\forall a\in V,\;1a=a\)</span> (<span class="math inline">\(K\)</span>の単位元) </li>
+<li><span class="math inline">\(\forall\lambda\in K,\forall a,b\in V\;\Rightarrow\; \lambda(a+b)=\lambda a+\lambda b\)</span> (ベクトルの分配則) </li>
+<li><span class="math inline">\(\forall\lambda,\mu\in K,\forall a\in V\;\Rightarrow\; (\lambda+\mu)a=\lambda a+\mu a\)</span> (スカラの分配則) </li>
+</ol>
+<p><span class="math inline">\(K\)</span>はベクトル空間<span class="math inline">\(V\)</span>の係数体と呼ぶことがある．</p>
+</div>
+<div id="exm-vector-space-1" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.1 (幾何ベクトル)</strong></span> 平行移動で互いに移り合う有効線分．和は2つの有向線分で作られる平行四辺形の対角線で，スカラ倍は有向線分のスカラ倍で定義される．<span class="math display">\[\begin{equation*}
+K=\mathbb{R},\;V=\mathbb{E}^{n}
+\end{equation*}\]</span>あるいはこの部分空間と同一視することができる．</p>
+</div>
+<div id="exm-vector-space-2" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.2 (数ベクトル)</strong></span> 体<span class="math inline">\(K\)</span>の<span class="math inline">\(n\)</span>個の順序づけられた数の組．和は成分ごとの和で，スカラ倍は各成分のスカラ倍で定義される．</p>
+</div>
+<div id="exm-vector-space-3" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.3 (関数空間<span class="math inline">\(C^{m}\lbrack{}0,1\rbrack{}\)</span>)</strong></span> 区間<span class="math inline">\([0,1]\)</span>上の実数値関数で，<span class="math inline">\(m\)</span>階微分可能な関数の集合．和とスカラ倍は以下で定義される．<span class="math display">\[\begin{align*}
+&amp;(f+g)(x)=f(x)+g(x)&amp;&amp;\text{(和)}\\
+&amp;(\lambda f)(x)=\lambda f(x)&amp;&amp;\text{(スカラ倍)}
+\end{align*}\]</span></p>
+</div>
+</section>
+<section id="sec-independency" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="sec-independency"><span class="header-section-number">1.3</span> 線形独立性</h2>
+<p>ベクトル空間の基底を考えるためには，以下の概念が重要である．</p>
+<div id="def-vector-space-2" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 1.2 (線形結合)</strong></span> <span class="math inline">\(\lambda_{1},\dotsc,\lambda_{k}\in K\)</span>, <span class="math inline">\(a_{1},\dotsc,a_{k}\in V\)</span>の重み付き線形和によって作られるベクトル<span class="math display">\[\begin{equation*}
+\lambda_{1}a_{1}+\dotsb+\lambda_{k}a_{k}\in V
+\end{equation*}\]</span>を<span class="math inline">\(a_{1},\dotsc,a_{k}\)</span>の<strong>線形結合</strong>という．</p>
+</div>
+<div id="def-vector-space-3" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 1.3 (線形従属)</strong></span> 全てが<span class="math inline">\(0\)</span>ではないある係数の組<span class="math inline">\(\lambda_{1},\dotsc,\lambda_{k}\)</span>に対して<span class="math display">\[\begin{equation*}
+\lambda_{1}a_{1}+\dotsb+\lambda_{k}a_{k}=0
+\end{equation*}\]</span>となるとき，<span class="math inline">\(\{a_{1},\dotsc,a_{k}\}\)</span>は<strong>線形従属</strong>であるという．また，<span class="math display">\[\begin{equation*}
+b=\lambda_{1}a_{1}+\dotsb+\lambda_{k}a_{k}
+\end{equation*}\]</span>となるとき，<span class="math inline">\(b\)</span>は<span class="math inline">\(\{a_{1},\dotsc,a_{k}\}\)</span>に<strong>線形従属</strong>であるという．</p>
+</div>
+<div id="def-vector-space-4" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 1.4 (線形独立)</strong></span> <span class="math display">\[\begin{equation*}
+\lambda_{1}a_{1}+\dotsb+\lambda_{k}a_{k}=0
+\end{equation*}\]</span> となるのが<span class="math inline">\(\lambda_{1}=\dotsb=\lambda_{k}=0\)</span>に限られるとき，<span class="math inline">\(\{a_{1},\dotsc,a_{k}\}\)</span>は<strong>線形独立</strong>であるという．</p>
+</div>
+<p>線形従属なベクトル<span class="math inline">\(b\)</span><span class="math display">\[\begin{equation*}
+b=\lambda_{1}a_{1}+\dotsb+\lambda_{k}a_{k}
+\end{equation*}\]</span>を考えたとき，特殊な例は<span class="math inline">\(b=0\)</span>の場合で，<span class="math inline">\(k+1\)</span>個のベクトル<span class="math inline">\(\{0,a_{1},\dotsc,a_{k}\}\)</span>は常に線形従属となる．</p>
+<div id="exm-vector-space-4" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.4</strong></span> 関数空間<span class="math inline">\(C^{m}[0,1]\)</span>での簡単な例．<span class="math display">\[\begin{align*}
+&amp;f(x)=x,\;g(x)=2x &amp;&amp;\text{(線形従属)}\\
+&amp;f(x)=x,\;h(x)=x^{2} &amp;&amp;\text{(線形独立)}
+\end{align*}\]</span></p>
+</div>
+<div id="def-vector-space-5" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 1.5 (極大独立集合)</strong></span> ベクトル空間<span class="math inline">\(V\)</span>の有限部分集合<span class="math inline">\(S\)</span>に対して，線形独立な部分集合<span class="math inline">\(B\subset S\)</span>を考える．<span class="math inline">\(\forall b\in S-B\)</span>において<span class="math inline">\(B\cup\{b\}\)</span>が線形従属のとき，<span class="math inline">\(B\)</span>は<strong>極大独立集合</strong>であるという．</p>
+</div>
+<div id="def-vector-space-6" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 1.6 (階数)</strong></span> 有限部分集合<span class="math inline">\(S\)</span>の極大独立集合<span class="math inline">\(B\)</span>はいろいろあるが，<span class="math inline">\(|B|\)</span>(基数; cardinality)は一定となる． <span class="math inline">\(|B|\)</span>を<span class="math inline">\(S\)</span>の<strong>階数</strong> (rank)といい，<span class="math inline">\(\operatorname{rank} S\)</span>で表す． </p>
+</div>
+<div id="thm-vector-space-1" class="theorem">
+<p><span class="theorem-title"><strong>定理 1.1</strong></span> 階数については以下が成り立つ．</p>
+<ol type="1">
+<li><span class="math inline">\(\operatorname{rank}\emptyset=0\)</span></li>
+<li><span class="math inline">\(\operatorname{rank}(S\cup\{b\})=\operatorname{rank} S \text{ または }\operatorname{rank} S+1\)</span></li>
+<li><span class="math inline">\(\forall b_{1},b_{2}\)</span>に対して<span class="math display">\[\begin{equation*}
+\operatorname{rank}(S\cup\{b_{1}\})=\operatorname{rank}(S\cup\{b_{2}\})=\operatorname{rank} S
+\;\Rightarrow\;
+\operatorname{rank}(S\cup\{b_{1},b_{2}\})=\operatorname{rank} S
+\end{equation*}\]</span></li>
+</ol>
+</div>
+<p>集合<span class="math inline">\(S\)</span>が無限集合となる場合も同様に極大独立集合を考えることができる．これを用いて基底を定義する．</p>
+<div id="def-vector-space-7" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 1.7</strong></span> <span class="math inline">\(V\)</span>の極大独立集合を<span class="math inline">\(V\)</span>の基底と呼ぶ．<span class="math inline">\(V\)</span>の階数，すなわち極大独立集合の基数を<span class="math inline">\(V\)</span>の<strong>次元</strong> (dimension)という． </p>
+</div>
+<div id="thm-vector-space-2" class="theorem">
+<p><span class="theorem-title"><strong>定理 1.2</strong></span> 集合<span class="math inline">\(B\)</span>を<span class="math inline">\(n\)</span>次元ベクトル空間<span class="math inline">\(V_{n}\)</span>の基底とする．<span class="math display">\[\begin{align*}
+&amp;(\text{ベクトル空間の次元})
+&amp;&amp;=(\text{ベクトル空間の階数})
+&amp;&amp;=(\text{基底の基数})\\
+&amp;\dim V_{n}&amp;&amp;=\operatorname{rank} V_{n}&amp;&amp;=|B|&amp;&amp;=n
+\end{align*}\]</span></p>
+</div>
+<div id="thm-vector-space-3" class="theorem">
+<p><span class="theorem-title"><strong>定理 1.3</strong></span> <span class="math inline">\(B=\{u_{1},\dotsc,u_{n}\}\)</span>を<span class="math inline">\(V_{n}\)</span>の基底とする．<span class="math inline">\(\forall b\in V_{n}\)</span>は<span class="math inline">\(B\)</span>に線形従属で，<span class="math display">\[\begin{equation*}
+b=\lambda_{1}u_{1}+\dotsb+\lambda_{n}u_{n}
+\end{equation*}\]</span>と一意に表される．</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span>2つの異なる表現があっても<span class="math display">\[\begin{equation*}
+(\lambda_{1}-\mu_{1})u_{1}+\dotsb+(\lambda_{n}-\mu_{n})u_{n}=0
+\end{equation*}\]</span>となることより，<span class="math inline">\(\lambda_{i}=\mu_{i}\)</span>となることがわかる．</p>
+</div>
+<div id="thm-vector-space-4" class="theorem">
+<p><span class="theorem-title"><strong>定理 1.4</strong></span> <span class="math inline">\(B=\{u_{1},\dotsc,u_{n}\}\)</span>, <span class="math inline">\(u_{i}\in V_{n}\)</span>とする．<span class="math inline">\(\forall b\in V_{n}\)</span>, <span class="math inline">\(\{b\}\cup B\)</span>が線形従属ならば<span class="math inline">\(B\)</span>は<span class="math inline">\(V_{n}\)</span>の基底となる．</p>
+</div>
+<div id="exm-vector-space-5" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.5</strong></span> <span class="math inline">\(K^{n}\)</span>において<span class="math display">\[\begin{equation*}
+e_{k}=(0,\dotsc,\overbrace{1}^{k},\dotsc,0)
+\end{equation*}\]</span>と書くことにする．<span class="math inline">\(\{e_{1},\dotsc,e_{n}\}\)</span>は<span class="math inline">\(K^{n}\)</span>の基底であり，<span class="math inline">\(\dim K^{n}=n\)</span>となる．自然基底と呼ぶことがある．</p>
+</div>
+<div id="exm-vector-space-6" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 1.6</strong></span> <span class="math inline">\(C^{m}[0,1]\)</span>において，<span class="math inline">\(\{1,x,x^{2},x^{3},\dotsc\}\)</span>の任意の有限部分集合は線形独立となる．</p>
+<p>したがって有限な極大独立集合がない．</p>
+<p><span class="math inline">\(C^{m}[0,1]\)</span>は無限次元となる．</p>
+</div>
+</section>
+<section id="まとめ" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="まとめ">まとめ</h2>
+<ul>
+<li>ベクトル空間 (体<span class="math inline">\(K\)</span>上のベクトル空間): 線形性の条件を満たす集合
+<ul>
+<li>幾何ベクトル</li>
+<li>数ベクトル</li>
+<li>閉区間上の関数</li>
+</ul></li>
+<li>線形独立(一次独立): <span class="math inline">\(\{\phi_{i}\}_{i=1,\dotsc,n}\)</span> <span class="math display">\[\begin{equation*}
+\alpha_{1}\phi_{1}+\dotsb+\alpha_{n}\phi_{n}=0
+\Leftrightarrow \alpha_{1}=\dotsb=\alpha_{n}=0
+\end{equation*}\]</span></li>
+<li>線形従属(一次従属): 線形独立でないこと</li>
+<li>極大独立集合: 何か1つでも要素を加えると従属になってしまう集合</li>
+<li>ベクトル空間<span class="math inline">\(V\)</span>の次元はどうやって決めるか？<span class="math inline">\(V\)</span>の中の線形独立な集合の最大の要素数(基数，集合のとり方によらず要素数は一定)</li>
+<li>基底: ベクトル空間<span class="math inline">\(V\)</span>の極大独立集合を<span class="math inline">\(V\)</span>の基底という</li>
+</ul>
+<section id="練習問題" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="練習問題">練習問題</h3>
+<ol type="1">
+<li>以下の集合<span class="math inline">\(V\)</span>のうち，係数体を実数<span class="math inline">\(\mathbb{R}\)</span>としてベクトル空間となるものはどれか？
+<ol type="1">
+<li><span class="math inline">\(V=\{(x_{1},x_{2},x_{3})\in\mathbb{R}^{3}\}\)</span> (3次元数ベクトルの集合)</li>
+<li><span class="math inline">\(V=\{(x_{1},x_{2},1)\in\mathbb{R}^{3}\}\)</span> (<span class="math inline">\((0,0,1)\)</span>を通るある平面上の数ベクトルの集合)</li>
+<li><span class="math inline">\(V=\{f(x)=a+bx+cx^{2},\;(a,b,c)\in\mathbb{R}^{3}\}\)</span> (2次関数の集合)</li>
+<li><span class="math inline">\(V=\{f(x)=a+b\sin(x)+c\cos(x),\;(a,b,c)\in\mathbb{R}^{3}\}\)</span></li>
+<li><span class="math inline">\(V=\{f\in C^{2}[-1,1]\}\)</span> (<span class="math inline">\([-1,1]\)</span>上で定義された2階微分可能な関数の集合)</li>
+<li><span class="math inline">\(V=\{f\in C^{2}[-1,1]\text{ かつ }f^{(2)}+3f^{(1)}+2f=0\}\)</span> (<span class="math inline">\(f^{(k)}\)</span>は<span class="math inline">\(f\)</span>の<span class="math inline">\(k\)</span>階微分)</li>
+<li><span class="math inline">\(V=\{f\in C^{3}[0,1]\text{ かつ }f^{(3)}-f=1\}\)</span></li>
+<li><span class="math inline">\(V=\{f\in C^{2}[-1,1]\text{ かつ }f(x)=f(-x)\text{ (偶関数)}\}\)</span></li>
+</ol></li>
+<li>以下の集合は係数体を実数としたベクトル空間とならないが，その理由を簡潔に述べよ．
+<ol type="1">
+<li><span class="math inline">\(V=\{(x,y)\in\mathbb{R}^{2}\text{ かつ } x,y\geq 0\}\)</span> (第1象限およびその境界の点)</li>
+<li><span class="math inline">\(V=\{f\in C^{m}[0,1]\text{ かつ }f(0)=1\text{ (切片が1)}\}\)</span></li>
+</ol></li>
+<li>以下の<span class="math inline">\(\mathbb{R}\)</span>上の関数の集合のうち，線形独立なものはどれか？ただし，係数体は<span class="math inline">\(\mathbb{C}\)</span>とする．
+<ol type="1">
+<li><span class="math inline">\(\{1,\;x,\;x^{2},\;x^{3}\}\quad(x\in\mathbb{R})\)</span></li>
+<li><span class="math inline">\(\{x-1,\;x+1,\;x^{2}-1\}\quad(x\in\mathbb{R})\)</span></li>
+<li><span class="math inline">\(\{\sin(x),\;\cos(x)\}\quad(x\in\mathbb{R})\)</span></li>
+<li><span class="math inline">\(\{\sin(x),\;\sin(2x),\;\sin(3x)\}\quad(x\in\mathbb{R})\)</span></li>
+<li><span class="math inline">\(\{\log(x),\;\log(2x), \log(3x)\}\quad(x&gt;0)\)</span></li>
+<li><span class="math inline">\(\{1,\;\exp(ix),\;\exp(-ix)\}\quad(x\in\mathbb{R})\)</span></li>
+<li><span class="math inline">\(\{1,\;\sin(x),\;\cos(x),\;\sin^{2}(x),\;\cos^{2}(x)\} \quad(x\in\mathbb{R})\)</span></li>
+</ol></li>
+</ol>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./index.html" class="pagination-link" aria-label="はじめに">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">はじめに</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./hilbert_space.html" class="pagination-link" aria-label="Hilbert空間">
+        <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Hilbert空間</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>2&nbsp; 一般の確率空間 – 確率論</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./probability_density.html" rel="next">
+<link href="./finite_trial.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./probability_space.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">一般の確率空間</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">確率論</a> 
+        <div class="sidebar-tools-main">
+    <a href="./probability.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./finite_trial.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">有限試行の確率空間</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./probability_space.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">一般の確率空間</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./probability_density.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">確率密度</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./random_variable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">確率変数</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./conditional_probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">条件付確率と独立性</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./limit_theorem.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">独立変数の和の性質</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./biblio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">文献に関する補遺</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">付録</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./random_number.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">計算機による乱数の生成</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#sec-cardinality" id="toc-sec-cardinality" class="nav-link active" data-scroll-target="#sec-cardinality"><span class="header-section-number">2.1</span> 集合の濃度</a>
+  <ul class="collapse">
+  <li><a href="#sec-enumerable" id="toc-sec-enumerable" class="nav-link" data-scroll-target="#sec-enumerable"><span class="header-section-number">2.1.1</span> 有理数の可算性</a></li>
+  <li><a href="#sec-unenumerable" id="toc-sec-unenumerable" class="nav-link" data-scroll-target="#sec-unenumerable"><span class="header-section-number">2.1.2</span> 無理数の非可算性</a></li>
+  </ul></li>
+  <li><a href="#sec-measure" id="toc-sec-measure" class="nav-link" data-scroll-target="#sec-measure"><span class="header-section-number">2.2</span> 一般の確率測度</a>
+  <ul class="collapse">
+  <li><a href="#sec-measurable" id="toc-sec-measurable" class="nav-link" data-scroll-target="#sec-measurable"><span class="header-section-number">2.2.1</span> 可測集合と<span class="math inline">\(\sigma\)</span>-加法族</a></li>
+  <li><a href="#sec-lebesgue-measure" id="toc-sec-lebesgue-measure" class="nav-link" data-scroll-target="#sec-lebesgue-measure"><span class="header-section-number">2.2.2</span> Lebesgue測度</a></li>
+  <li><a href="#sec-null-set" id="toc-sec-null-set" class="nav-link" data-scroll-target="#sec-null-set"><span class="header-section-number">2.2.3</span> 零集合</a></li>
+  </ul></li>
+  <li><a href="#まとめ" id="toc-まとめ" class="nav-link" data-scroll-target="#まとめ">まとめ</a>
+  <ul class="collapse">
+  <li><a href="#練習問題" id="toc-練習問題" class="nav-link" data-scroll-target="#練習問題">練習問題</a></li>
+  <li><a href="#ヒント" id="toc-ヒント" class="nav-link" data-scroll-target="#ヒント">ヒント</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-probability-space" class="quarto-section-identifier"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">一般の確率空間</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="sec-cardinality" class="level2 page-columns page-full" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="sec-cardinality"><span class="header-section-number">2.1</span> 集合の濃度</h2>
+<p>集合をその性質に従って分類する場合，含まれる要素の数によって分類することがある．この場合無限個の要素からなる集合でも，それが「数えられる無限個」なのか「数えられない無限個」なのかによって集合の性質が異なる．この性質の違いは「集合の濃度(濃さ)」が違うと表現される．一般の確率測度を考える場合，見本点の数が無限個ある見本空間を対象としなくてはならないが，このとき無限個の質の違いを捉えておく必要がある．</p>
+<p>確率を論じる時に注意すべき集合の濃度として以下のものがある．</p>
+<ul>
+<li><strong>有限の濃度:</strong>有限個の要素からなる集合</li>
+<li><strong>可算の濃度:</strong>自然数，有理数など</li>
+<li><strong>連続の濃度:</strong>無理数，実数など</li>
+</ul>
+<p>より詳しくは位相と集合に関する成書を参照して欲しいが，以下では要素を無限個含む集合である有理数と無理数を取り上げて，可算と連続の性質の違いを考えてみることにする．</p>
+<section id="sec-enumerable" class="level3 page-columns page-full" data-number="2.1.1">
+<h3 data-number="2.1.1" class="anchored" data-anchor-id="sec-enumerable"><span class="header-section-number">2.1.1</span> 有理数の可算性</h3>
+<p>ある集合が<strong>可算</strong> ( <strong>可付番</strong> ) (enumerable, countable)であるとは，集合の全ての要素に自然数で順番に番号が与えられることである．集合の要素が有限個であれば可算であることは当たり前の話であるが，要素数が無限であっても番号付けができる集合がある．当然のことながら自然数は可算集合である．<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;練習問題 (1)</p></div></div><div id="exm-probability-space-1" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 2.1</strong></span> 区間<span class="math inline">\((0,1)\)</span>に含まれる全ての有理数が可算であるかどうか調べるには，有理数と自然数に1対1の対応(全単射)，すなわち1つの自然数を与えるとそれに対応する有理数が，逆に有理数を与えるとそれに対応する自然数が求められる規則があるかどうかを調べればよい．次のような表を考えてみよう．</p>
+<div id="tbl-rational" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rational-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;2.1: 有理数の表．
+</figcaption>
+<div aria-describedby="tbl-rational-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th><span class="math inline">\(\dotsm\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td></td>
+<td>1/2</td>
+<td>1/3</td>
+<td>1/4</td>
+<td>1/5</td>
+<td>1/6</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td></td>
+<td></td>
+<td>2/3</td>
+<td>*</td>
+<td>2/5</td>
+<td>*</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td>3/4</td>
+<td>3/5</td>
+<td>*</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>4/5</td>
+<td>*</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>5/6</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\vdots\)</span></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(\ddots\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="tbl-number" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-number-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;2.2: 番号付けの表．
+</figcaption>
+<div aria-describedby="tbl-number-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th><span class="math inline">\(\dotsm\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td></td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>6</td>
+<td>10</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td></td>
+<td></td>
+<td>3</td>
+<td></td>
+<td>7</td>
+<td></td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td>5</td>
+<td>8</td>
+<td></td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>9</td>
+<td></td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>11</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\vdots\)</span></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(\ddots\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>表<a href="#tbl-rational" class="quarto-xref"><span>2.1</span></a>は区間<span class="math inline">\((0,1)\)</span>の間の有理数を，分母を横に，分子を縦に，それぞれ小さいものから順に並べたものである．表中の * は約分できて既に同じ分数が存在しているものを表す．また，表<a href="#tbl-number" class="quarto-xref"><span>2.2</span></a>は既約な分数に順番に番号を振っていったものである．必要に応じてこの表を大きくしていけば，どんな有理数もある1つの自然数に対応づけられることがわかる．ただし，表からは約分できるものを取り除かなくてはいけないので，この対応関係の規則を陽に表す計算式を作るのは意外と難しいことがわかる．</p>
+</div>
+<p>実は1対1の対応を示す代わりに，自然数全体から有理数の部分集合への1対1対応(自然数から有理数への単射)と，有理数全体から自然数の部分集合への1対1対応(有理数から自然数への単射) があることを言えば，有理数が可算であることが示される( <strong>Bernsteinの定理</strong>，図<a href="#fig-bernstein" class="quarto-xref"><span>2.1</span></a>参照)．どちらの集合も要素の数は無限個なので，本来その数を比べることはできないが，直感的には以下のように解釈すればよい．まず自然数全体から有理数の一部へ1対1の対応関係があれば，有理数の方に余りがあるので有理数の要素数が自然数の要素数以上である<span class="math display">\[\begin{equation*}
+\text{(自然数の個数)}\le\text{(有理数の個数)}
+\end{equation*}\]</span>といえる．また逆に有理数全体から自然数の一部へ1対1の対応関係があれば，自然数の方に余りがあるので自然数の要素数が有理数の要素数以上である<span class="math display">\[\begin{equation*}
+\text{(自然数の個数)}\ge\text{(有理数の個数)}
+\end{equation*}\]</span>といえる．したがって2つの不等式が成り立つためには等号が成立し，結局自然数と有理数ではその集合の要素の個数が一致していると考えることができる．</p>
+<div id="fig-bernstein" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-bernstein-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/bernstein-p1.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="figs/bernstein-p2.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-bernstein-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;2.1: 自然数(<span class="math inline">\(\mathbb{N}\)</span>)と有理数(<span class="math inline">\(\mathbb{Q}\)</span>)の対応関係を考えるBernsteinの定理の概念図．
+</figcaption>
+</figure>
+</div>
+<p>実際このような対応関係は以下のようにして構成することができる．</p>
+<p>まず自然数<span class="math inline">\(1,2,3,\dotsc,n,\dotsc\)</span>に対して区間<span class="math inline">\((0,1)\)</span>にある有理数のうち<span class="math inline">\(1/2,1/3,\dotsc,1/(n+1),\dotsc\)</span>を対応させる，すなわち<span class="math display">\[\begin{equation*}
+\text{自然数: }n\mapsto\text{有理数: }\frac{1}{n+1}
+\end{equation*}\]</span>である．これによって全ての自然数は区間<span class="math inline">\((0,1)\)</span>の中のどれか1つの有理数に対応づけられたことになる．この対応関係においては<span class="math inline">\({2}/{3}\)</span>のように分子が1でない有理数は用いていないので，有理数の方にまだ余りがある．すなわち図<a href="#fig-bernstein" class="quarto-xref"><span>2.1</span></a>の左の状況で，直感的には<span class="math display">\[\begin{equation*}
+\text{(自然数の個数)}\le\text{(有理数の個数)}
+\end{equation*}\]</span>であるといえる．</p>
+<p>次に自然数と有理数を並べた2つの表を考える．</p>
+<div id="tbl-natural" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-natural-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;2.3: 自然数の表．
+</figcaption>
+<div aria-describedby="tbl-natural-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th><span class="math inline">\(\dotsm\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td></td>
+<td>1</td>
+<td>2</td>
+<td>4</td>
+<td>7</td>
+<td>11</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td></td>
+<td></td>
+<td>3</td>
+<td>5</td>
+<td>8</td>
+<td>12</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td>6</td>
+<td>9</td>
+<td>13</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>10</td>
+<td>14</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>15</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\vdots\)</span></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(\ddots\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="tbl-rational2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rational2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+表&nbsp;2.4: 重複ありの有理数の表．
+</figcaption>
+<div aria-describedby="tbl-rational2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th></th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th><span class="math inline">\(\dotsm\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td></td>
+<td>1/2</td>
+<td>1/3</td>
+<td>1/4</td>
+<td>1/5</td>
+<td>1/6</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td></td>
+<td></td>
+<td>2/3</td>
+<td>2/4</td>
+<td>2/5</td>
+<td>2/6</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td>3/4</td>
+<td>3/5</td>
+<td>3/6</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>4/5</td>
+<td>4/6</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>5/6</td>
+<td><span class="math inline">\(\dotsm\)</span></td>
+</tr>
+<tr class="even">
+<td><span class="math inline">\(\vdots\)</span></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><span class="math inline">\(\ddots\)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>表<a href="#tbl-rational2" class="quarto-xref"><span>2.4</span></a>の中には約分していない有理数，例えば<span class="math inline">\(2/4=1/2\)</span>や<span class="math inline">\(2/6=1/3\)</span>などが存在しているが，この表の中には全ての有理数が含まれている．表<a href="#tbl-natural" class="quarto-xref"><span>2.3</span></a>の自然数の中には既約でなく重複している有理数の番号もあることになるが，全ての有理数に1つの自然数が規則的に割り当てられている．したがって，有理数の既約な表現を<span class="math inline">\(p/q\)</span>とすれば，任意の有理数から自然数への対応関係は<span class="math display">\[\begin{equation*}
+\text{有理数: }\frac{p}{q}
+\mapsto\text{自然数: }\sum_{k=1}^{q-1}(k-1)+p
+=\frac{(q-1)(q-2)}{2}+p
+\end{equation*}\]</span>と書くことができる．この場合，既約でない有理数の番号となる自然数は使われていないことになるので，<span class="math display">\[\begin{equation*}
+\text{(自然数の個数)}\ge\text{(有理数の個数)}
+\end{equation*}\]</span>となり，図<a href="#fig-bernstein" class="quarto-xref"><span>2.1</span></a>の右の状況であることがわかる．</p>
+<p>以上二つの不等式から，結局<span class="math display">\[\begin{equation*}
+\text{(自然数の個数)}=\text{(有理数の個数)}
+\end{equation*}\]</span>であることがわかる．ただし，先にも書いたが要素数は無限個なので，この書き方はあくまで直感的なものであり，厳密には集合の濃度の定義を用いて示される．いずれにせよ上記のような2つの対応関係が構成できることからBernsteinの定理により区間<span class="math inline">\((0,1)\)</span>に含まれる有理数が可算であることが示される．</p>
+<div id="exm-probability-space-2" class="exm theorem example page-columns page-full">
+<p><span class="theorem-title"><strong>例 2.2</strong></span> 整数が可算であることは，自然数と整数の間の非常に簡単な1対1の対応づけを用いて示してもよいが，Bernsteinの定理により以下のような対応を考えて示すこともできる．自然数<span class="math inline">\(n\)</span>から整数<span class="math inline">\(z\)</span>への対応を単純な<span class="math display">\[\begin{equation*}
+n\mapsto z=n
+\end{equation*}\]</span>とすれば，任意の<span class="math inline">\(n\)</span>に対して異なる<span class="math inline">\(z\)</span>が対応する．ただし，定義から非正の整数は使われずに残っているので，自然数全体から整数の部分集合への1対1対応となっている．一方，整数<span class="math inline">\(z\)</span>から自然数<span class="math inline">\(n\)</span>への対応を例えば<span class="math display">\[\begin{align*}
+z\mapsto n
+&amp;=
+\begin{cases}
+5^{z}&amp; z\ge0\\
+3^{-z}&amp; z&lt;0
+\end{cases}\\
+&amp;=(4+\operatorname{sign}(z))^{|z|}
+\end{align*}\]</span>とすれば，<span class="math inline">\(3\)</span>と<span class="math inline">\(5\)</span>は互いに素なので任意の<span class="math inline">\(z\)</span>に対して異なる<span class="math inline">\(n\)</span>が対応する．ただし，<span class="math inline">\(\operatorname{sign}(z)\)</span>は<span class="math inline">\(z\)</span>の符号が正なら<span class="math inline">\(1\)</span>，負なら<span class="math inline">\(-1\)</span>を返す関数である．ここで，自然数として使われているのは<span class="math inline">\(3\)</span>と<span class="math inline">\(5\)</span>の羃乗のみで，明らかに全ての自然数が使われているわけではない．また<span class="math inline">\(n\)</span>の素因数分解を考えれば元の<span class="math inline">\(z\)</span>がわかることに注意すれば，整数全体から自然数の部分集合への1対1対応となっていることがわかる．<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn2"><p><sup>2</sup>&nbsp;練習問題 (2)</p></div></div></div>
+</section>
+<section id="sec-unenumerable" class="level3 page-columns page-full" data-number="2.1.2">
+<h3 data-number="2.1.2" class="anchored" data-anchor-id="sec-unenumerable"><span class="header-section-number">2.1.2</span> 無理数の非可算性</h3>
+<p>一方区間<span class="math inline">\((0,1)\)</span>に含まれる無理数は可算ではない．可算でないことを<strong>非可算</strong>(unenumerable, uncountable; あるいは<strong>不可算</strong> ) という．無理数の非可算性を証明するには背理法を用いるが，この証明法はCantorの対角線論法と呼ばれる．</p>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span>区間<span class="math inline">\((0,1)\)</span>に含まれる無理数の集合が可算であると仮定する．有理数の集合は上で示したように可算であるから，仮定より無理数と有理数の和である実数も可算であり，自然数の番号付けができることになる．例えば有理数に付けられた番号を2倍して1を引き奇数の自然数を割り当て，一方無理数に付けられた番号を2倍して偶数の自然数を割り当てればよい．この番号付けに従って区間<span class="math inline">\((0,1)\)</span>に含まれる全ての実数を以下のように順番に並べたとする．<span class="math display">\[\begin{equation*}
+\begin{array}{cc@{\,}c@{\,}c@{\,}c@{\,}c@{\,}c}
+1:&amp;0.&amp;d^{1}_{1}&amp;d^{1}_{2}&amp;d^{1}_{3}&amp;d^{1}_{4}&amp;\dotsm\\
+2:&amp;0.&amp;d^{2}_{1}&amp;d^{2}_{2}&amp;d^{2}_{3}&amp;d^{2}_{4}&amp;\dotsm\\
+3:&amp;0.&amp;d^{3}_{1}&amp;d^{3}_{2}&amp;d^{3}_{3}&amp;d^{3}_{4}&amp;\dotsm\\
+4:&amp;0.&amp;d^{4}_{1}&amp;d^{4}_{2}&amp;d^{4}_{3}&amp;d^{4}_{4}&amp;\dotsm\\
+\vdots&amp;&amp;&amp;\vdots
+\end{array}
+\end{equation*}\]</span>ここで<span class="math inline">\(d_{j}^{i}\)</span>は第<span class="math inline">\(i\)</span>番の実数の第<span class="math inline">\(j\)</span>桁の数字(<span class="math inline">\(0\)</span>〜<span class="math inline">\(9\)</span>)を表す．ただし，無理数は無限小数なので何桁目でも数字が存在するが，有理数は循環小数でなければ途中の桁で止まってしまうものもあるので，有限桁の場合は最後の桁以降を<span class="math inline">\(0\)</span>で埋めることにする．このようにすると任意の番号<span class="math inline">\(i\)</span>の有理数に対して，その番号に対応する小数の第<span class="math inline">\(i\)</span>桁の数字<span class="math inline">\(d^{i}_{i}\)</span>を定義することができる．そこで次のようにして1つの数を作る．まず自然数で付けた番号が1番の数の小数点以下1桁目の数字<span class="math inline">\(d^{1}_{1}\)</span>を取り出し，それと異なる数字<span class="math inline">\(\tilde{d}^{1}_{1}(\not=d^{1}_{1})\)</span>を1つ選ぶ．次に2番の数の小数点以下2桁目の数字<span class="math inline">\(d^{2}_{2}\)</span>を取り出し，それと異なる数字<span class="math inline">\(\tilde{d}^{2}_{2}\)</span>を1つ選ぶ．3番以降も同様にして順に数字を選ぶ．つまり上の表の対角線にあたる場所の数字を左上から順に取り出し，その数字と異なる数字を1つずつ選んでいき，これらを並べて作られる実数<span class="math display">\[\begin{equation*}
+\begin{array}{c@{\,}c@{\,}c@{\,}c@{\,}c@{\,}c}
+0.&amp;\tilde{d}^{1}_{1}&amp;\tilde{d}^{2}_{2}&amp;\tilde{d}^{3}_{3}&amp;\tilde{d}^{4}_{4}
+&amp;\dotsm
+\end{array}
+\end{equation*}\]</span>を考える．例えば規則的に<span class="math inline">\(\tilde{d}^{n}_{n}=d^{n}_{n}+1\quad(\text{mod }10)\)</span> (<span class="math inline">\(1\)</span>を加えて<span class="math inline">\(10\)</span>で割った余りを考える) などとしてもよい．この実数は区間<span class="math inline">\((0,1)\)</span>に含まれる数であるが，その作り方からわかる通り表に並べられた第<span class="math inline">\(n\)</span>番の数とは第<span class="math inline">\(n\)</span>桁目が違っている．すなわちこの数はもとの表にはない，番号が振られていない数ということになり，区間<span class="math inline">\((0,1)\)</span>の実数が可算であることに矛盾する．</p>
+<p>以上より無理数が可算であるとした最初の仮定が間違っていたことがわかる．</p>
+</div>
+<p><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn3"><p><sup>3</sup>&nbsp;練習問題 (3)</p></div></div></section>
+</section>
+<section id="sec-measure" class="level2 page-columns page-full" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="sec-measure"><span class="header-section-number">2.2</span> 一般の確率測度</h2>
+<p>有限試行の場合と同様に確率測度<span class="math inline">\(P\)</span>は見本空間<span class="math inline">\(\Omega\)</span>の部分集合に作用する．しかしながら，その部分集合，すなわち事象は無条件に何でも使ってよい訳ではなく，適当な条件を満たすものを考えないと確率測度<span class="math inline">\(P\)</span>を矛盾なく定義することはできない．以下では確率測度<span class="math inline">\(P\)</span>がどんな性質をもたなくてはいけないかを簡単に説明する．</p>
+<section id="sec-measurable" class="level3" data-number="2.2.1">
+<h3 data-number="2.2.1" class="anchored" data-anchor-id="sec-measurable"><span class="header-section-number">2.2.1</span> 可測集合と<span class="math inline">\(\sigma\)</span>-加法族</h3>
+<p>定義が前後するが確率測度<span class="math inline">\(P\)</span>が与えられたときに，確率測度<span class="math inline">\(P\)</span>で確率の値を測ることができる集合を<strong>可測集合</strong> (measurable set)，あるいは<strong>可測事象</strong> (measurable event)と呼ぶ．また，集合<span class="math inline">\(A\)</span>を確率測度<span class="math inline">\(P\)</span>で測ることができるとき，<span class="math inline">\(A\)</span>は<strong>可測</strong> (measurable)であるという．言い換えると見本空間の部分集合の中で事象として考えてよいもの(確率を考える対象としてよいもの)が可測集合である．</p>
+<p>以下では確率測度<span class="math inline">\(P\)</span>が評価する対象全体を<span class="math inline">\(\mathcal{F}\)</span>と書く．すなわち<span class="math inline">\(\mathcal{F}\)</span>は<span class="math inline">\(P\)</span>の定義域である．確率測度<span class="math inline">\(P\)</span>は実数値集合関数(集合に作用して実数を出力する関数)であるから，定義域<span class="math inline">\(\mathcal{F}\)</span>は，確率測度<span class="math inline">\(P(A)\)</span>がきちんと定義される事象の全体，すなわち見本空間の部分集合<span class="math inline">\(A\subset\Omega\)</span> (可測集合)の全体を表す，いわば集合の集合であり，これを<strong>集合族</strong> (family of sets)という．</p>
+<p>確率測度として<span class="math inline">\(P\)</span>をうまく定義するためには，その定義域<span class="math inline">\(\mathcal{F}\)</span>は以下の三つの条件を満たさなくてはならない．<span class="math display">\[\begin{align*}
+\tag{$\sigma.1$}&amp;\Omega\in\mathcal{F}\\
+\tag{$\sigma.2$}&amp;A\in\mathcal{F} \Rightarrow A^c\in\mathcal{F}\\
+\tag{$\sigma.3$}&amp;A_n\in\mathcal{F},\; (n=1,2,\dotsc)
+\Rightarrow \bigcup_{n=1}^\infty A_n\in\mathcal{F}
+\end{align*}\]</span></p>
+<p>それぞれの意味するところは</p>
+<ul>
+<li><strong>(<span class="math inline">\(\sigma.1\)</span>):</strong>見本空間(全事象)は可測である(<span class="math inline">\(P\)</span>で測ることができる)．</li>
+<li><strong>(<span class="math inline">\(\sigma.2\)</span>):</strong>ある事象が可測なら，その余事象も可測である．</li>
+<li><strong>(<span class="math inline">\(\sigma.3\)</span>):</strong>可測集合の可算(自然数で番号付けできる) 無限和も可測である．</li>
+</ul>
+<p>となる．特に大事なものは(<span class="math inline">\(\sigma.3\)</span>)である．</p>
+<div id="def-probability-space-1" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 2.1 (<span class="math inline">\(\sigma\)</span>-加法族)</strong></span> (<span class="math inline">\(\sigma\)</span>.1)-(<span class="math inline">\(\sigma\)</span>.3)の3つの条件を満たす集合族を<strong><span class="math inline">\(\sigma\)</span>-加法族</strong> (<span class="math inline">\(\sigma\)</span>-algebra) と呼ぶ．</p>
+</div>
+<p>また確率測度<span class="math inline">\(P\)</span>の取る値については以下の条件が必要となる．<span class="math display">\[\begin{align*}
+\tag{P.1}&amp;P(A)\ge 0,\; A\in\mathcal{F}\\
+\tag{P.2}&amp;\begin{multlined}[t][.8\linewidth]
+P\biggl(\sum_{n=1}^\infty A_n\biggr)
+=\sum_{n=1}^\infty P(A_n),\; A_n\in\mathcal{F}\\
+\text{(\textbf{$\sigma$-加法性}; $\sigma$-additivity)}
+\end{multlined}\\
+\tag{P.3}&amp;P(\Omega)=1
+\end{align*}\]</span></p>
+<p>(P.2)は，可算無限個の排反事象の和の確率がそれぞれの事象の確率の和となることを意味しており，それ以外の条件の意味するところは有限事象と同じである．加法性を可算無限個の和に拡張したところに重要な意味がある．</p>
+<div id="def-probability-space-2" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 2.2 (確率測度)</strong></span> 集合関数<span class="math inline">\(P\)</span>は条件(P.1), (P.2)を満たすとき<strong>測度</strong> (measure) と呼ばれ，さらに(P.3)まで満たすとき<strong>確率測度</strong> (probability measure)と呼ばれる．また<span class="math inline">\(P(A)\)</span>を<span class="math inline">\(A\)</span>の<strong>測度</strong>という．</p>
+</div>
+<p>この確率測度を用いて一般の見本空間における確率空間は定義される．</p>
+<div id="def-probability-space-3" class="definition theorem">
+<p><span class="theorem-title"><strong>定義 2.3 (確率空間)</strong></span> 見本空間<span class="math inline">\(\Omega\)</span>と確率測度<span class="math inline">\(P\)</span>，および<span class="math inline">\(P\)</span>の定義域である<span class="math inline">\(\sigma\)</span>-加法族<span class="math inline">\(\mathcal{F}\)</span>の組<span class="math inline">\((\Omega,\mathcal{F},P)\)</span>を<strong>確率空間</strong> (probability spcae) という．</p>
+</div>
+</section>
+<section id="sec-lebesgue-measure" class="level3 page-columns page-full" data-number="2.2.2">
+<h3 data-number="2.2.2" class="anchored" data-anchor-id="sec-lebesgue-measure"><span class="header-section-number">2.2.2</span> Lebesgue測度</h3>
+<p>次に応用上最も重要な確率測度を定義するために，以下の例を考えてみよう．</p>
+<div id="exm-probability-space-3" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 2.3</strong></span> 試行<span class="math inline">\(T\)</span>を「区間<span class="math inline">\((0,1]\)</span>から無作為に一点抜き出す」こととする(無作為はでたらめと言い換えてもよい)．このとき見本空間は<span class="math display">\[\begin{equation*}
+\Omega=(0,1]
+\end{equation*}\]</span>であり，<span class="math inline">\(\Omega\)</span>に含まれる見本点は無数にあるので無限試行となる．確率測度は事象<span class="math inline">\(A\)</span>が区間<span class="math inline">\([a,b]\)</span>, <span class="math inline">\((a,b)\)</span>, <span class="math inline">\([a,b)\)</span> または <span class="math inline">\((a,b]\)</span>といった簡単な集合(確率測度が開区間か閉区間かによらないことは後ほどわかる) であれば<span class="math display">\[\begin{equation*}
+P(A)=|A|=b-a,\;\text{($|A|$は区間の長さを表す)}
+\end{equation*}\]</span>となる．例えば<span class="math inline">\(P([0.5,0.6])\)</span>は</p>
+<blockquote class="blockquote">
+<p>「区間<span class="math inline">\((0,1]\)</span>から無作為に抜き出した点が区間<span class="math inline">\([0.5,0.6]\)</span>の間に入っている確率」</p>
+</blockquote>
+<p>であるが，<span class="math inline">\(\Omega\)</span>のどの点が抜き出されるかはでたらめで同じ可能性があるのでこれは区間全体の長さに対して注目している区間の長さの比で評価され<span class="math display">\[\begin{equation*}
+P([0.5,0.6])
+=\frac{\text{(注目している区間の長さ)}}{\text{(区間全体の長さ)}}
+=\frac{|0.6-0.5|}{|1-0|}=0.1
+\end{equation*}\]</span>となる．同様にして<span class="math inline">\(P((0.1,0.11))=0.01\)</span>などとなる．</p>
+</div>
+<p>容易にわかるようにこの「区間<span class="math inline">\((0,1]\)</span>から無作為に一点抜き出す」試行は「ルーレット回し」の試行と等価である．</p>
+<p>さて，上の例で考えた事象<span class="math inline">\(A\)</span>はもっと複雑なものを考えることもでき，可算個の適当な区間を組み合わせてつくられるどのような集合であってもよい．試行<span class="math inline">\(T\)</span>においては，こうした集合演算で作られるいろいろな集合を集めたものが確率測度<span class="math inline">\(P\)</span>の定義域<span class="math inline">\(\mathcal{F}\)</span>となる．直感的には<span class="math display">\[\begin{equation*}
+\mathcal{F}
+=\{\text{可算個の任意の区間の和，差，交，余集合から作られる集合}\}
+\end{equation*}\]</span>である．こうした集合の測度(確率)は(P.2)の性質を用いることによって，排反な区間の長さの和から計算できる．</p>
+<div id="def-probability-space-4" class="definition theorem page-columns page-full">
+<p><span class="theorem-title"><strong>定義 2.4 (Lebesgue測度)</strong></span> 「区間<span class="math inline">\((0,1]\)</span>から無作為に一点抜き出す」試行<span class="math inline">\(T\)</span>によって考えられる確率測度<span class="math inline">\(P\)</span>を<span class="math inline">\((0,1]\)</span>上の<strong>Lebesgue測度</strong> (Lebesgue measure) という．またLebesgue測度の定義域となる<span class="math inline">\(\sigma\)</span>-加法族を<span class="math inline">\(\mathbb{R}\)</span>の<strong>Borel集合族</strong> (Borel field) という．<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn4"><p><sup>4</sup>&nbsp;Lebesgue可測でない集合(Borel集合族に含まれない集合)というのは，非常に特殊であるが存在する．しかしながら，応用上現れる集合のほとんどは可測と考えて差し支えない．</p></div></div></div>
+<p>Borel集合やLebesgue測度の厳密な定義については，Lebesgue積分の教科書などを参考にしてほしい．</p>
+<div id="exm-probability-space-4" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 2.4</strong></span> 「区間<span class="math inline">\((0,1]\)</span>から無作為に一点抜き出す」試行，すなわちLebesgue測度において，<span class="math inline">\(P\{a\}\)</span>(一点<span class="math inline">\(a\)</span>が抜き出される確率)は<span class="math inline">\(0\)</span>となる．何故なら<span class="math inline">\(\sigma\)</span>-加法性より，この値が少しでも<span class="math inline">\(0\)</span>より大きいと全確率が<span class="math inline">\(1\)</span>を越えてしまうからである．例えば<span class="math inline">\(\{1,1/2,1/3,\dotsc\}\)</span>という可算集合を考えると<span class="math display">\[\begin{equation*}
+\begin{multlined}
+P\left\{\frac{1}{n}\right\}\ge\varepsilon&gt;0\\
+\Rightarrow
+P\left(\left\{1,\frac{1}{2},\frac{1}{3},\dotsc\right\}\right)
+=\sum_{n=1}^\infty P\left\{\frac{1}{n}\right\}
+\ge\sum_{n=1}^\infty\varepsilon \to\infty
+\end{multlined}
+\end{equation*}\]</span>となり，(P.3)を満たさない．同様にして可算個の点からなる事象の確率はLebesgue測度においてはいずれも<span class="math inline">\(0\)</span>となる．例えば<span class="math display">\[\begin{equation*}
+P\left(\left\{1,\frac{1}{2},\frac{1}{2^2},\dotsc,
+\frac{1}{2^n},\dotsc\right\}\right)=0
+\end{equation*}\]</span>である．{ Lebesgue測度はもともと確率測度として定義されたものではなく，実数上の任意の区間の集まりの長さの総和を表す一般の測度として考えられたものである．その定義は上で考えた区間<span class="math inline">\((0,1]\)</span>上のLebesgue測度をそのまま実数全体に広げたものと思えばよい．Lebesgue測度は通常<span class="math inline">\(\mu\)</span>で表され，例えば<span class="math inline">\(\mu((0,3])=3\)</span>のように考える区間によっては<span class="math inline">\(1\)</span>を越える．見本空間を<span class="math inline">\(\Omega=(0,1]\)</span>としたときには<span class="math inline">\(\mu(\Omega)=1\)</span>となるので，この場合は確率測度になっている．}</p>
+</div>
+<div id="exm-probability-space-5" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 2.5</strong></span> 「区間<span class="math inline">\((0,1]\)</span>から無作為に一点抜き出す」試行において，抜き出した点が有理数である確率を考える．以下では<span class="math display">\[\begin{align*}
+\mathbb{R}_{(0,1]}&amp;=\{\text{区間$(0,1]$上の実数全体}\}(=\Omega)\\
+\mathbb{Q}_{(0,1]}&amp;=\{\text{区間$(0,1]$上の有理数全体}\}
+\end{align*}\]</span>と書くことにする．有理数は可算であるからその要素に番号が付けられ，<span class="math display">\[\begin{equation*}
+\mathbb{Q}_{(0,1]}=\{q_1,q_2,q_3,\dotsc,q_n,\dotsc\}
+\end{equation*}\]</span>のように書ける．確率測度の<span class="math inline">\(\sigma\)</span>-加法性((P.2)の性質)によれば<span class="math display">\[\begin{align*}
+P(\mathbb{Q}_{(0,1]})
+&amp;=P\left(\{q_1,q_2,q_3,\dotsc,q_n,\dotsc\}\right)\\
+&amp;=P\{q_1\}+P\{q_2\}+P\{q_3\}+\dotsb+P\{q_n\}+\dotsb\\
+&amp;=0+0+0+\dotsb+0+\dotsb\\
+&amp;=0
+\end{align*}\]</span>となる．一方，無理数である確率は，<span class="math display">\[\begin{equation*}
+\text{(区間$(0,1]$上の無理数全体)}=\mathbb{R}_{(0,1]}-\mathbb{Q}_{(0,1]}
+\end{equation*}\]</span>を用いて<span class="math display">\[\begin{equation*}
+P(\mathbb{R}_{(0,1]}-\mathbb{Q}_{(0,1]})
+=P(\mathbb{R}_{(0,1]})-P(\mathbb{Q}_{(0,1]})=1-0=1
+\end{equation*}\]</span>と求めることができる．無理数全体は可算でないため有理数のように成分毎の可算無限和では書けず，したがって(P.2)の性質を使って計算することはできないことに注意する．</p>
+</div>
+<div id="exm-probability-space-6" class="exm theorem example">
+<p><span class="theorem-title"><strong>例 2.6</strong></span> 「区間<span class="math inline">\((0,5]\)</span>から無作為に一点抜き出す」試行を考えたとき，その見本空間は<span class="math inline">\(\Omega=(0,5]\)</span>となる．この試行の確率測度はLebesgue測度を定数倍(正規化)し，<span class="math display">\[\begin{equation*}
+P(A)=\frac{\mu(A)}{\mu(\Omega)}=\frac{\mu(A)}{5},\;A\in\mathcal{F}
+\end{equation*}\]</span>とすることによって構成できる．</p>
+</div>
+<div id="exm-probability-space-7" class="exm theorem example page-columns page-full">
+<p><span class="theorem-title"><strong>例 2.7 (Buffonの針; Buffon’s needle)</strong></span> &nbsp;</p>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-buffon1-1" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-buffon1-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/buffon1-p1.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-buffon1-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;2.2: 平行線と交わった針を赤，それ以外を緑で表している．
+</figcaption>
+</figure>
+</div></div><p>図<a href="#fig-buffon1-1" class="quarto-xref"><span>2.2</span></a>のように2次元平面上に等間隔<span class="math inline">\(d\)</span>で平行線が引いてある．長さ<span class="math inline">\(l\)</span>の針をこの平面上にランダム(でたらめ)に落としたとき，平行線と交わる確率を求めることを考える．ただし<span class="math inline">\(l&lt;d\)</span>とする．針の中心位置と一番近い平行線を原点とし，水平方向の座標を<span class="math inline">\(x\)</span>とする．<span class="math inline">\(x\)</span>は区間<span class="math inline">\([-d/2,d/2]\)</span>で一様に分布する(どの点が得られるかは無作為)と考えられる．また針に向きがあるとして，針が図の水平方向となす角度を<span class="math inline">\(\theta\)</span>とする．<span class="math inline">\(\theta\)</span>も同様に区間<span class="math inline">\([0,2\pi]\)</span>で一様に分布すると考えられる．この試行の見本点は<span class="math inline">\((x,\theta)\)</span>で表され，その見本空間は<span class="math display">\[\begin{equation*}
+\Omega=[-d/2,d/2]\times[0,2\pi]\subset\mathbb{R}^2
+\end{equation*}\]</span>となる．確率測度とその定義域となる<span class="math inline">\(\sigma\)</span>-加法族は，Lebesgue測度を2次元に自然に拡張したものを考えればよい．すなわち，<span class="math inline">\(\mathbb{R}^2\)</span>のBorel集合族は1次元の場合の区間を2次元の矩形領域に置き換え<span class="math display">\[\begin{equation*}
+\mathcal{F}
+=\{\text{可算個の矩形領域の和，差，交，余集合から作られる集合}\}
+\end{equation*}\]</span>によって定義し，確率測度は長さを面積に置き換え<span class="math display">\[\begin{equation*}
+P(A)=\frac{(\text{$A$の面積})}{(\text{$\Omega$の面積})}
+=\frac{(\text{$A$の面積})}{2\pi d},\;A\in\mathcal{F}
+\end{equation*}\]</span>として計算すればよい．以上より，この試行の確率空間<span class="math inline">\((\Omega,\mathcal{F},P)\)</span>が構成される．</p>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-buffon1-2" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-buffon1-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/buffon1-p2.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-buffon1-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;2.3: 見本空間と条件(平行線と交わる)を満たす領域．
+</figcaption>
+</figure>
+</div></div><p>さて，針が平行線と交わる条件は，針の両端の座標の符号が異なること<span class="math display">\[\begin{equation*}
+\Bigl(x+\frac{l}{2}\cos\theta\Bigr)
+\Bigl(x-\frac{l}{2}\cos\theta\Bigr)&lt;0
+\end{equation*}\]</span>であり，この条件を満たす<span class="math inline">\((x,\theta)\)</span>の領域を図示すると図<a href="#fig-buffon1-2" class="quarto-xref"><span>2.3</span></a>のようになる．</p>
+<p>したがって<span class="math display">\[\begin{equation*}
+P(\text{針が平行線と交わる})=\frac{4l}{2\pi d}=\frac{2l}{\pi d}
+\end{equation*}\]</span>となる．</p>
+</div>
+<p><a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn5"><p><sup>5</sup>&nbsp;練習問題 (4) (5) (6) (7) (8)</p></div></div></section>
+<section id="sec-null-set" class="level3" data-number="2.2.3">
+<h3 data-number="2.2.3" class="anchored" data-anchor-id="sec-null-set"><span class="header-section-number">2.2.3</span> 零集合</h3>
+<p>例にあげたいくつかの事象のように，事象<span class="math inline">\(A\)</span>の確率が<span class="math inline">\(0\)</span>であるからといって，事象<span class="math inline">\(A\)</span>に含まれる見本点が全く起こり得ない訳ではない．確率<span class="math inline">\(0\)</span>であるのに起こらない訳ではないというのは一見矛盾しているように思えるが，これは確率の定義を場合の数を数え上げられる有限，あるいは可算濃度の見本空間から，連続濃度の見本空間上に拡大したためである．区間<span class="math inline">\((0,1]\)</span>からのでたらめな抜き出しの場合どの点も同様に抜き出されるので，ある一点を引く確率は他のどれかの点を引く確率と同じである．例えば<span class="math inline">\(1/2\)</span>と<span class="math inline">\(1/\sqrt{2}\)</span>を比べた場合，どちらかが抜き出される確率は同じで，有理数だから無理数より抜き出され難いなどということはない．確率<span class="math inline">\(0\)</span>となるのはある意味で比較の問題であり，ある一点が抜き出される確率はそれ以外のどれかの点が抜き出される確率に比べて遥かに小さく，比率としては<span class="math inline">\(0:1\)</span>となると考えることができると言っているのである．これは有理数あるいは無理数がそれぞれ抜き出される事象を比べた場合も同様で，直感的には無理数の個数が有理数の個数に比べて圧倒的に多いということを表している．</p>
+<p>このように一般の試行を考えた場合，空集合でない集合<span class="math inline">\(A\)</span>でその事象が起こる確率が<span class="math inline">\(0\)</span>(<span class="math inline">\(P(A)=0\)</span>)となるものがある．こうした集合を<strong>零集合</strong> (null set)と呼ぶ．</p>
+<p>また，確率・統計では以下のような特殊な言い回しをすることがある．事象<span class="math inline">\(A=\{\omega|\alpha(\omega)\}\)</span>の確率が<span class="math inline">\(1\)</span>であるとき，「<strong>ほとんど確実に</strong> (almost surely)条件<strong><span class="math inline">\(\alpha(\omega)\)</span>が成り立つ</strong>」，あるいは「条件<strong><span class="math inline">\(\alpha(\omega)\)</span>が確率<span class="math inline">\(1\)</span>で成り立つ</strong>」といい，<span class="math display">\[\begin{equation*}
+\alpha(\omega)\;\text{a.s.}
+\end{equation*}\]</span>と書く．これは条件<span class="math inline">\(\alpha(\omega)\)</span>の余事象<span class="math inline">\(A^c\)</span>が零集合となると言い換えてもよい．条件<span class="math inline">\(\alpha(\omega)\)</span>は成り立たないこともある(<span class="math inline">\(A^c\)</span>は空でない)が，それの起こる確率が<span class="math inline">\(0\)</span>であり，直感的には，成り立たない場合は成り立つ場合に比べて圧倒的に少ないことを意味している．</p>
+</section>
+</section>
+<section id="まとめ" class="level2 unnumbered page-columns page-full">
+<h2 class="unnumbered anchored" data-anchor-id="まとめ">まとめ</h2>
+<ul>
+<li>有限集合と無限集合</li>
+<li>集合の濃度</li>
+<li>可算集合: 自然数，整数，有理数</li>
+<li>連続集合: 無理数，実数</li>
+<li>一般の確率測度と<span class="math inline">\(\sigma\)</span>-加法性</li>
+<li>Lebesgue測度とBorel集合族</li>
+<li>「ほとんど確実に成り立つ」</li>
+</ul>
+<section id="練習問題" class="level3 unnumbered page-columns page-full">
+<h3 class="unnumbered anchored" data-anchor-id="練習問題">練習問題</h3>
+<ol type="1">
+<li><p>整数が可算であることを示せ．</p></li>
+<li><p>正の有理数全体が可算であるかどうか論じよ．</p></li>
+<li><p>以下の集合<span class="math inline">\(V\)</span>のうち，可算集合はどれか？</p>
+<ul>
+<li>区間<span class="math inline">\((0,1)\)</span>に含まれる有理数．</li>
+<li>区間<span class="math inline">\((0,1)\)</span>に含まれる無理数．</li>
+<li>区間<span class="math inline">\((0,1)\)</span>に含まれる実数で<span class="math inline">\(1/\text{整数}\)</span>となるもの．</li>
+<li>正の有理数．</li>
+<li>実数<span class="math inline">\(\mathbb{R}\)</span>(区間<span class="math inline">\((-\infty,\infty)\)</span>)</li>
+<li>実数<span class="math inline">\(\mathbb{R}\)</span>(区間<span class="math inline">\((-\infty,\infty)\)</span>)上の有理数．</li>
+<li>2つの実数の組<span class="math inline">\((x,y)\in\mathbb{R}^{2}\)</span></li>
+<li>2次元空間において<span class="math inline">\(xy\)</span>座標がともに整数となる点の集合．</li>
+<li>1の目が出るまでサイコロを投げ続ける試行の見本空間．</li>
+<li>表が出るまでコインを投げ続ける試行の見本空間．</li>
+</ul></li>
+<li><p>図<a href="#fig-infinite-12" class="quarto-xref"><span>2.4</span></a>のように二次元平面上に等間隔<span class="math inline">\(d\)</span>で平行線が引いてある．長さ<span class="math inline">\(l\)</span>の2本の針が，その中点で直角に交わった十字形を，この平面上に位置，角度ともにランダムに落とす．ただし<span class="math inline">\(l&lt;d\)</span>とする．</p>
+<ol type="1">
+<li>十字形が平行線と交わる確率を求めよ．</li>
+<li>十字形が平行線と一点だけで交わる確率を求めよ．</li>
+</ol></li>
+</ol>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-infinite-12" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-infinite-12-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/buffon2.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-infinite-12-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;2.4: Buffonの針 (十字針の場合)．
+</figcaption>
+</figure>
+</div></div><ol type="1">
+<li><p>二次元平面上に等間隔<span class="math inline">\(d\)</span>の平行線で作られた白黒の市松模様がある．長さ<span class="math inline">\(l\)</span>の針をこの平面上に位置，角度ともにランダムに落とす．ただし<span class="math inline">\(l&lt;d\)</span>とする．このとき針が黒と交わる確率を求めよ．</p></li>
+<li><p>正方形のタイルを敷き詰めた床面に，1個のコインを投げる試行を考える．図<a href="#fig-infinite-14" class="quarto-xref"><span>2.5</span></a>は投げたコインが3枚のタイルにまたがって含まれている状態を表している．タイルは床面の十分大きな領域に敷き詰められており，コインは必ずタイルの上に落ちるとする．また，コインの落ちる位置はタイル上で無作為(ランダム) と考えてよいものとする．タイルの一辺を<span class="math inline">\(l\)</span>[cm]，コインの直径を<span class="math inline">\(r\)</span>[cm]，また<span class="math inline">\(l&gt;r\)</span>であるとして以下の問に答えなさい．</p>
+<ol type="1">
+<li>コイン全体が1枚のタイルの中に完全に含まれる確率はいくつか？</li>
+<li>コインが2枚のタイルにまたがって含まれる確率はいくつか？</li>
+<li>コインが3枚のタイルにまたがって含まれる確率はいくつか？</li>
+<li>コインが4枚のタイルにまたがって含まれる確率はいくつか？</li>
+</ol></li>
+</ol>
+
+<div class="no-row-height column-margin column-container page-columns page-full"><div id="fig-infinite-14" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-infinite-14-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="figs/coin.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-infinite-14-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;2.5: コイン投げの問題(3枚のタイルに含まれる場合)．
+</figcaption>
+</figure>
+</div></div><ol type="1">
+<li><p>床に4cm<span class="math inline">\(\times\)</span><!---->8cmのタイルを隙間なく敷き詰め，直径2cmのコインを無作為に投げる．以下の問いに答えよ．</p>
+<ol type="1">
+<li>コインが1つのタイルに完全に含まれる確率を求めよ．</li>
+<li>コインが2つのタイルのみに跨(また)がる確率を求めよ．</li>
+<li>コインが4つのタイルに跨がる確率を求めよ．</li>
+</ol></li>
+<li><p>長さが<span class="math inline">\(d\mathrm{[m]}\)</span>で電荷<span class="math inline">\(\pm Q\mathrm{[C]}\)</span>を両端に持つ双極子が，<span class="math inline">\(xy\)</span>平面上にランダム(双極子の中心座標が<span class="math inline">\(xy\)</span>平面で一様に分布) に並んだ2次元の誘電体(双極子の向きを表す<span class="math inline">\(-Q\)</span>から<span class="math inline">\(+Q\)</span>に向かうベクトルが<span class="math inline">\(xy\)</span>平面に含まれている)を考える．電界がない状態では双極子の向きは<span class="math inline">\(xy\)</span>平面内でランダム(<span class="math inline">\(x\)</span>軸となす角度が一様に分布)であるが，電界が加えられると双極子の中心を軸として<span class="math inline">\(xy\)</span>平面を回転して一斉に電界に沿って並ぶものとする．</p>
+<p>電界のない状態から<span class="math inline">\(x\)</span>軸に平行に左から右向きに電界を加えたとする．このとき以下の問いに答えなさい．</p>
+<ol type="1">
+<li>電界を加えたとき，中心の<span class="math inline">\(x\)</span>座標が<span class="math inline">\(a\;(-d/2\le a\le d/2)\)</span>である双極子の正電荷が<span class="math inline">\(y\)</span>軸を左から右に横切る確率を求めなさい．</li>
+<li>電界を加えたとき，中心の<span class="math inline">\(x\)</span>座標が区間<span class="math inline">\([-d/2,d/2]\)</span>にある双極子の正電荷が<span class="math inline">\(y\)</span>軸を左から右に横切る確率を求めなさい．</li>
+<li>単位面積あたりの双極子の数を<span class="math inline">\(\rho\mathrm{[\text{個}/m^2]}\)</span>とする．電界を加えたとき，<span class="math inline">\(y\)</span>軸の単位長さあたりを横切る電荷(正も負もあることに注意)を求めなさい．</li>
+</ol></li>
+</ol>
+</section>
+<section id="ヒント" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="ヒント">ヒント</h3>
+<ol type="1">
+<li><ol start="4" type="1">
+<li>一本の針の問題を参考に，1点または2点で交わる場合を分けて図示すればよい．</li>
+</ol></li>
+<li><ol start="5" type="1">
+<li>縦・横・回転の3つの自由度を考えて確率空間を構成すればよい．</li>
+</ol></li>
+<li><ol start="6" type="1">
+<li>コインの中心位置を適当に場合分けして確率空間を構成すればよい．</li>
+</ol></li>
+<li><ol start="8" type="1">
+<li>実在の双極子は3次元空間で考えなくてはいけないので繁雑であるが，2次元の場合は比較的簡単に確率空間を作ることができる．</li>
+</ol></li>
+</ol>
+
+
+</section>
+</section>
+
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./finite_trial.html" class="pagination-link" aria-label="有限試行の確率空間">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">有限試行の確率空間</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./probability_density.html" class="pagination-link" aria-label="確率密度">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">確率密度</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

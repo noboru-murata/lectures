@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; 独立変数の和の性質 – 確率論</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./biblio.html" rel="next">
+<link href="./conditional_probability.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-8b314fffa381587d2ff8c9a35d8c4147.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "見つかりません",
+    "search-matching-documents-text": "一致した文書",
+    "search-copy-link-title": "検索へのリンクをコピー",
+    "search-hide-matches-text": "追加の検索結果を非表示",
+    "search-more-match-text": "追加の検索結果",
+    "search-more-matches-text": "追加の検索結果",
+    "search-clear-button-title": "消去",
+    "search-text-placeholder": "検索",
+    "search-detached-cancel-button-title": "取消",
+    "search-submit-button-title": "検索",
+    "search-label": "サーチ"
+  }
+}</script>
+<script>window.MathJax = { loader: { load: ['[tex]/mathtools'] }, tex: { packages: { '[+]': ['mathtools'] } } };</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar floating slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">メインコンテンツにスキップ</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="ツールバー">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="サイドバーを切り替える" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="パンくずリスト"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./limit_theorem.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">独立変数の和の性質</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="サーチ" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="ウェブサイト">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">確率論</a> 
+        <div class="sidebar-tools-main">
+    <a href="./probability.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="サーチ"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">はじめに</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./finite_trial.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">有限試行の確率空間</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./probability_space.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">一般の確率空間</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./probability_density.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">確率密度</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./random_variable.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">確率変数</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./conditional_probability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">条件付確率と独立性</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./limit_theorem.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">独立変数の和の性質</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./biblio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">文献に関する補遺</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">付録</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./random_number.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">計算機による乱数の生成</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">目次</h2>
+   
+  <ul>
+  <li><a href="#大数の法則" id="toc-大数の法則" class="nav-link active" data-scroll-target="#大数の法則"><span class="header-section-number">6.1</span> 大数の法則</a>
+  <ul class="collapse">
+  <li><a href="#大数の法則-1" id="toc-大数の法則-1" class="nav-link" data-scroll-target="#大数の法則-1"><span class="header-section-number">6.1.1</span> 大数の法則</a></li>
+  <li><a href="#大数の強法則" id="toc-大数の強法則" class="nav-link" data-scroll-target="#大数の強法則"><span class="header-section-number">6.1.2</span> 大数の強法則</a></li>
+  </ul></li>
+  <li><a href="#中心極限定理" id="toc-中心極限定理" class="nav-link" data-scroll-target="#中心極限定理"><span class="header-section-number">6.2</span> 中心極限定理</a>
+  <ul class="collapse">
+  <li><a href="#中心極限定理-1" id="toc-中心極限定理-1" class="nav-link" data-scroll-target="#中心極限定理-1"><span class="header-section-number">6.2.1</span> 中心極限定理</a></li>
+  <li><a href="#中心極限定理の証明" id="toc-中心極限定理の証明" class="nav-link" data-scroll-target="#中心極限定理の証明"><span class="header-section-number">6.2.2</span> 中心極限定理の証明</a></li>
+  </ul></li>
+  <li><a href="#まとめ" id="toc-まとめ" class="nav-link" data-scroll-target="#まとめ">まとめ</a>
+  <ul class="collapse">
+  <li><a href="#練習問題" id="toc-練習問題" class="nav-link" data-scroll-target="#練習問題">練習問題</a></li>
+  <li><a href="#ヒント" id="toc-ヒント" class="nav-link" data-scroll-target="#ヒント">ヒント</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span id="sec-limit-theorem" class="quarto-section-identifier"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">独立変数の和の性質</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="大数の法則" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="大数の法則"><span class="header-section-number">6.1</span> 大数の法則</h2>
+<p>例えば再現性が保証されている物理実験では，同じ実験を繰り返し行うことによって多数の測定値を観測し，その算術平均を用いて測定精度を高めるといった操作が行われる．これは確率的なゆらぎに起因する確率変数の不確実な部分が，同一の確率法則に従う多数の確率変数を足し合わせることによって相殺し取り除かれるという著しい性質によっている．この性質は大数の法則と呼ばれ，統計的な推測において利用される確率論の重要な概念である．</p>
+<section id="大数の法則-1" class="level3" data-number="6.1.1">
+<h3 data-number="6.1.1" class="anchored" data-anchor-id="大数の法則-1"><span class="header-section-number">6.1.1</span> 大数の法則</h3>
+<p>以下では確率変数の列(可算無限でも良い)を<span class="math display">\[\begin{equation*}
+\{X_{n}\}=\{X_{1},X_{2},X_{3},\dotsc\}
+\end{equation*}\]</span>と書く．多くの問題では<span class="math inline">\(X_{n}\)</span>は同じ分布<span class="math inline">\(P^{X}\)</span>に従う場合を扱うが，一般に<span class="math inline">\(X_{n}\)</span>はそれぞれ異なる分布<span class="math inline">\(P^{X_{n}}\)</span>に従っていて構わない．確率変数の従う分布に関する条件はその都度明記することにする．確率変数<span class="math inline">\(X_{n}\)</span>の平均や分散などをまとめて表記するときは<span class="math inline">\(\{\mathbb{E}[X_{n}]\}\)</span>や<span class="math inline">\(\{\mathrm{Var}(X_{n})\}\)</span>のように<span class="math inline">\(\{\cdot\}\)</span>を付けて書く．また，確率変数列に関する性質を書く場合も同様とする．例えば，「<span class="math inline">\(\{\mathrm{Var}(X_{n})\}\)</span>が有界である」とは，分散は非負の値なので上限が有界であることを意味し，<span class="math display">\[\begin{equation*}
+\sup_{n} \mathrm{Var}(X_{n})&lt;\infty
+\end{equation*}\]</span>となることである．</p>
+<p>以上の記法の準備のもと，大数の法則は以下のように述べられる．</p>
+<div id="thm-limit-theorem-1" class="theorem">
+<p><span class="theorem-title"><strong>定理 6.1 (大数の法則)</strong></span> <span class="math inline">\(\{X_n\}\)</span>を確率変数列として<span class="math display">\[\begin{equation*}
+S_n=\sum_{k=1}^n X_k
+\end{equation*}\]</span>とする．また，<span class="math inline">\(\{X_n\}\)</span>は独立で，<span class="math inline">\(\{\mathrm{Var}(X_n)\}\)</span>は有界とする．任意の<span class="math inline">\(\varepsilon&gt;0\)</span>に対して，<span class="math inline">\(n(\varepsilon)\)</span>を十分大きくとれば，すべての<span class="math inline">\(n&gt;n(\varepsilon)\)</span>に対して<span class="math display">\[\begin{equation*}
+\mathrm{Pr}\left(\frac{|S_n-\mathbb{E}[S_n]|}{n}&gt;\varepsilon\right)
+&lt;\varepsilon
+\end{equation*}\]</span>とすることができる．</p>
+</div>
+<p> 以下に大数の法則の簡略な証明を示す．</p>
+<p>まず準備として次の不等式を証明する．</p>
+<div id="thm-limit-theorem-2" class="theorem">
+<p><span class="theorem-title"><strong>定理 6.2 (Čebyševの不等式)</strong></span> 任意の確率変数<span class="math inline">\(X\)</span>において任意の<span class="math inline">\(a&gt;0\)</span>に対して<span class="math display">\[\begin{equation*}
+\mathrm{Pr}(|X(\omega)-\mathbb{E}[X]|&gt;a)
+\le\frac{1}{a^2}\mathrm{Var}(X)
+\end{equation*}\]</span>が成り立つ．</p>
+</div>
+<p> </p>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span><span class="math display">\[\begin{equation*}
+A=\left\{\omega\big||X(\omega)-\mathbb{E}[X]|&gt;a\right\}
+\end{equation*}\]</span> とする．分散の性質から<span class="math display">\[\begin{align*}
+\mathrm{Var}(X)
+&amp;=\mathbb{E}[(X-\mathbb{E}[X])^2]\\
+&amp;=\mathbb{E}[(X-\mathbb{E}[X])^2, \Omega]\\
+&amp;=\mathbb{E}[(X-\mathbb{E}[X])^2, A+A^c]\\
+&amp;=\mathbb{E}[(X-\mathbb{E}[X])^2, A]+\mathbb{E}[(X-\mathbb{E}[X])^2, A^c]\\
+&amp;\ge \mathbb{E}[(X-\mathbb{E}[X])^2,A]\ge a^2 P(A)
+\end{align*}\]</span>であるので，題意が証明される．</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span>まず<span class="math inline">\(a&gt;0\)</span>としてČebyševの不等式より<span class="math display">\[\begin{equation*}
+\mathrm{Pr}(|S_n-\mathbb{E}[S_n]|&gt;a)
+\le\frac{1}{a^2}\mathrm{Var}(S_n)
+\end{equation*}\]</span>が成り立つ．<span class="math inline">\(\{X_n\}\)</span>の独立性より<span class="math display">\[\begin{equation*}
+\mathrm{Var}(S_n)=\sum_{k=1}^n\mathrm{Var}(X_k)\le n\cdot\max_{k}\mathrm{Var}(X_k)
+\end{equation*}\]</span>がいえるので，<span class="math inline">\(a=n\varepsilon\)</span>と置き換えることによって<span class="math display">\[\begin{equation*}
+\mathrm{Pr}\left(\frac{|S_n-\mathbb{E}[S_n]|}{n}&gt;\varepsilon\right)
+\le\frac{1}{n\varepsilon^2}\max_{k}\mathrm{Var}(X_k)
+\end{equation*}\]</span>が成り立つ．ここで<span class="math inline">\(n\to\infty\)</span>とすると右辺は<span class="math inline">\(\{\mathrm{Var}(X_n)\}\)</span>の有界性より<span class="math inline">\(0\)</span>になる．したがって任意の<span class="math inline">\(\varepsilon&gt;0\)</span>に対して<span class="math display">\[\begin{equation*}
+\lim_{n\to\infty}
+\mathrm{Pr}\left(\frac{|S_n-\mathbb{E}[S_n]|}{n}&gt;\varepsilon\right)
+\to 0
+\end{equation*}\]</span>が成り立つ．以上より題意が証明される．</p>
+</div>
+</section>
+<section id="大数の強法則" class="level3" data-number="6.1.2">
+<h3 data-number="6.1.2" class="anchored" data-anchor-id="大数の強法則"><span class="header-section-number">6.1.2</span> 大数の強法則</h3>
+<p>大数の法則と同様な主張ではあるが，より強い意味での収束性を主張する大数の強法則は以下のように述べられる．</p>
+<div id="thm-limit-theorem-3" class="theorem">
+<p><span class="theorem-title"><strong>定理 6.3 (Kolmogorovの大数の強法則)</strong></span> <span class="math inline">\(\{X_n\}\)</span>を確率変数列として<span class="math display">\[\begin{equation*}
+S_n=\sum_{k=1}^n X_k
+\end{equation*}\]</span>とする．<span class="math inline">\(\{X_n\}\)</span>が独立で，<span class="math inline">\(\{\mathrm{Var}(X_n)\}\)</span>が有界ならば<span class="math display">\[\begin{equation*}
+\frac{S_n-\mathbb{E}[S_n]}{n}\to 0 \text{\ a.s.}
+\end{equation*}\]</span>が成り立つ．</p>
+</div>
+<p> 「強法則」というのは上の<span class="math inline">\(S_{n}\)</span>の収束の仕方について，概収束という強い意味での収束性が保証されることを意味している．一方，前節の大数の法則は確率収束という弱い意味で収束を扱っているため，大数の弱法則という場合もある．確率変数の収束については，概収束，平均収束，確率収束，法則収束という異なる収束概念があるが，本講義ではこれ以上詳しくは取り扱わない．なお，強法則の厳密な証明は繁雑なので，興味のある者は成書を参照されたい．</p>
+<p>応用上良く使われる形は以下のように確率変数が同じ分布に従う場合である．この定理により，多数の観測を行いその算術平均を取ることによって対象となる確率変数の平均値を精度良く求めることができることが保証される．</p>
+<div id="thm-limit-theorem-4" class="theorem">
+<p><span class="theorem-title"><strong>定理 6.4 (同分布の場合の大数の強法則)</strong></span> 確率変数列<span class="math inline">\(\{X_n\}\)</span>が独立で同じ分布に従い，<span class="math inline">\(\{\mathbb{E}[|X_n|]\}\)</span>が有界であるとする．<span class="math inline">\(\{X_n\}\)</span>の平均値を<span class="math inline">\(\mu\)</span>とすると，<span class="math display">\[\begin{equation*}
+\frac{S_n}{n}\to \mu\quad \text{a.s.}
+\end{equation*}\]</span>が成り立つ．</p>
+</div>
+<p>分散が有界であるという条件が絶対値の平均が有界という条件に緩められていることに注意する(絶対値の大きな値は2乗するとより大きくなるので，2乗平均が有界という条件の方が絶対値の平均が有界より厳しい)．目的とする確率変数がこの条件を満すならば，十分多くの観測を行うことができるとき，すなわち<span class="math inline">\(n\)</span>が十分大きくとれるとき，平均値<span class="math inline">\(\mu\)</span>の近似値として観測値の算術平均<span class="math display">\[\begin{equation*}
+\frac{S_n}{n}=\frac{\sum_{i=1}^nX_i}{n}
+\end{equation*}\]</span>を使って良いことが定理により保証される．</p>
+<p>さて十分多いとはどの程度の数なのかという問題が残るが，これに対しては次節で述べる中心極限定理が部分的な解答を与えてくれる．</p>
+</section>
+</section>
+<section id="中心極限定理" class="level2 page-columns page-full" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="中心極限定理"><span class="header-section-number">6.2</span> 中心極限定理</h2>
+<p>中心極限定理は大数の法則を精密化したものである．</p>
+<section id="中心極限定理-1" class="level3 page-columns page-full" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="中心極限定理-1"><span class="header-section-number">6.2.1</span> 中心極限定理</h3>
+<p>まず一般的な場合の定理の主張を述べておく．</p>
+<div id="thm-limit-theorem-5" class="theorem">
+<p><span class="theorem-title"><strong>定理 6.5 (Lindebergの中心極限定理)</strong></span> <span class="math inline">\(\{X_n\}\)</span>は独立で，その分散が有界，<span class="math inline">\(S_n=\sum_{k=1}^n X_k\)</span>とする．すべての<span class="math inline">\(\varepsilon&gt;0\)</span>に対し<span class="math display">\[\begin{equation*}
+\begin{multlined}
+\frac{1}{\mathrm{Var}(S_n)}\sum_{k=1}^n
+\mathbb{E}\left[(X_k-\mathbb{E}[X_k])^2,|X_k-\mathbb{E}[X_k]|
+\ge\varepsilon\sqrt{\mathrm{Var}(S_n)}\right]\\
+\to 0 \; (n\to\infty)
+\end{multlined}
+\end{equation*}\]</span>ならば，<span class="math display">\[\begin{equation*}
+T_n=\frac{S_n-\mathbb{E}[S_n]}{\sqrt{\mathrm{Var}(S_n)}}
+\end{equation*}\]</span>の確率法則は，<span class="math inline">\(n\to\infty\)</span>のとき標準正規分布<span class="math inline">\(N(0,1)\)</span>に近づく．</p>
+</div>
+<p><a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;練習問題 (1)</p></div></div><p>この証明は次節に纏めておく．</p>
+<p>上の定理の条件はLindebergの条件と呼ばれる．問題ごとにこの条件が成り立つかどうか調べるのは大変であるが，応用上は確率変数が同分布に従う場合が多く，以下の形の定理が重要である．</p>
+<div id="thm-limit-theorem-6" class="theorem">
+<p><span class="theorem-title"><strong>定理 6.6 (同分布の場合の中心極限定理)</strong></span> <span class="math inline">\(\{X_n\}\)</span>が独立で，正の分散を持つ同じ分布に従うときには中心極限定理が成り立つ．</p>
+</div>
+<p>正の分散を持つとは確率変数が定数ではないことを意味する．また，同分布の場合にはLindebergの条件が1つの確率変数を用いて<span class="math display">\[\begin{equation*}
+\begin{multlined}
+\frac{1}{\mathrm{Var}(X)}
+\mathbb{E}\left[(X-\mathbb{E}[X])^2,|X-\mathbb{E}[X]|\ge\varepsilon\sqrt{n\mathrm{Var}(X)}\right]
+\to 0\\
+(n\to\infty)
+\end{multlined}
+\end{equation*}\]</span>と書かれる．左辺は，平均値から<span class="math inline">\(\sqrt{n\mathrm{Var}(X)}\)</span>以上離れた見本点が得られるという事象<span class="math inline">\(|X-\mathbb{E}[X]|\ge\varepsilon\sqrt{n\mathrm{Var}(X)}\)</span>の起こる確率を表すが，これは<span class="math inline">\(n\)</span>が大きくなるとともに<span class="math inline">\(0\)</span>に近づくので，同分布であれば自動的にLindebergの条件は満足される．</p>
+<p>さて定理の主張するところを大雑把に言えば，たとえ<span class="math inline">\(X_{n}\)</span>が正規分布とは掛け離れた分布に従っていたとしても，<span class="math inline">\(n\)</span>個の確率変数の和<span class="math inline">\(S_n\)</span>はその平均値<span class="math inline">\(\mathbb{E}[S_n]\)</span>を中心に分散<span class="math inline">\(\mathrm{Var}(S_n)\)</span>でほぼ正規分布に従うということである．この状況は平均<span class="math inline">\(\mathbb{E}[X]\)</span>，分散<span class="math inline">\(\mathrm{Var}(X)\)</span>の同分布に従う確率変数の和を考えてみると理解しやすい．この場合<span class="math display">\[\begin{equation*}
+T_n
+=\frac{S_n-\mathbb{E}[S_n]}{\sqrt{n\mathrm{Var}(X)}}
+=\frac{S_n-\mathbb{E}[S_n]}{n}\cdot\frac{1}{\sqrt{\mathrm{Var}(X)/n}}
+\end{equation*}\]</span>が平均<span class="math inline">\(0\)</span>，分散<span class="math inline">\(1\)</span>の標準正規分布に従うので，簡単な変換でわかるように<span class="math inline">\(n\)</span>個の確率変数の算術平均<span class="math display">\[\begin{equation*}
+\frac{S_n}{n}=\frac{\sum_{k=1}^nX_k}{n}=\bar{X}
+\end{equation*}\]</span>はほぼ<span class="math display">\[\begin{equation*}
+\text{平均: }\mathbb{E}[X],\quad
+\text{分散: }\frac{\mathrm{Var}(X)}{n}
+\end{equation*}\]</span>の正規分布に従うことになる．<span class="math inline">\(n\)</span>が有限のとき<span class="math inline">\(S_n\)</span>の分布は完全には正規分布ではないが，<span class="math inline">\(n\)</span>が大きくなるにつれてだんだん正規分布に近づいていく(図<a href="#fig-clt" class="quarto-xref"><span>6.1</span></a>参照)．したがって<span class="math inline">\(n\)</span>がある程度大きければ例えば<span class="math inline">\(S_n/n\)</span>が標準偏差の<span class="math inline">\(\alpha\)</span>倍(<span class="math inline">\(\pm\alpha\sigma\)</span>)の区間<span class="math display">\[\begin{equation*}
+\left[\mathbb{E}[X]-\alpha\sqrt{\frac{\mathrm{Var}(X)}{n}},\;
+\mathbb{E}[X]+\alpha\sqrt{\frac{\mathrm{Var}(X)}{n}}\right]
+\end{equation*}\]</span>に入る確率は正規分布を用いて近似され，ほぼ<span class="math display">\[\begin{equation*}
+\begin{multlined}
+\mathrm{Pr}\left(\mathbb{E}[X]-\alpha\sqrt{\frac{\mathrm{Var}(X)}{n}}
+&lt;\frac{S_n}{n}&lt;\mathbb{E}[X]+\alpha\sqrt{\frac{\mathrm{Var}(X)}{n}}\right)\\
+\simeq\frac{1}{\sqrt{2\pi}}\int_{-\alpha}^{\alpha}e^{-\frac{x^2}{2}}dx
+\end{multlined}
+\end{equation*}\]</span>となる．<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> 具体的な数値としては<span class="math display">\[\begin{align*}
+\alpha&amp;=1&amp;&amp;\frac{1}{\sqrt{2\pi}}\int_{-1}^{1}e^{-\frac{x^2}{2}}dx=0.6827\\
+\alpha&amp;=2&amp;&amp;\frac{1}{\sqrt{2\pi}}\int_{-2}^{2}e^{-\frac{x^2}{2}}dx=0.9545\\
+\alpha&amp;=3&amp;&amp;\frac{1}{\sqrt{2\pi}}\int_{-3}^{3}e^{-\frac{x^2}{2}}dx=0.9973
+\end{align*}\]</span>のようになる．<span class="math inline">\(n\)</span>が大きくなるにしたがって分散は小さくなり，<span class="math inline">\(n\to\infty\)</span>では<span class="math inline">\(0\)</span>となる．これは確率変数の算術平均が平均値に一致することを言っており，中心極限定理は大数の法則を精密化したものとみることもできる．</p>
+<div class="no-row-height column-margin column-container"><div id="fn2"><p><sup>2</sup>&nbsp;練習問題 (1)</p></div></div><div id="fig-clt" class="quarto-layout-panel page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-clt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: center;">
+<p><img src="figs/clt-p1.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: center;">
+<p><img src="figs/clt-p2.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: center;">
+<p><img src="figs/clt-p3.svg" class="img-fluid figure-img"></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: center;">
+<p><img src="figs/clt-p4.svg" class="img-fluid figure-img"></p>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-clt-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+図&nbsp;6.1: 中心極限定理の成り立つ様子： <span class="math inline">\([-\sqrt{3},\sqrt{3}]\)</span>上の独立な一様乱数<span class="math inline">\(X_i\)</span> (平均0，分散1)を用いて <span class="math inline">\(Y=\sum_{i=1}^nX_i/\sqrt{n}\)</span>を作り，histogramを描いたもの．縦軸は正規化して密度にしてある． <span class="math inline">\(n\)</span>が大きくなるに従って正規分布の密度に近づいていく様子がわかる． <span class="math inline">\(n=10\)</span>では正規分布の密度を重ね合わせて描いた．
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="中心極限定理の証明" class="level3" data-number="6.2.2">
+<h3 data-number="6.2.2" class="anchored" data-anchor-id="中心極限定理の証明"><span class="header-section-number">6.2.2</span> 中心極限定理の証明</h3>
+<p>まず，証明のために以下の補題を用意する．</p>
+<div id="lem-limit-theorem-1" class="lemma theorem">
+<p><span class="theorem-title"><strong>補題 6.1</strong></span> 各<span class="math inline">\(n\)</span>に対して複素数列<span class="math display">\[\begin{equation*}
+\alpha_{n1},\alpha_{n2},\dotsc,\alpha_{nN}
+\qquad (N=N(n)&lt;\infty)
+\end{equation*}\]</span>が与えられ，<span class="math display">\[\begin{align*}
+\alpha_n&amp;=\sum_{k=1}^{N(n)}\alpha_{nk}\to\alpha
+&amp;&amp; (n\to\infty),\\
+\beta_n&amp;=\max_{k}|\alpha_{nk}|\to0
+&amp;&amp; (n\to\infty),\\
+\gamma_n&amp;=\sum_{k=1}^{N(n)}|\alpha_{nk}|&lt;b
+&amp;&amp;(\text{$b$は$n$に無関係な定数})
+\end{align*}\]</span>が満たされているとする．このとき<span class="math display">\[\begin{equation*}
+\prod_{k=1}^{N(n)}(1+\alpha_{nk})\to e^\alpha \quad (n\to\infty).
+\end{equation*}\]</span>が成り立つ．</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>証明</em>. </span>題意を示すには<span class="math display">\[\begin{equation*}
+f_n=\log\prod_{k=1}^{N(n)}(1+\alpha_{nk})
+=\sum_{k=1}^{N(n)}\log(1+\alpha_{nk})
+\end{equation*}\]</span>とおいたとき，<span class="math inline">\(f_n\)</span>が<span class="math inline">\(\alpha\)</span>に収束することを示せばよい．対数関数のTaylor展開は<span class="math display">\[\begin{equation*}
+\log(1+z)
+=z-\frac{1}{2}z^2+\frac{1}{3}z^3+\dotsb
+\quad\text{(収束半径は$|z|&lt;1$)}
+\end{equation*}\]</span>であるが，<span class="math display">\[\begin{equation*}
+\log(1+z)-z
+=\int_0^z\frac{1}{1+z'}dz'-\int_0^z1dz'
+=\int_0^z\frac{-z'}{1+z'}dz'
+\end{equation*}\]</span>であることに注意すると，<span class="math inline">\(|z|&lt;1/2\)</span>の場合には<span class="math display">\[\begin{align*}
+\frac{1}{2}&lt;|1+z|&lt;\frac{3}{2}
+\quad\Leftrightarrow\quad
+\frac{2}{3}&lt;\frac{1}{|1+z|}&lt;2
+\end{align*}\]</span>であるから<span class="math display">\[\begin{align*}
+|\log(1+z)-z|
+&amp;=\left|\int_0^z\frac{-z'}{1+z'}dz'\right|\\
+&amp;\le\left|\int_0^z\frac{z'}{|1+z'|}dz'\right|\\
+&amp;&lt;\left|\int_0^z 2 z'dz'\right|=|z^2|
+\end{align*}\]</span>が言える．ここで<span class="math inline">\(|\theta|&lt;1\)</span>である適当な複素数<span class="math inline">\(\theta\)</span>を用いると<span class="math display">\[\begin{equation*}
+\log(1+z)
+=z+\theta z^2
+\quad |z|&lt;\frac{1}{2},\ |\theta|&lt;1
+\end{equation*}\]</span>と書けることがわかる(平均値の定理)．ただし<span class="math inline">\(\theta\)</span>は<span class="math inline">\(z\)</span>に依存して決まることに注意する．これを用いると<span class="math display">\[\begin{align*}
+f_n
+&amp;=\sum_{k}\left\{\alpha_{nk}
++\theta_k\alpha_{nk}^2\right\}\\
+&amp;=\alpha_{n}+\sum_{k}\theta_k\alpha_{nk}^2
+\end{align*}\]</span>となり，<span class="math inline">\(f_n\)</span>と<span class="math inline">\(\alpha\)</span>の差は<span class="math inline">\(|\theta_k|&lt;1\)</span>に注意すると<span class="math display">\[\begin{align*}
+|f_n-\alpha|
+&amp;\le|\alpha_n-\alpha|
++\sum_{k}\left|\theta_k\alpha_{nk}^2\right|\\
+&amp;\le|\alpha_n-\alpha|
++ \max_k|\alpha_{nk}|\cdot\sum_{k}|\theta_k\alpha_{nk}|\\
+&amp;\le|\alpha_n-\alpha|+\beta_n\gamma_n\\
+&amp;\to 0 \quad(n\to\infty)
+\end{align*}\]</span>で上界が評価されるので，題意が証明された．</p>
+</div>
+<p>この補題は<span class="math display">\[\begin{equation*}
+\lim_{n\to\infty}\left(1+\frac{x}{n}\right)^n
+= e^x
+\end{equation*}\]</span>をより一般的な場合に拡張したものになっている．</p>
+<p>また，証明の途中で用いたTaylor展開の上限の評価は平均値の定理の応用である．一般に関数<span class="math inline">\(f(x)\)</span>の点<span class="math inline">\(a\)</span>のまわりにおけるTaylor展開は<span class="math display">\[\begin{multline*}
+f(x)=f(a)
++(x-a)\frac{f'(a)}{1!}
++(x-a)^2\frac{f''(a)}{2!}
++\dotsb\\
++(x-a)^{n-1}\frac{f^{(n-1)}(a)}{(n-1)!}
++(x-a)^n\frac{f^{(n)}(\xi)}{n!}
+\end{multline*}\]</span>と書くことができるので，これを用いて示してもよい．ただし<span class="math inline">\(\xi\)</span>は<span class="math display">\[\begin{equation*}
+\xi=a+\theta(x-a),\quad 0&lt;\theta&lt;1
+\end{equation*}\]</span>であり，<span class="math inline">\(a\)</span>と<span class="math inline">\(x\)</span>の間の数である．</p>
+<p>この補題を用いて中心極限定理の証明を行う．</p>
+<p>まず<span class="math display">\[\begin{equation*}
+Y_{nk}=\frac{X_k-\mathbb{E}[X_k]}{\sqrt{\mathrm{Var}(S_n)}}
+\end{equation*}\]</span>とおくと，<span class="math inline">\(T_n\)</span>は<span class="math display">\[\begin{equation*}
+T_n=\sum_{k=1}^nY_{nk}
+\end{equation*}\]</span>と表される．このとき<span class="math display">\[\begin{align*}
+\mathbb{E}[Y_{nk}]&amp;=0, \\
+\mathrm{Var}(Y_{nk})&amp;=\mathbb{E}[Y_{nk}^2],\\
+\mathbb{E}[T_n] &amp;=0, \\
+\mathrm{Var}(T_n)&amp;=\sum_{k=1}^n\mathrm{Var}(Y_{nk})
+=\sum_{k=1}^n\mathbb{E}[Y_{nk}^2] =\frac{\mathrm{Var}(S_n)}{\mathrm{Var}(S_n)}=1
+\end{align*}\]</span>となるので，定理の仮定であるLindebergの条件は<span class="math display">\[\begin{equation*}
+\sum_{k=1}^n\mathbb{E}[Y_{nk}^2,|Y_{nk}|\ge\varepsilon]\to 0
+\quad(\forall\varepsilon&gt;0,\;n\to\infty)
+\end{equation*}\]</span>と書くことができる．</p>
+<p>さて<span class="math inline">\(\{Y_{nk},k=1,2,\dotsc,n\}\)</span>は独立であるから，<span class="math inline">\(T_n\)</span>の特性関数は独立変数の平均値の乗法性より<span class="math display">\[\begin{equation*}
+\mathbb{E}[e^{izT_n}]=\prod_{k=1}^{n}\mathbb{E}[e^{izY_{nk}}]
+\end{equation*}\]</span>と分解できる．</p>
+<p>補題を使うため，以下のように<span class="math inline">\(\alpha_{nk}\)</span>を定める．<span class="math display">\[\begin{align*}
+\alpha_{nk}&amp;=\mathbb{E}[e^{izY_{nk}}]-1
+\end{align*}\]</span>(平均の分解<span class="math inline">\(E(\cdot)=\mathbb{E}[\cdot,|Y_{nk}|&lt;\varepsilon] +\mathbb{E}[\cdot,|Y_{nk}|\ge\varepsilon]\)</span>を用いる) <span class="math display">\[\begin{align*}
+&amp;=\mathbb{E}[e^{izY_{nk}},|Y_{nk}|&lt;\varepsilon]
++\mathbb{E}[e^{izY_{nk}},|Y_{nk}|\ge\varepsilon]-1
+\end{align*}\]</span> (指数関数を適当な項までTaylor展開する) <span class="math display">\[\begin{align*}
+&amp;=\mathbb{E}\left[1+izY_{nk}-\frac{1}{2}z^2Y_{nk}^2
++\frac{1}{6}\theta_3|zY_{nk}|^3,|Y_{nk}|&lt;\varepsilon\right]\\
+&amp;\phantom{=}\quad
++\mathbb{E}\left[1+izY_{nk}+\frac{1}{2}\theta_2z^2Y_{nk}^2,
+|Y_{nk}|\ge\varepsilon\right]-1
+\quad(|\theta_2|,|\theta_3|\le1)
+\end{align*}\]</span> (もう一度<span class="math inline">\(\mathbb{E}[\cdot]=\mathbb{E}[\cdot,|Y_{nk}|&lt;\varepsilon] +\mathbb{E}[\cdot,|Y_{nk}|\ge\varepsilon]\)</span>を用いる) <span class="math display">\[\begin{align*}
+&amp;=iz\mathbb{E}[Y_{nk}]
+-\left(\frac{1}{2}z^2\mathbb{E}[Y_{nk}^2]
+-\frac{1}{2}z^2\mathbb{E}[Y_{nk}^2,|Y_{nk}|\ge\varepsilon]\right)\\
+&amp;\phantom{=}\quad
++\frac{1}{6}|z|^3\mathbb{E}[\theta_3|Y_{nk}|^3,|Y_{nk}|&lt;\varepsilon]
++\frac{1}{2}\mathbb{E}[\theta_2z^2Y_{nk}^2,|Y_{nk}|\ge\varepsilon]
+\end{align*}\]</span> (<span class="math inline">\(\mathbb{E}[Y_{nk}]=0\)</span>および3乗のうち一つを<span class="math inline">\(\varepsilon\)</span>で押さえる) <span class="math display">\[\begin{align*}
+&amp;=-\frac{1}{2}z^2\mathbb{E}[Y_{nk}^2]
++\frac{1}{2}z^2(1+\theta'_2)\mathbb{E}[Y_{nk}^2,|Y_{nk}|\ge\varepsilon]
++\frac{1}{6}|z|^3\theta'_3\varepsilon\mathbb{E}[|Y_{nk}|^2]\\
+&amp;\quad(\text{ただし }|\theta'_2|,|\theta'_3|\le1)
+\end{align*}\]</span> ただし指数関数のTaylor展開を<span class="math inline">\(n-1\)</span>次でとめたとき<span class="math display">\[\begin{equation*}
+e^{iz}=1+iz+\frac{(iz)^2}{2!}+\frac{(iz)^3}{3!}+\dotsb
++\frac{(iz)^{n-1}}{(n-1)!}+f(z)
+\end{equation*}\]</span>の末尾の項<span class="math inline">\(f(z)\)</span>はその<span class="math inline">\(n\)</span>階微分が<span class="math display">\[\begin{equation*}
+\frac{d^n}{dz^n}f(z)=\frac{d^n}{dz^n}e^{iz}=i^ne^{iz}
+\end{equation*}\]</span>となることを用いると<span class="math display">\[\begin{align*}
+f(z)
+&amp;=\int_0^z\int_0^{z_1}\int_0^{z_2}\dotsi\int_0^{z_{n-1}}
+i^ne^{iz_n}dz_ndz_{n-1}\dotsm dz_1
+\end{align*}\]</span>となることから<span class="math display">\[\begin{align*}
+|f(z)|
+&amp;=\left|\int_0^z\int_0^{z_1}\int_0^{z_2}\dotsi\int_0^{z_{n-1}}
+i^ne^{iz_n}dz_ndz_{n-1}\dotsm dz_1\right|\\
+&amp;\le\left|\int_0^z\int_0^{z_1}\int_0^{z_2}\dotsi\int_0^{z_{n-1}}|
+i^ne^{iz_n}|dz_ndz_{n-1}\dotsm dz_1\right|\\
+&amp;=\left|\int_0^z\int_0^{z_1}\int_0^{z_2}\dotsi\int_0^{z_{n-1}}
+1dz_ndz_{n-1}\dotsm dz_1\right|\\
+&amp;=\frac{|z|^n}{n!}
+\end{align*}\]</span>と評価できるので，適当な複素数<span class="math inline">\(\theta\)</span>を用いて<span class="math display">\[\begin{align*}
+e^{iz}&amp;=1+iz+\frac{1}{2}\theta_2|z|^2&amp;&amp;|\theta_2|\le1\\
+e^{iz}&amp;=1+iz-\frac{1}{2}z^2+\frac{1}{6}\theta_3|z|^3&amp;&amp;|\theta_3|\le1
+\end{align*}\]</span>さらに一般には<span class="math display">\[\begin{align*}
+e^{iz}&amp;=\sum_{k=0}^{n-1}\frac{(iz)^k}{k!}+\frac{\theta|z|^n}{n!}
+&amp;&amp;|\theta|\le1
+\end{align*}\]</span>と展開できることを使っている．またこの場合<span class="math inline">\(\theta_2,\theta_3\)</span>は<span class="math inline">\(Y\)</span>に依存するが，平均値の定理を用いると<span class="math display">\[\begin{equation*}
+\mathbb{E}[\theta(Y)Y^2]=\theta'\mathbb{E}[Y^2],\quad |\theta'|\le1
+\end{equation*}\]</span>のように適当な<span class="math inline">\(\theta'_2,\theta'_3\)</span>で置き換えられることに注意する．</p>
+<p>この<span class="math inline">\(\alpha_{nk}\)</span>が補題の条件を満たしていることを確認すれば証明は終わる．まずLindebergの条件より任意の<span class="math inline">\(\varepsilon\)</span>に対して<span class="math display">\[\begin{equation*}
+\max_k\mathbb{E}[Y_{nk}^2,|Y_{nk}|\ge\varepsilon]
+\le\sum_k\mathbb{E}[Y_{nk}^2,|Y_{nk}|\ge\varepsilon]\to0
+\quad(n\to\infty)
+\end{equation*}\begin{align*}
+\max_k\mathbb{E}[Y_{nk}^2]
+&amp;=\max_k\mathbb{E}[Y_{nk}^2,|Y_{nk}|\le\varepsilon]
++\max_k\mathbb{E}[Y_{nk}^2,|Y_{nk}|\ge\varepsilon]\\
+&amp;\le\varepsilon^2+\sum_k\mathbb{E}[Y_{nk}^2,|Y_{nk}|\ge\varepsilon]
+\to\varepsilon^2
+\quad(n\to\infty)
+\end{align*}\]</span>が成り立つ．また<span class="math inline">\(\theta'_2,\theta'_3\)</span>は絶対値が1以下なので，それぞれを1で置き換えたものが上界を与えることに注意すると<span class="math display">\[\begin{equation*}
+\max_k|\alpha_{nk}|
+\le\frac{1}{2}z^2\varepsilon^2+\frac{1}{6}|z|^3\varepsilon^3
+\to0
+\quad(n\to\infty,\;\varepsilon\to0)
+\end{equation*}\]</span>が言える．なお，<span class="math inline">\(\varepsilon\)</span>は任意に取ってよいのでいくらでも小さくできることに注意する．</p>
+<p>また，<span class="math inline">\(\sum \mathbb{E}[Y_{nk}^2]=1\)</span>に注意すると<span class="math display">\[\begin{align*}
+\sum_k\alpha_{nk}
+&amp;=-\frac{1}{2}z^2
++\frac{1}{2}z^2(1+\theta''_2)\sum_k\mathbb{E}[Y_{nk}^2,|Y_{nk}|\ge\varepsilon]\\
+&amp;\phantom{=}+\frac{1}{6}|z|^3\theta''_3\varepsilon
+\quad(|\theta''_2|,|\theta''_3|\le1)
+\end{align*}\]</span>であるが，これも上と同様にして<span class="math display">\[\begin{equation*}
+\sum_k\alpha_{nk}\to -\frac{1}{2}z^2
+\quad(n\to\infty,\;\varepsilon\to0)
+\end{equation*}\]</span>であることが言える．</p>
+<p>最後に<span class="math inline">\(\sum_k\mathbb{E}[Y_{nk}^2]=\sum_k|\mathbb{E}[Y_{nk}^2]|=1\)</span>であることを用いると<span class="math display">\[\begin{equation*}
+\sum_k|\alpha_{nk}|\le
+\frac{1}{2}z^2+z^2+\frac{1}{6}|z|^3\varepsilon
+\end{equation*}\]</span>と評価できるので，<span class="math inline">\(n\)</span>によらず有界であることが判る．</p>
+<p>以上より，上に定めた<span class="math inline">\(\alpha_{nk}\)</span>という系列は補題の条件を満たしているので，<span class="math inline">\(T_n\)</span>の特性関数は<span class="math display">\[\begin{equation*}
+\mathbb{E}[e^{izT_n}]
+=\prod_{k}\mathbb{E}[e^{izY_{nk}}]
+=\prod_{k}\left(1+\alpha_{nk}\right)
+\to e^{-z^2/2}
+\end{equation*}\]</span>に収束することが判る．これは標準正規分布の特性関数<span class="math display">\[\begin{equation*}
+\frac{1}{\sqrt{2\pi}}\int e^{izx}e^{-\frac{x^2}{2}}dx
+=\frac{1}{\sqrt{2\pi}}\int e^{-\frac{(x-iz)^2+z^2}{2}}dx
+=e^{-z^2/2}
+\end{equation*}\]</span>と一致する．</p>
+</section>
+</section>
+<section id="まとめ" class="level2 unnumbered page-columns page-full">
+<h2 class="unnumbered anchored" data-anchor-id="まとめ">まとめ</h2>
+<p><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a></p>
+<div class="no-row-height column-margin column-container"><div id="fn3"><p><sup>3</sup>&nbsp;練習問題 (2) (3) (4) (5) (6) (7) (8) (9) (10)</p></div></div><ul>
+<li>大数の法則とその条件</li>
+<li>中心極限定理とその条件</li>
+</ul>
+<section id="練習問題" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="練習問題">練習問題</h3>
+<ol type="1">
+<li><p>中心極限定理において定義された<span class="math inline">\(T_{n}\)</span>の分布が<span class="math inline">\(n\to\infty\)</span>のとき標準正規分布に従うことから，<span class="math inline">\(S_{n}/n\)</span>の従う分布の平均と分散を求めよ．</p></li>
+<li><p><span class="math inline">\(n\)</span>個の独立な確率変数<span class="math inline">\(X_1,\ X_2,\dotsc,X_n\)</span>があり，いづれも<span class="math display">\[\begin{align*}
+P(X_i=+1)&amp;=\frac{1}{2}\\
+P(X_i=-1)&amp;=\frac{1}{2}
+\end{align*}\]</span>という確率法則に従うとき，以下の問いに答えよ．</p>
+<ol type="1">
+<li>確率変数<span class="math inline">\(Z\)</span>を<span class="math display">\[\begin{equation*}
+Z
+=\frac{X_1+X_2+\dotsb+X_n}{\sqrt{n}}
+=\frac{1}{\sqrt{n}}\sum_{i=1}^n X_i
+\end{equation*}\]</span>で定義するとき，その分散，および特性関数を求めよ．</li>
+<li>確率変数<span class="math inline">\(Z\)</span>において，<span class="math inline">\(n\to\infty\)</span>としたときの特性関数と<span class="math inline">\(Z\)</span>の従う確率分布の密度関数を求めよ．</li>
+</ol></li>
+<li><p><span class="math inline">\(n\)</span>個の独立な確率変数<span class="math inline">\(X_1,\ X_2,\dotsc,X_n\)</span>があり，いづれも確率密度関数<span class="math display">\[\begin{equation*}
+f(x)=
+\begin{cases}
+\frac{1}{2},&amp;-1\le x\le1\\
+0,&amp;\text{それ以外}
+\end{cases}
+\end{equation*}\]</span>で表される分布に従うとき，以下の問いに答えよ．</p>
+<ol type="1">
+<li>確率変数<span class="math inline">\(Z\)</span>を<span class="math display">\[\begin{equation*}
+Z
+=\frac{X_1+X_2+\dotsb+X_n}{\sqrt{n}}
+=\frac{1}{\sqrt{n}}\sum_{i=1}^n X_i
+\end{equation*}\]</span>で定義するとき，その分散，および特性関数を求めよ．</li>
+<li>確率変数<span class="math inline">\(Z\)</span>において，<span class="math inline">\(n\to\infty\)</span>としたときの特性関数と<span class="math inline">\(Z\)</span>の従う確率分布の密度関数を求めよ．</li>
+</ol></li>
+<li><p><span class="math inline">\(2n\)</span>個の独立な確率変数<span class="math inline">\(U_1,\ U_2,\dotsc,U_{2n}\)</span>があり，いずれも区間<span class="math inline">\([0,1]\)</span>上の一様分布に従っているとする．確率変数<span class="math inline">\(Y,Z\)</span>を<span class="math display">\[\begin{align*}
+Y&amp;=\frac{U_1-U_2+\dotsb+U_{2n-1}-U_{2n}}{2n}
+=\frac{1}{2n}\sum_{i=1}^{2n} (-1)^iU_i,\\
+Z&amp;=\sqrt{n}Y
+\end{align*}\]</span>で定義するとき，以下の問いに答えよ．</p>
+<ol type="1">
+<li><span class="math inline">\(Y,Z\)</span>のそれぞれの特性関数を求めよ．</li>
+<li>前の問の確率変数<span class="math inline">\(Y,Z\)</span>において，<span class="math inline">\(n\to\infty\)</span>としたときの特性関数を求めよ．</li>
+<li>前の問の結果から確率変数<span class="math inline">\(Y,Z\)</span>はどのような分布に従うか答えよ．</li>
+</ol></li>
+<li><p>以下の各問に答えよ．</p>
+<ol type="1">
+<li>平均<span class="math inline">\(0\)</span>，分散<span class="math inline">\(\sigma^2\)</span>の正規分布の特性関数を求めよ．</li>
+<li><span class="math inline">\(n\)</span>個の独立な確率変数<span class="math inline">\(N_i,\; i=1,2,\dotsc,n\)</span>が平均<span class="math inline">\(0\)</span>，分散<span class="math inline">\(\sigma_i^2,\; i=1,2,\dotsc,n\)</span>の正規分布に従っているとする．以下で定義する確率変数<span class="math inline">\(S\)</span><span class="math display">\[\begin{equation*}
+S=\frac{1}{\sqrt{n}}\sum_{i=1}^{n}N_i
+\end{equation*}\]</span>の特性関数を求めよ．</li>
+<li>前問の結果から，異なる正規分布に従う独立な確率変数の和はどのような確率分布に従うか説明せよ．</li>
+<li>確率変数<span class="math inline">\(X\)</span>が次の式で表される確率密度関数に従っているとする．<span class="math display">\[\begin{equation*}
+f(x)
+=\frac{1}{\pi(1+x^2)},
+\quad (-\infty&lt;x&lt;\infty)
+\end{equation*}\]</span>このとき<span class="math inline">\(X\)</span>の特性関数を求めよ．</li>
+<li><span class="math inline">\(n\)</span>個の独立な確率変数<span class="math inline">\(X_i,\; i=1,2,\dotsc,n\)</span>が前問の確率密度関数で表される分布に従っているとする．以下で定義する確率変数<span class="math inline">\(R\)</span><span class="math display">\[\begin{equation*}
+R=\frac{1}{\sqrt{n}}\sum_{i=1}^{n}X_i
+\end{equation*}\]</span>の特性関数を求めよ．</li>
+<li><span class="math inline">\(n\to\infty\)</span>とするとき「<span class="math inline">\(R\)</span>は中心極限定理に従わない」ことを示せ．またそれは何故かを<span class="math inline">\(X\)</span>の分散を計算することによって簡潔に説明せよ．</li>
+</ol></li>
+<li><p>確率変数<span class="math inline">\(U\)</span>は区間<span class="math inline">\((0,1)\)</span>上の一様分布に従うとする．以下の問いに答えよ．</p>
+<ol type="1">
+<li>確率変数<span class="math inline">\(U\)</span>の平均と分散を求めよ．</li>
+<li>確率変数<span class="math inline">\(U\)</span>と同じ分布に従う独立な2つの確率変数<span class="math inline">\(U_{1},U_{2}\)</span>を考える．<span class="math display">\[\begin{equation*}
+X=(U_{1}-U_{2})/2
+\end{equation*}\]</span>とするとき，確率変数<span class="math inline">\(X\)</span>の平均と分散を求めよ．</li>
+<li>確率変数<span class="math inline">\(N\)</span>は正規分布に従い，その平均と分散は確率変数<span class="math inline">\(X\)</span>の平均と分散と等しいとする．確率変数<span class="math inline">\(N\)</span>の特性関数を求めよ．</li>
+<li>確率変数<span class="math inline">\(X\)</span>と同じ分布に従う独立な<span class="math inline">\(n\)</span>個の確率変数<span class="math inline">\(X_{1},X_{2},\dotsc,X_{n}\)</span>を考える．<span class="math display">\[\begin{equation*}
+T_{n}=\frac{X_{1}+X_{2}+\dotsc+X_{n}}{\sqrt{n}}
+\end{equation*}\]</span>とするとき，その平均と分散を求めよ．</li>
+<li>確率変数<span class="math inline">\(T_{n}\)</span>の特性関数<span class="math inline">\(\phi_{n}(s)\)</span>を求めよ．</li>
+<li>特性関数<span class="math inline">\(\phi_{n}(s)\)</span>の<span class="math inline">\(n\to\infty\)</span>における極限<span class="math inline">\(\lim_{n\to\infty}\phi_{n}(s)\)</span>を求めよ．</li>
+</ol></li>
+<li><p>確率変数<span class="math inline">\(U\)</span>は区間<span class="math inline">\((-a,a)\)</span>上の一様分布 (<span class="math inline">\(a&gt;0\)</span>) に従うとする．以下の問いに答えよ．</p>
+<ol type="1">
+<li>確率変数<span class="math inline">\(U\)</span>の分散を求めよ．</li>
+<li>確率変数<span class="math inline">\(N\)</span>は正規分布に従い，その平均と分散は確率変数<span class="math inline">\(U\)</span>の平均と分散と等しいとする．確率変数<span class="math inline">\(N\)</span>の特性関数<span class="math inline">\(\phi^{N}(s)\)</span>を求めよ．</li>
+<li>確率変数<span class="math inline">\(U\)</span>と同じ分布に従う独立な<span class="math inline">\(n\)</span>個の確率変数 <span class="math inline">\(U_{1},U_{2},\dotsc,U_{n}\)</span> を考える．<span class="math display">\[\begin{equation*}
+S_{n}=b\cdot\frac{U_{1}+U_{2}+\dotsc+U_{n}}{n},\quad(b&gt;0)
+\end{equation*}\]</span>とするとき，<span class="math inline">\(S_{n}\)</span>の分散が1となる<span class="math inline">\(b\)</span>を求めよ．</li>
+<li>前問の確率変数<span class="math inline">\(U_{1},U_{2},\dotsc,U_{n}\)</span>を用いて<span class="math display">\[\begin{equation*}
+T_{n}=\frac{U_{1}+U_{2}+\dotsc+U_{n}}{\sqrt{n}}
+\end{equation*}\]</span>とするとき，確率変数<span class="math inline">\(T_{n}\)</span>の特性関数<span class="math inline">\(\phi^{T_{n}}(s)\)</span>を求めよ．</li>
+<li>特性関数<span class="math inline">\(\phi^{T_{n}}(s)\)</span>の<span class="math inline">\(n\to\infty\)</span>における極限<span class="math inline">\(\lim_{n\to\infty}\phi^{T_{n}}(s)\)</span>を求めよ．</li>
+</ol></li>
+<li><p>確率変数<span class="math inline">\(X\)</span>は，確率分布(密度ではなく分布関数であることに注意) <span class="math display">\[\begin{equation*}
+f(x)
+=
+\begin{cases}
+\kappa e^{-x/\lambda},&amp;(x\ge0)\\
+0,&amp;(x&lt;0)
+\end{cases}
+\end{equation*}\]</span> に従うとする．以下の問に答えなさい．</p>
+<ol type="1">
+<li>上記の関数<span class="math inline">\(f\)</span>が確率密度となるように，<span class="math inline">\(\kappa\)</span>を<span class="math inline">\(\lambda\)</span>で表しなさい．</li>
+<li><span class="math inline">\(\lambda\)</span>が与えられたときの<span class="math inline">\(X\)</span>の平均<span class="math inline">\(\mathbb{E}[X]\)</span>を求めなさい．</li>
+<li><span class="math inline">\(\lambda\)</span>が与えられたときの<span class="math inline">\(X\)</span>の分散<span class="math inline">\(\mathrm{Var}(X)\)</span>を求めなさい．</li>
+<li><span class="math inline">\(X\)</span>と同じ分布に従う<span class="math inline">\(n\)</span>個の独立な確率変数<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>を得たとする．これらを用いて新たな確率変数<span class="math display">\[\begin{equation*}
+Z=\frac{\sqrt{n}(\bar{X}-\mathbb{E}[X])}{\sqrt{\mathrm{Var}(X)}}
+\end{equation*}\]</span>を定義する．ただし<span class="math display">\[\begin{equation*}
+\bar{X}=\frac{X_{1}+X_{2}+\dotsb+X_{n}}{n}
+\end{equation*}\]</span>である．確率変数<span class="math inline">\(Z\)</span>の特性関数を求め，できるだけ式を見易くまとめなさい．</li>
+<li><span class="math inline">\(n\to\infty\)</span>となるとき，確率変数<span class="math inline">\(Z\)</span>はどのような分布に収束するか？その確率密度関数を書き下しなさい．</li>
+</ol></li>
+<li><p>確率変数<span class="math inline">\(X\)</span>は，確率分布(密度ではなく分布関数であることに注意) <span class="math display">\[\begin{equation*}
+P(X=k)
+=
+\frac{\lambda^{k}e^{-\lambda}}{k!},
+\quad (k=0,1,2,\dotsc)
+\end{equation*}\]</span> に従うとする．以下の問に答えなさい．</p>
+<ol type="1">
+<li>確率変数<span class="math inline">\(X\)</span>の平均値<span class="math display">\[\begin{equation*}
+\mathbb{E}[X]
+=\sum_{k=0}^{\infty}kP(X=k)
+=\sum_{k=0}^{\infty}k\frac{\lambda^{k}e^{-\lambda}}{k!}
+\end{equation*}\]</span>を求めなさい．(ヒント: 指数関数のテーラー展開は以下のようになる．) <span class="math display">\[\begin{equation*}
+e^{\lambda}
+=1+\lambda+\frac{1}{2}\lambda^{2}+\frac{1}{3!}\lambda^{3}+\dotsb
+=\sum_{k=0}^{\infty}\frac{\lambda^{k}}{k!}
+\end{equation*}\]</span></li>
+<li>確率変数<span class="math inline">\(X\)</span>の分散<span class="math display">\[\begin{equation*}
+\begin{multlined}
+\mathrm{Var}(X)
+=\mathbb{E}[(X-E[X])^{2}]
+=\mathbb{E}[X^{2}]-\mathbb{E}[X]^{2}\\
+=\sum_{k=0}^{\infty}k^{2}P(X=k) - \mathbb{E}[X]^{2}
+\end{multlined}
+\end{equation*}\]</span>を求めなさい．(ヒント: <span class="math inline">\(\mathbb{E}[X(X-1)]\)</span>を考えると計算が簡単になる．)</li>
+<li>確率変数<span class="math inline">\(X\)</span>の特性関数をを求めなさい．</li>
+<li><span class="math inline">\(X\)</span>と同じ分布に従う<span class="math inline">\(n\)</span>個の独立な確率変数<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>を得たとする．これらを用いて新たな確率変数<span class="math display">\[\begin{equation*}
+Z=\frac{\sqrt{n}(\bar{X}-\mathbb{E}[X])}{\sqrt{\mathrm{Var}(X)}}
+\end{equation*}\]</span>を定義する．ただし<span class="math display">\[\begin{equation*}
+\bar{X}=\frac{X_{1}+X_{2}+\dotsb+X_{n}}{n}
+\end{equation*}\]</span>である．確率変数<span class="math inline">\(Z\)</span>の特性関数を求め，できるだけ式を見易くまとめなさい．</li>
+<li><span class="math inline">\(n\to\infty\)</span>となるとき，確率変数<span class="math inline">\(Z\)</span>はどのような分布に収束するか？その確率密度関数を書き下しなさい．</li>
+</ol></li>
+<li><p>確率変数<span class="math inline">\(X\)</span>は確率密度<span class="math display">\[\begin{equation*}
+f(x)
+=\alpha x e^{-x/\lambda}
+\quad (x\ge 0)
+\end{equation*}\]</span>に従うとする．以下の問に答えなさい．</p>
+<ol type="1">
+<li>以下の関係<span class="math display">\[\begin{equation*}
+\int_{0}^{\infty}x^{n}e^{-x}dx = n\int_{0}^{\infty}x^{n-1}e^{-x}dx
+\end{equation*}\]</span>が成り立つことを示しなさい．</li>
+<li>関数<span class="math inline">\(f\)</span>が確率密度となるように，<span class="math inline">\(\alpha\)</span>を<span class="math inline">\(\lambda\)</span>で表しなさい．(ヒント: <span class="math inline">\(n=0\)</span>の場合を計算しておけば，<span class="math inline">\(n&gt;0\)</span>は上の問題の結果を用いて簡単に計算できるので，あとは変数変換を行えばよい．)</li>
+<li><span class="math inline">\(\lambda\)</span>が与えられたときの<span class="math inline">\(X\)</span>の平均と分散を求めなさい．</li>
+<li><span class="math inline">\(\lambda\)</span>が与えられたときの確率変数<span class="math inline">\(X\)</span>の特性関数をを求めなさい．(ヒント: 以下の関係を利用して積分と微分の順序を入れ換えてよい．) <span class="math display">\[\begin{equation*}
+ixe^{isx}=\frac{d}{ds}e^{isx}
+\end{equation*}\]</span></li>
+<li><span class="math inline">\(X\)</span>と同じ分布に従う<span class="math inline">\(n\)</span>個の独立な確率変数<span class="math inline">\(X_1,X_2,\dotsc,X_n\)</span>を得たとする．これらを用いて新たな確率変数<span class="math display">\[\begin{equation*}
+Z=\sqrt{n}(\bar{X}-\mathbb{E}[X])
+\end{equation*}\]</span>を定義する．ただし<span class="math display">\[\begin{equation*}
+\bar{X}=\frac{X_{1}+X_{2}+\dotsb+X_{n}}{n}
+\end{equation*}\]</span>で，<span class="math inline">\(\mathbb{E}[X]\)</span>は<span class="math inline">\(X\)</span>の平均である．確率変数<span class="math inline">\(Z\)</span>の特性関数を求め，できるだけ式を見易くまとめなさい．</li>
+<li><span class="math inline">\(n\to\infty\)</span>となるとき，確率変数<span class="math inline">\(Z\)</span>はどのような分布に収束するか？その確率密度関数を書き下しなさい．</li>
+</ol></li>
+</ol>
+</section>
+<section id="ヒント" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="ヒント">ヒント</h3>
+<ol type="1">
+<li><ol start="2" type="1">
+<li><span class="math inline">\(X_i\)</span>は2値しか取らないので，具体的に特性関数を書き下せば良い．</li>
+</ol></li>
+<li><ol start="3" type="1">
+<li><span class="math inline">\(n\to\infty\)</span>の極限を求めるには，Taylor展開を適宜用いてよい．また極限操作において<span class="math display">\[\begin{multline*}
+\lim_{n\to\infty}\left(1+\frac{r(x)+s_n(x)}{n}\right)^n
+=e^{r(x)},\\
+\text{ただし$s_n(x)$は$\lim_{n\to\infty}s_n(x)=0$となる関数}
+\end{multline*}\]</span>を使ってよい．</li>
+</ol></li>
+<li><ol start="4" type="1">
+<li><span class="math inline">\(n\to\infty\)</span>の極限を求めるには，Taylor展開を用いて極限を取ってもよいし，中心極限定理を用いてもよい．</li>
+</ol></li>
+<li><ol start="5" type="1">
+<li><span class="math inline">\(X\)</span>の特性関数を求めるにはFourier変換・逆変換の関係，あるいは留数定理を用いる．</li>
+</ol></li>
+</ol>
+
+
+</section>
+</section>
+
+
+</main> <!-- /main -->
+<!-- pdf-link.html — web 版の右の余白の上 (目次の上) に「他の形式: PDF」を出す (book.yaml の include-after-body．html だけ)．
+     quarto の単一文書の「Other Formats」(format-links) と同じ見た目 (class quarto-alternate-formats)．book では format-links が出ないので足す．
+     リンク先は quarto book の downloads: [pdf] が左上に作るリンクから取る (本ごとに書かなくてよい)．
+     左上 (題の横) のアイコンは，右の余白が出る広い画面 (992px 以上．quarto の lg) では冗長なので隠し，狭い画面ではそれを残す (ユーザーの希望 2026-12-07)． -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var src = document.querySelector('a.quarto-navigation-tool[href$=".pdf"]');
+  var margin = document.getElementById('quarto-margin-sidebar');
+  if (!src || !margin || margin.querySelector('.quarto-alternate-formats')) return;
+  var box = document.createElement('div');
+  box.className = 'quarto-alternate-formats oxq-pdf-link';
+  box.innerHTML = '<h2>他の形式</h2><ul><li><a href="' + src.getAttribute('href') +
+    '"><i class="bi bi-file-pdf"></i>PDF 版 (本全体)</a></li></ul>';
+  margin.insertBefore(box, margin.firstChild);
+});
+</script>
+<style>
+@media (min-width: 992px) { a.quarto-navigation-tool[href$=".pdf"] { display: none !important; } }
+.oxq-pdf-link { margin-bottom: 1.5em; }
+.oxq-pdf-link h2 { font-size: 0.875rem; font-weight: 400; margin-top: 0; margin-bottom: .5rem; }
+.oxq-pdf-link ul { list-style: none; padding-left: 0; margin: 0; }
+.oxq-pdf-link a { text-decoration: none; font-size: 0.875rem; }
+.oxq-pdf-link i { margin-right: .4em; }
+</style>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "コピーしました");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "コピーしました");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"スクロール可能なコード","output":"スクロール可能な出力"};
+  </script>
+<nav class="page-navigation" aria-label="ページ">
+  <div class="nav-page nav-page-previous">
+      <a href="./conditional_probability.html" class="pagination-link" aria-label="条件付確率と独立性">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">条件付確率と独立性</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./biblio.html" class="pagination-link" aria-label="文献に関する補遺">
+        <span class="nav-page-text">文献に関する補遺</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
