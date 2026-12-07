@@ -7,6 +7,7 @@ title = "講義資料"
 theme = "oxq-pages"
 themesDir = "../ox-quarto/hugo/themes"
 publishDir = "docs"
+cleanDestinationDir = true   # static/ から消えたファイルを docs/ からも消す (2026-12-07)
 disablePathToLower = true
 disableKinds = ["taxonomy", "term", "rss", "sitemap", "404"]
 

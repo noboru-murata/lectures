@@ -16,10 +16,7 @@ publish:
 session_label: 第%d講
 books:
 - signal-processing
-items:
-- kind: report-pdf
-  path: pdfs/signal-processing.pdf
-  label: 講義資料 信号処理 (PDF)
+items: []
 sessions:
 - n: 1
   title: ベクトル空間

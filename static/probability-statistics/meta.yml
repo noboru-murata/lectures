@@ -16,13 +16,7 @@ session_label: 第%d講
 books:
 - probability
 - statistics
-items:
-- kind: report-pdf
-  path: pdfs/probability.pdf
-  label: 講義資料 確率論 (PDF)
-- kind: report-pdf
-  path: pdfs/statistics.pdf
-  label: 講義資料 統計学 (PDF)
+items: []
 sessions:
 - n: 1
   title: 有限試行の確率空間
