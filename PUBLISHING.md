@@ -23,6 +23,7 @@
 ```
 lectures/
 ├── PUBLISHING.md  README.md  LICENSE  LICENSE-CODE  hugo.toml
+├── data/courses.yaml            講義の一覧 (top 頁) の並び (order) と，lectures にまだ無い講義 (external．今の講義の頁へリンク)
 ├── content/
 │   ├── _content.gotmpl          static/ の meta.yml から講義と回の頁を作る (talks と同じファイル)
 │   └── <公開 ID>/<名前>.md      手で書く頁 (R の導入などの記事．ox-hugo で書き出す．あれば)
@@ -41,6 +42,10 @@ lectures/
 
 - 講義は `static/<公開 ID>/` に 1 つ．**いつも最新**で，上書きはいつでもよい．講演の「版」「固定」「PUB_FIX」「tag」は無い．
 - 過去の年度は講義側にだけ残す (`archive/<年度>/` と git の tag．_meta/handoff-lectures.org)．
+- top 頁 (2026-12-07，ユーザーの決定): 講義と講義ノートを横長のパネルに 1 つずつ．題が講義の頁 (本は web 版) へのリンクで，右の欄にボタン
+  (講義は meta.yml の books の講義ノート，本は PDF)．並びは data/courses.yaml の order．
+  進行中で lectures にまだ無い講義 (統計データ解析II #165e83，多変量解析 #68be8d / #2a6f4a) は external に書き，今の講義の頁へリンクする．
+  lectures に移したら (static/<公開 ID>/ ができたら) external の項は使われない (消してよい)．
 - 資料の置き場所の名前 (slides/，pdfs/，code/，zips/，org/) は今の講義の hugo のサイトにそろえた．
 
 ## 2. URL の約束

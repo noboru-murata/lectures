@@ -1,0 +1,20 @@
+# 講義の一覧 (top 頁) の並びと，lectures にまだ無い講義 (テーマ oxq-pages の home が読む．2026-12-07)．
+# order: 講義の公開 ID の並び (書いていないものは後ろ)．
+# external: lectures にまだ無い講義．今の講義の頁へリンクする．同じ id の講義が static/ に出たらそちらを使う (ここは消してよい)．
+#   id, title, url, color (と明るい色なら color_text), subtitle, term, note (題の横の札．既定「進行中・今の講義の頁」)
+order:
+  - probability-statistics
+  - signal-processing
+  - statistical-data-analysis1
+  - statistical-data-analysis2
+  - multivariate-analysis
+external:
+  - id: statistical-data-analysis2
+    title: 統計データ解析II
+    url: https://noboru-murata.github.io/statistical-data-analysis2/
+    color: "#165e83"
+  - id: multivariate-analysis
+    title: 多変量解析
+    url: https://noboru-murata.github.io/multivariate-analysis/
+    color: "#68be8d"
+    color_text: "#2a6f4a"
