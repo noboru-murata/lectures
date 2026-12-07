@@ -16,6 +16,7 @@ description = "村田 昇の講義のスライド・ハンドアウト・実習�
 footer = "資料は CC BY-NC 4.0，コードは MIT (README)．"
 empty = "まだ講義はない．"
 guide = "guide"   # どの講義の左の並びにも出す共通の記事 (content/guide/*.md)
+editions = false  # 版は無い (publish.mk の make publish-edition が止める．2026-12-07)
 
 [markup.goldmark.renderer]
 unsafe = true
