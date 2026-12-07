@@ -19,8 +19,8 @@ guide = "guide"   # どの講義の左の並びにも出す共通の記事 (cont
 editions = false  # 版は無い (publish.mk の make publish-edition が止める．2026-12-07)
 
 [params.home]   # 一覧の頁の上に出すトップの頁 (official-site) へのリンク (2026-12-07)
-url = "https://noboru-murata.github.io/ja/"
-label = "村田 昇のホームページ"
+url = "https://noboru-murata.github.io/"
+label = "Noboru Murata"
 
 [markup.goldmark.renderer]
 unsafe = true
