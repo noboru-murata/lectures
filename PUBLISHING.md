@@ -124,27 +124,18 @@ sessions:                     # 回の並び
 
 ## 6. 公開の手順
 
-講義側の `course/Makefile` に次を足す (`include _quarto/mk/export.mk` の後．2026-12-07)．公開する資料の並びは meta.yml から作る．
+講義側の `course/Makefile` (export.mk の後) に次を書く (2026-12-07)．oxq-lecture-files.py は PyYAML を使うので uv で動かす
+(PEP 723 の依存に書いてある．Mac の python3 には PyYAML が無い)．`UV` は export.mk が決める．
 
 ```make
 PUB_ID    := statistical-data-analysis1
 PUB_ROOT  := $(OXQ)/../lectures
-# 公開側のパスの元: publish/files/<パス> → slides は _dist/ (配付版)，pdfs は course/，code は course/ と ../code/．--org で各回の org と preamble.R を org/ に
-PUB_FILES := $(shell $(PYTHON) $(OXQ_BIN)/oxq-lecture-files.py ../publish/meta.yml --map slides=_dist --map pdfs=. --map code=.:../code --org .)
+PUB_FILES := $(shell $(UV) run --quiet --script $(OXQ_BIN)/oxq-lecture-files.py ../publish/meta.yml --map slides=_dist --map pdfs=. --map code=.:../code --org .)
 include _quarto/mk/publish.mk
 ```
 
-1. 講義側の `course/` で `make publish`．
-   - 足りないもの (配付版のスライド，PDF，R) は make が作る．meta.yml に書いた資料の元が無ければ止まる．
-   - 仮置き場 (`_publish/`) に集めて検査し (`check.yml` の種類を足した talks の check.py．`figures_cleared: true` でなければ止まる)，
-     `static/<公開 ID>/` に写す (`rsync --delete`)．
-   - 講義ごとの記事: `publish/content/*.md` があれば `content/<公開 ID>/` に写す．講義側の `publish/content.org` (ox-hugo) に
-     `#+HUGO_BASE_DIR: .` と `#+HUGO_SECTION: ./` を書けば `publish/content/` に書き出される．`_index.md` は講義の頁の題と紹介 (概要) を上書きする．
-   - 最後に lectures で `hugo` (docs/ を組み直す)．`HUGO=…` で実行ファイルを指せる．
-2. lectures で `git diff` を見て commit．push はユーザー．
-3. 確かめるだけなら `make publish-check` (仮置き場に集めて検査)，`make publish-diff` (変わる所を表示)．`make publish-edition` は無い (止まる)．
-
-- 今のサイトの「講義資料」の頁は，講義の頁の「資料」(meta.yml の items) で代える．共通の記事 (`content/guide/`) だけは lectures で直接書く．
+1. 講義側で `make publish` (publish.mk が `static/<公開 ID>/` と `content/<公開 ID>/` に写し，検査して，`hugo` で docs/ を組み直す)．
+2. lectures で `git status` と `git diff` を見て commit．push はユーザー．
 
 ## 7. ライセンス
 
