@@ -1,0 +1,631 @@
+#+TITLE: 平均の推定
+#+SUBTITLE: 確率・統計 - 第8講
+#+AUTHOR: 村田 昇
+#+EMAIL: noboru.murata@gmail.com
+#+DATE:
+#+STARTUP: hidestars content indent
+# Time-stamp: <2026-06-15 16:46:51 mura>
+:QUARTO:
+#+SETUPFILE: _quarto/org/lecture.org
+# C-c C-x C-v でinlineを切り替え
+# <m C-i でlatex block (math env用)
+# C-c '
+:END:
+
+* COMMENT メモ
+- 校正に関して記述
+
+
+* 前回のおさらい
+- 確率モデルと推定量
+   - 観測データの生成モデル
+   - 独立同分布性
+   - 推定量と推定値
+- 推定量の評価
+   - 推定量の平均値の不偏性
+   - 推定量の分散の大きさ
+
+** 確率と統計
+- 確率
+   #+begin_callout
+   ある決まった確率法則のもとで，
+   確率変数がどのような性質を持つか論じる
+   #+end_callout
+- 統計
+   #+begin_callout
+   ある確率法則に従うと考えられる確率変数の実現値を観測して，
+   それを生成する確率法則について何らかの推測を行う
+   #+end_callout
+- 工学的な問題としては後者の統計的な問題設定に接する機会が多い
+
+** 統計的推測の考え方
+- 観測データは確率変数の集合
+- 確率変数列 \(X_1,X_2,\dotsc,X_n\) に対する考察が重要
+- 現象の理解のためには観測された実現値より確率分布にこそ興味がある
+- 一般に分析対象のデータには
+   独立性と同分布性が同時に仮定される
+- 観測データの背後の確率分布を推定
+   - 分布のもつ特性量(平均や分散など)を評価する
+   - 分布そのもの(確率関数や確率密度)を決定する
+
+** COMMENT 大数の法則
+- 定理 \\
+   \(X_1,X_2,\dotsc\) を独立同分布な確率変数列とし，
+   その平均を \(\mu\) とする．
+   このとき,  \(X_1,\dotsc,X_n\) の標本平均
+   \begin{equation}
+     \bar{X}_n
+     = \frac{1}{n}\sum_{i=1}^nX_i
+   \end{equation}
+   が \(n\to\infty\) のとき \(\mu\) に収束する確率は1である．
+
+** COMMENT 中心極限定理
+- 定理 \\
+   \(X_1,X_2,\dotsc\) を独立同分布な確率変数列とし，
+   その平均を \(\mu\) ，標準偏差を \(\sigma\) とする．
+   このとき，すべての実数 \(a < b\) に対して
+   \begin{equation}
+     P\Bigl(a\leq\frac{\sqrt{n}(\bar{X}_n-\mu)}{\sigma}\leq b \Bigr)
+     \to\frac{1}{\sqrt{2\pi}}\int_a^be^{-\frac{x^2}{2}}dx\quad
+     (n\to\infty)
+   \end{equation}
+   が成り立つ．
+
+** 推定量と推定値
+- 推定量
+   #+begin_callout-note
+   未知の母数(パラメタ)を推定する方法．
+   \begin{equation}
+     \hat\theta=\hat\theta(X_{1},X_{2},\dotsc,X_{n})
+   \end{equation}
+   #+end_callout-note
+- 推定値
+   #+begin_callout-note
+   \(X_{1}=x_{1},X_{2}=x_{2},\dotsc,X_{n}=x_{n}\)
+   という観測値が得られたとき，
+   推定量に代入して得られる値．
+   \begin{equation}
+     \hat\theta=\hat\theta(x_{1},x_{2},\dotsc,x_{n})
+   \end{equation}
+   #+end_callout-note
+
+** 良い推定量
+- 不偏性
+   #+begin_callout-note
+   *推定量の平均*
+   が真の母数
+   \(\theta\)
+   に一致すること．
+   \begin{equation}
+     \mathbb{E}[\hat\theta]
+     =\theta
+   \end{equation}
+   #+end_callout-note
+   - 観測値に基づく推定値(見本点)が
+      真の値のまわりにばらつくと考えればよい
+
+** 良い不偏推定量
+- 不偏推定量は複数存在
+   #+begin_callout-tip
+   例: 平均の不偏推定量:
+   - 標本平均 \(\bar{X}\) 
+   -  \(X_{n}\) 
+   -  \(X_1,\dots,X_n\) の中央値 (分布が対称な場合)
+   #+end_callout-tip
+- 一般に推定量の分散を用いて良さを評価
+   #+begin_callout
+   良い不偏推定量 \(\hat\theta\) とは
+   任意の不偏推定量 \(\hat{\theta}'\) 
+   に対して推定値のばらつき(分散)が最も小さいもの
+   \begin{equation}
+     \mathrm{Var}(\hat{\theta})\le\mathrm{Var}(\hat{\theta}')
+   \end{equation}
+   #+end_callout
+   
+** 対称な不偏推定量
+- 定理
+   #+begin_callout-important
+   \(X_{1},X_{2},\dotsc,X_{n}\)
+   が互いに独立に同じ分布に従い，
+   \(\hat\theta=\hat\theta(X_{1},X_{2},\dotsc,X_{n})\)
+   を母数
+   \(\theta\)
+   の一つの不偏推定量とすると，
+   \(X_{1},X_{2},\dotsc,X_{n}\)
+   の対称な関数として表される
+   不偏推定量
+   \(\hat\theta^{*}\)
+   で，つねに
+   \begin{equation}
+     \mathrm{Var}(\hat\theta^{*})\le \mathrm{Var}(\hat\theta)
+   \end{equation}
+   となるものが存在する．
+   #+end_callout-important
+   - 観測データ \(X_{1},X_{2},\dotsc,X_{n}\)
+      の順序に関して対称な推定量だけ考えればよい
+
+
+* 点推定
+** 点推定
+- 定義
+   #+begin_callout-note
+   母数 \(\theta\) を \(X_1,\dotsc,X_n\) の関数
+   \begin{equation}
+     \hat{\theta}=\hat{\theta}(X_1,\dots,X_n)
+   \end{equation}
+   で推定すること．
+   #+end_callout-note
+   # \(\hat{\theta}\) を \(\theta\) の推定量と呼ぶ．
+- 平均や分散は分布の母数の1つ
+   #+begin_callout-tip
+   - 平均 \(\mu\) を
+      標本平均 \(\bar{X}=\frac{1}{n}\sum_{i=1}^nX_i\) によって
+      推定することが点推定であり,
+      \(\bar{X}\) は \(\mu\) の推定量
+      \(\hat{\mu}\)
+      となる．
+   - 分散 \(\sigma^{2}\) を
+      不偏分散 \(s^{2}=\frac{1}{n-1}\sum_{i=1}^{n}(X_{i}-\bar{X})^{2}\) によって
+      推定することが点推定であり,
+      \(s^{2}\) は \(\sigma^{2}\) の推定量
+      \(\hat{\sigma^{2}}\) 
+      となる．
+   #+end_callout-tip
+
+** 一様最小分散不偏推定量
+- 定義
+   #+begin_callout-note
+   \(\theta\) の任意の不偏推定量 \(\hat{\theta}'\) 
+   に対して推定量の分散が最も小さいもの
+   \begin{equation}
+     \mathrm{Var}(\hat{\theta})\le\mathrm{Var}(\hat{\theta}')
+   \end{equation}
+   が存在すれば，それを
+   *一様最小分散不偏推定量*
+   という．
+   #+end_callout-note
+   - /常に存在するとは限らない/
+
+** Cramér-Rao の不等式
+- 定理
+   #+begin_callout-important
+   1次元母数 \(\theta\) を含む連続分布を考え，
+   その確率密度関数 \(f_\theta(x)\) は \(\theta\) に関して
+   偏微分可能であるとする．
+   このとき，緩やかな仮定の下で，
+   \(\theta\) の任意の不偏推定量 \(\hat{\theta}\) に対して
+   以下の不等式が成り立つ．
+   \begin{equation}
+     \mathrm{Var}(\hat{\theta})\ge \frac{1}{nI(\theta)},
+   \end{equation}
+   \begin{equation}
+     I(\theta)=\int_{-\infty}^\infty
+     \left(\frac{\partial}{\partial\theta}\log f_\theta(x)\right)^2
+     f_\theta(x)dx.
+   \end{equation}
+   #+end_callout-important
+   - /証明は講義ノート参照/
+
+** 一様最小分散不偏推定量の存在
+- 用語
+   - 下界 \(1/nI(\theta)\) : Cramér-Rao 下界
+   -  \(I(\theta)\) : Fisher 情報量
+- 定理 (Cramér-Raoの不等式の系)
+   #+begin_callout-important
+   \(\theta\) の不偏推定量 \(\hat{\theta}\) で，
+   分散が Cramér-Rao 下界に一致するものが存在すれば，
+   それは一様最小分散不偏推定量となる．
+   #+end_callout-important
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** 練習問題
+- 平均 \(\theta\) ，分散 \(\sigma^{2}\) の正規分布に従う
+   独立な確率変数 \(X_{1},X_{2},\dotsc,X_{n}\)
+   から求められる標本平均の分散を求めよ．
+- 上記の正規分布の平均
+   \(\theta\) に関する Fisher 情報量を求めよ．
+   \begin{equation}
+     f_{\theta}(x)
+     =
+     \frac{1}{\sqrt{2\pi\sigma^{2}}}e^{-\frac{(x-\theta)^{2}}{2\sigma^{2}}}
+   \end{equation}
+
+** 解答例
+- 独立性に注意して計算する
+   \begin{align}
+     \mathbb{E}[\bar{X}]
+     &=
+       \mathbb{E}\left[\frac{X_{1}+X_{2}+\dotsb+X_{n}}{n}\right]
+       =\theta\\
+     \mathrm{Var}(\bar{X})
+     &=
+       \mathrm{Var}\left(\frac{X_{1}+X_{2}+\dotsb+X_{n}}{n}\right)\\
+     &=\frac{1}{n^{2}}\sum_{i=1}^{n}\mathrm{Var}(X_{i})\\
+     &=\frac{1}{n^{2}}\sum_{i=1}^{n}\sigma^{2}
+       =\frac{1}{n}\sigma^{2}
+   \end{align}
+
+-----
+
+- 定義通りに計算する
+   \begin{align}
+     I(\theta)
+     &=\int_{-\infty}^\infty
+       \left(\frac{\partial}{\partial\theta}\log f_{\theta}(x)\right)^2
+       f_{\theta}(x)dx\\
+     &=\int_{-\infty}^\infty
+       \left(\frac{x-\theta}{\sigma^2}\right)^{2}
+       \frac{1}{\sqrt{2\pi\sigma^2}}e^{-\frac{(x-\theta)^2}{2\sigma^2}}dx\\
+     &=\frac{1}{\sigma^4}
+       \int_{-\infty}^\infty
+       (x-\theta)^{2}
+       \frac{1}{\sqrt{2\pi\sigma^2}}e^{-\frac{(x-\theta)^2}{2\sigma^2}}dx\\
+     &=\frac{1}{\sigma^4}\mathrm{Var}(X)=\frac{1}{\sigma^2}
+   \end{align}
+
+-----
+
+- 正規分布の分散について
+   - 3行目の積分の中身は分散の計算であることに注意
+   - 特性関数を用いると簡単に計算できる
+     \begin{align}
+       \phi(s)
+       &=\mathbb{E}[e^{isX}]\\
+       \phi'(s)
+       &=\frac{d}{ds}\mathbb{E}[e^{isX}]=\mathbb{E}[iXe^{isX}]\\
+       \phi''(s)
+       &=\mathbb{E}[-X^{2}e^{isX}]\\
+       \phi''(0)
+       &=\mathbb{E}[-X^{2}]
+     \end{align}
+   - 正規分布の特性関数を用いて確認せよ
+
+
+* 正規分布モデルの点推定
+** 観測値の生成モデル
+- 加法的雑音モデル
+   #+begin_callout
+   \begin{equation}
+     \begin{array}{c@{}c@{}c@{}c@{}cl}
+       X_{i}&=&\theta&+&\varepsilon_{i},&i=1,\dotsc,n\\
+       \text{(確率変数)}&&\text{(未知母数)}&&
+                                              \text{(誤差)}
+     \end{array}
+   \end{equation}
+   #+end_callout
+- 誤差の仮定
+   #+begin_callout
+   -  \(\varepsilon_{1},\dotsc,\varepsilon_{n}\) は
+      互いに独立に分布する．
+   -  \(\varepsilon_{1},\dotsc,\varepsilon_{n}\) は
+      同じ分布に従う．
+   -  \(\mathbb{E}[\varepsilon_{i}]=0,\ i=1,\dotsc,n\) 
+   -  \(\mathbb{E}[\varepsilon_{i}^{2}]<\infty,\ i=1,\dotsc,n\) 
+   #+end_callout
+
+** 誤差の正規性
+- 以下の仮定を加える
+   #+begin_callout
+   \(\varepsilon_{1},\dotsc,\varepsilon_{n}\)
+   は平均0，分散 \(\sigma^{2}\) の正規分布に従う．
+   #+end_callout
+- 観測値の分布が議論できる
+   #+begin_callout
+   このとき \(X\) は平均 \(\theta\) ，分散 \(\sigma^{2}\) の
+   正規分布に従う．
+   \begin{equation}
+     f_{\theta}(x)
+     =
+     \frac{1}{\sqrt{2\pi\sigma^{2}}}e^{-\frac{(x-\theta)^{2}}{2\sigma^{2}}}
+   \end{equation}
+   #+end_callout
+
+** 正規分布モデルの標本平均
+- 平均 \(\theta\) , 分散 \(\sigma^2\) の正規分布
+   - 平均母数 \(\theta\) に関する Fisher 情報量 :
+      \begin{equation}
+        I(\theta)
+        =
+        \frac{1}{\sigma^2}
+      \end{equation}
+   - Cramér-Rao 下界 : \(1/nI(\theta)=\sigma^2/n\) 
+   - 標本平均 \(\bar{X}\) の分散 : \(\sigma^2/n\) (= Cramér-Rao 下界)
+-  \(\bar{X}\) は平均の一様最小分散不偏推定量
+
+** 一般の分布の場合の注意
+- 標本平均の平均，分散は同様に計算される
+- Fisher 情報量は誤差の分布によって異なる
+- 一般に標本平均の分散は Cramér-Rao 下界と異なる
+- したがって標本平均が必ずしも良い不偏推定量になるとは限らない
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** 練習問題
+- 加法的雑音モデルにおいて
+   誤差 \(\varepsilon_{1},\dotsc,\varepsilon_{n}\)
+   が区間 \([-a,a]\) の一様分布に従うとする．
+   独立な観測データ \(X_{1},X_{2},\dotsc,X_{n}\)
+   から求められる標本平均の分散を求めよ．
+- 上記のモデルにおいて
+   \(\theta\) に関する Fisher 情報量を求めよ．
+
+** 解答例
+-  \(\varepsilon\) の分散
+   \begin{align}
+     \mathrm{Var}(\varepsilon)
+     &=\mathbb{E}[\varepsilon^{2}]\\
+     &=\int_{-a}^{a}\varepsilon^{2}\frac{1}{2a}d\varepsilon
+       =\frac{a^{2}}{3}\\
+     \mathrm{Var}(\bar{X})
+     &=\frac{a^{2}}{3n}
+   \end{align}
+- 密度関数が滑らかでない(微分できない)ので
+   Fisher 情報量は定義されない．
+
+-----
+
+- この分布における良い推定量(Pitman 推定量)は
+   \begin{equation}
+     \hat{\theta}(X_{1},X_{2},\dotsc,X_{n})
+     =
+     \frac{\min_{i}X_{i}+\max_{i}X_{i}}{2}
+   \end{equation}
+   となることが知られている(講義ノート参照)．
+
+
+* 区間推定
+** 推定誤差
+- 推定量 \(\hat{\theta}\) には推定誤差が必ず存在
+- 推定結果の定量評価には推定誤差の評価が重要
+   - "誤差 \(\hat{\theta}-\theta\) が
+      区間 \([l,u]\) の内側にある確率が \(1{-}\alpha\) 以上 " \\
+      ("外側にある確率が \(\alpha\) 以下" と言い換えてもよい)
+      \begin{equation}
+        P(l\le\hat{\theta}-\theta\le u)\ge 1{-}\alpha
+      \end{equation}
+- 母数の範囲の推定に書き換え
+   - " \(\theta\) が含まれる確率が \(1{-}\alpha\) 以上となるような区間
+      \([\hat{\theta}-u,\hat{\theta}-l]\) を推定"
+      \begin{equation}
+        P(\hat{\theta}-u\le\theta\le \hat{\theta}-l)\ge 1{-}\alpha
+      \end{equation}
+      # 
+      # % - *区間推定*: 固定した \(\alpha\in(0,1)\) に対し \(l,u\) を観測データから推定
+
+** 区間推定
+- 定義
+   #+begin_callout-note
+   未知母数 \(\theta\) とある値 \(\alpha\in(0,1)\) に対して
+   以下を満たす確率変数 \(L,U\) を観測データから求めること．
+   \begin{equation}
+     P(L\le\theta\le U)\ge 1{-}\alpha
+   \end{equation}
+   #+end_callout-note
+   - 区間 \([L,U]\) : \(1{-}\alpha\) *信頼区間* (\(100(1{-}\alpha)\) % と書くことも多い)
+   -  \(L\) : \(1{-}\alpha\) *下側信頼限界*
+   -  \(U\) : \(1{-}\alpha\) *上側信頼限界*
+   -  \(1{-}\alpha\) : *信頼係数*
+      (\(\alpha=0.01,0.05,0.1\) とすることが多い)
+
+** 信頼区間の性質
+- 信頼区間は幅が狭いほど推定精度が良い
+   - 真の母数が取りうる値の範囲を限定することになるため
+- 最も推定精度の良い \(1{-}\alpha\) 信頼区間 \([L,U]\)
+   \begin{equation}
+     P(L\le\theta\le U)=1{-}\alpha
+   \end{equation}
+   - 信頼区間の幅が狭いほど \(P(L\le\theta\le U)\) は小さくなるため
+- 実行可能である限り
+   \(1{-}\alpha\) 信頼区間 \([L,U]\) は上式を満たすように
+   \(L,U\) を決定する
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** 練習問題
+- 確率変数 \(X,Y\) は独立で，
+   それぞれ
+   平均 \(\mu_{1},\mu_{2}\) ，
+   分散 \(\sigma_{1}^{2},\sigma_{2}^{2}\) の
+   正規分布に従うとする．
+   このとき \(a,b\) を実数として新しい確率変数 \(Z\) を
+   \begin{equation}
+     Z=aX+bY
+   \end{equation}
+   で定義するとき，
+   \(Z\) の平均と分散を求めよ．
+- 確率変数 \(Z\) がどのような分布になるか答えよ．
+
+** 解答例
+- 独立性から計算できる
+   \begin{align}
+     \mathbb{E}[Z]
+     &=\mathbb{E}[aX+bY]\\
+     &=a\mu_{1}+b\mu_{2}\\
+     \mathrm{Var}(Z)
+     &=\mathrm{Var}(aX+bY)\\
+     &=\mathrm{Var}(aX)+\mathrm{Var}(bY)\\
+     &=a^{2}\mathrm{Var}(X)+b^{2}\mathrm{Var}(Y)\\
+     &=a^{2}\sigma_{1}^{2}+b^{2}\sigma_{2}^{2}
+   \end{align}
+
+-----
+
+- 特性関数を考えるのがわかりやすい
+   \begin{align}
+     \phi_{Z}(s)
+     &=\mathbb{E}[e^{isZ}]
+       =\mathbb{E}[e^{is(aX+bY)}]\\
+     &=\mathbb{E}[e^{is(aX)}]\mathbb{E}[e^{is(bY)}]\\
+     &=\phi_{X}(as)\phi_{Y}(bs)\\
+     &=e^{\mu_{1}i(as)-\frac{\sigma_{1}^{2}(as)^{2}}{2}}e^{\mu_{2}i(bs)-\frac{\sigma_{2}^{2}(bs)^{2}}{2}}\\
+     &=e^{(a\mu_{1}+b\mu_{1})is-\frac{(a^{2}\sigma_{1}^{2}+b^{2}\sigma_{2}^{2})s^{2}}{2}}
+   \end{align}
+   これは
+   平均 \(a\mu_{1}+b\mu_{1}\) ，
+   分散 \(a^{2}\sigma_{1}^{2}+b^{2}\sigma_{2}^{2}\)
+   の正規分布の特性関数に他ならない．
+
+
+* 正規分布モデルの区間推定
+** 標本平均の性質
+- 正規分布に従う独立な確率変数の重み付き和は正規分布に従う
+
+-----
+
+- 一般の場合 \\
+   \(Z_1,Z_2,\dots,Z_k\) を独立な確率変数列とし，
+   各 \(i=1,2,\dots,k\) に対して \(Z_i\) は平均 \(\mu_i\) ，
+   分散 \(\sigma_i^2\) の正規分布に従うとする．
+
+   このとき \(a_0,a_1,\dots,a_k\) を \((k+1)\) 個の0でない実数とすると，
+   \begin{equation}
+     a_0+\sum_{i=1}^ka_iZ_i
+   \end{equation}
+   は
+   平均 \(a_0+\sum_{i=1}^ka_i\mu_i\) ，
+   分散 \(\sum_{i=1}^ka_i^2\sigma_i^2\) の正規分布に従う．
+
+-----
+
+- 同分布の場合 \\
+   \(k=n\), \(\mu_i=\mu\), \(\sigma_i^2=\sigma^2\), \(a_0=0\),
+   \(a_i=1/n\;(i=1,\dots,n)\)
+   \begin{equation}
+     \bar{X}=\frac{1}{n}\sum_{i=1}^nX_i \quad\text{(標本平均)}
+   \end{equation}
+   は平均 \(\mu\) , 分散 \(\sigma^2/n\) の正規分布に従う．
+
+-----
+
+- 同分布を標準化した場合 \\
+   \(k=1\) , \(\mu_1=\mu\) , \(\sigma_1^2=\sigma^2/n\) ,
+   \(a_0=-\sqrt{n}\mu/\sigma\) , \(a_1=\sqrt{n}/\sigma\)
+   \begin{equation}
+     Z=\frac{\sqrt{n}(\bar{X}-\mu)}{\sigma}
+   \end{equation}
+   は標準正規分布に従う．
+
+-----
+
+- 標準化した確率変数の確率 \\
+   \(z_{1{-}\alpha/2}\) を標準正規分布の
+   \(1{-}\alpha/2\) 分位点とすれば
+   \begin{equation}
+     P\Bigl(-z_{1{-}\alpha/2}\le\frac{\sqrt{n}(\bar{X}-\mu)}{\sigma}
+     \le z_{1{-}\alpha/2}\Bigr)=1{-}\alpha
+   \end{equation}
+   - 確率密度 \(f\) の \(\alpha\) *分位点* \(z_{\alpha}\)  (\(0 < \alpha < 1\))
+      \begin{equation}
+        \int_{-\infty}^{z_{\alpha}}f(x)dx=\alpha
+      \end{equation}
+   - 標準正規分布の分位点の性質 (確率密度の対称性より)
+      \begin{equation}
+        z_{\alpha}=-z_{1-\alpha}
+      \end{equation}
+
+** 平均の区間推定 (分散既知)
+- 信頼区間の構成
+   #+begin_callout-note
+   \(\mu\) について解くと
+   \begin{equation}
+     P\left(\bar{X}-z_{1{-}\alpha/2}\cdot\frac{\sigma}{\sqrt{n}}\le\mu
+       \le\bar{X}+z_{1{-}\alpha/2}\cdot\frac{\sigma}{\sqrt{n}}\right)=1{-}\alpha
+   \end{equation}
+   となるので，
+   \(\sigma\) が既知の場合の平均 \(\mu\) の \(1{-}\alpha\) 信頼区間は
+   以下で構成される．
+   \begin{equation}
+     \left[\bar{X}-z_{1{-}\alpha/2}\cdot\frac{\sigma}{\sqrt{n}},\;
+       \bar{X}+z_{1{-}\alpha/2}\cdot\frac{\sigma}{\sqrt{n}}\right]
+   \end{equation}
+   #+end_callout-note
+
+** 標本平均と不偏分散の性質
+-  \(\chi^2\) 分布の特徴付け
+   - 標準正規分布に従う \(k\) 個の独立な確率変数の
+      二乗和は自由度 \(k\) の \(\chi^2\) 分布に従う
+-  \(t\) 分布の特徴付け
+   -  \(Z\) を標準正規分布に従う確率変数，
+      \(Y\) を自由度 \(k\) の \(\chi^2\) 分布に従う確率変数とし，
+      \(Z,Y\) は独立であるとする．
+      このとき確率変数
+      \begin{equation}
+        \frac{Z}{\sqrt{Y/k}}
+      \end{equation}
+      は自由度 \(k\) の \(t\) 分布に従う
+
+-----
+
+- 命題 (標本平均と不偏分散の関係)
+   #+begin_callout-important
+   \(X_1,X_2,\dots,X_n\) は独立同分布な確率変数列で，
+   平均 \(\mu\) ，分散 \(\sigma^2\) の正規分布に従うとする．
+   不偏分散を
+   \begin{equation}
+     s^2=\frac{1}{n{-}1}\sum_{i=1}^n(X_i-\bar{X})^2
+   \end{equation}
+   とすると， \(\bar{X}\) と \(s^2\) は独立であり，
+   確率変数 \((n{-}1)s^2/\sigma^2\) は自由度 \(n{-}1\) の \(\chi^2\) 分布に従う．
+   #+end_callout-important
+
+-----
+
+- 標準化した確率変数の性質
+   #+begin_callout-important
+   前の命題と \(\sqrt{n}(\bar{X}-\mu)/\sigma\) が標準正規分布に従うこ
+   とから，
+   確率変数
+   \begin{equation}
+     T=
+     \frac{\sqrt{n}(\bar{X}-\mu)}{s}
+     =\frac{\sqrt{n}(\bar{X}-\mu)/\sigma}
+     {\sqrt{(n{-}1)s^2/\sigma^2\big/(n{-}1)}}
+     % =\frac{\sqrt{n}(\bar{X}-\mu)/\sigma}
+     % {\sqrt{\frac{(n{-}1)s^2}{\sigma^2}\Big/(n{-}1)}}
+   \end{equation}
+   は自由度 \(n{-}1\) の \(t\) 分布に従う．
+   #+end_callout-important
+
+** 平均の区間推定 (分散未知)
+- 信頼区間の構成
+   #+begin_callout-note
+   \(t_{1{-}\alpha/2}(n{-}1)\) を自由度 \(n{-}1\) の \(t\) 分布の
+   \(1{-}\alpha/2\) 分位点とすれば
+   \begin{equation}
+     P\left(-t_{1{-}\alpha/2}(n{-}1)\le\frac{\sqrt{n}(\bar{X}-\mu)}{s}
+       \le t_{1{-}\alpha/2}(n{-}1)\right)=1{-}\alpha
+   \end{equation}
+   となるので，
+   分散が未知の場合の平均 \(\mu\) の \(1{-}\alpha\) 信頼区間は
+   以下で構成される．
+   \begin{equation}
+     \left[\bar{X}-t_{1{-}\alpha/2}(n{-}1)\cdot\frac{s}{\sqrt{n}},\;
+       \bar{X}+t_{1{-}\alpha/2}(n{-}1)\cdot\frac{s}{\sqrt{n}}\right]
+   \end{equation}
+   #+end_callout-note
+
+
+* 今回のまとめ
+- 平均の点推定
+   - 点推定の考え方
+   - 良い不偏推定量
+   - 正規分布モデルの標本平均の性質
+- 平均の区間推定
+   - 区間推定の考え方
+   - 正規分布モデルにおける区間推定
+
+
+* Footnotes                                                          :ignore:

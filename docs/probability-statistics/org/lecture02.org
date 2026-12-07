@@ -1,0 +1,650 @@
+#+TITLE: 一般の確率空間
+#+SUBTITLE: 確率・統計 - 第2講
+#+AUTHOR: 村田 昇
+#+EMAIL: noboru.murata@gmail.com
+#+DATE:
+#+STARTUP: hidestars content indent
+# Time-stamp: <2026-05-07 14:57:56 mura>
+:QUARTO:
+#+SETUPFILE: _quarto/org/lecture.org
+# C-c C-x C-v でinlineを切り替え
+# <m C-i でlatex block (math env用)
+# C-c '
+:END:
+
+* COMMENT メモ
+- 校正に関して記述
+
+
+* Preamble                                                           :ignore:
+#+begin_src R
+  ### 第2講 資料
+#+end_src
+#+include: "preamble.R" src R
+#+begin_content-visible :when-format "pdf"
+#+begin_export latex
+\figfitboth
+\setlength{\figmaxheight}{0.42\textheight}
+\setlength{\figmaxwidth}{0.84\textwidth}
+#+end_export
+#+end_content-visible
+
+
+* 前回のおさらい
+- 有限試行の確率空間
+   - 確率論の基本用語 : 試行，標本点，標本空間，事象
+   - 事象は標本空間の部分集合
+   - 事象の演算は集合の演算と等価
+   - 確率測度の基本的な性質(正値性，加法性，全確率)
+   - 確率空間は標本空間，事象の集合，確率測度の3つ組
+  
+
+* 有理数の可算性
+# 集合を含まれる要素の数によって分類することがある．
+# この場合無限個の要素からなる集合でも，
+# "数えられる無限個"と
+# "数えられない無限個"では性質が異なる．
+# まず数えられる無限個を考える．
+
+** 可算集合
+- 定義
+   #+begin_callout-important
+   集合の全ての要素に自然数で順番に番号が与えられることを
+   *可算 (可付番) (enumerable, countable)* という．
+   #+end_callout-important
+- 自明な可算集合の例
+   #+begin_callout-tip
+   - 要素が有限個の集合
+   - 自然数
+   #+end_callout-tip
+
+** 有理数の可算性
+- 区間 \((0,1)\) に含まれる全ての有理数は可算
+   - 有理数と自然数に1対1の対応があることを示せばよい
+   #     有理数を列挙した無限に大きな表で対応を考える．
+   | 分子\分母 | 2   | 3   | 4     | 5   | 6     | \(\cdots\) |
+   |-----------+-----+-----+-------+-----+-------+----------|
+   |         / | <   |     |       |     |       |          |
+   |         1 | 1/2 | 1/3 | 1/4   | 1/5 | 1/6   | \(\cdots\) |
+   |         2 |     | 2/3 | +2/4+ | 2/5 | +2/6+ | \(\cdots\) |
+   |         3 |     |     | 3/4   | 3/5 | +3/6+ | \(\cdots\) |
+   |         4 |     |     |       | 4/5 | +4/6+ | \(\cdots\) |
+   |         5 |     |     |       |     | 5/6   | \(\cdots\) |
+   |  \(\vdots\) |     |     |       |     |       | \(\cdots\) |
+   - 対応づけ出来そうだが規則の記述は難しそう
+
+** Bernsteinの定理
+- 1対1の対応が存在することを示す代わりに，
+   \(A\)と\(B\)の部分集合，
+   および
+   \(A\)の部分集合と\(B\)の間に
+   それぞれ1対1の対応が存在することを示せばよい．
+
+#+begin_src R
+  #| fig-width: 6
+  par(mai=rep(0,length=4),mfrow=c(1,2))
+  t<-seq(0,2*pi,length=101)
+  a<-4
+  b<-6
+  c<-0.5
+  plot(c(-10,10),c(-6,9),ann=F,axes=F,asp=1,type='n') # canvasを作る
+  polygon(a*cos(t)-10+a,b*sin(t),density=10,angle=45,col='blue')
+  polygon(a*cos(t)+10-a,b*sin(t),col='white')
+  polygon(3/4*a*cos(t)+10-a,2/3*b*sin(t)-c,density=10,angle=45,col='blue')
+  arrows(-10+a,b,10-a,2/3*b-c,length=0.1,code=2)
+  arrows(-10+a,-b,10-a,-2/3*b-c,length=0.1,code=2)
+  text(-10+a,b+1,expression(A),cex=3,pos=3)
+  text(10-a,b+1,expression(B),cex=3,pos=3)
+
+  plot(c(-10,10),c(-6,9),ann=F,axes=F,asp=1,type='n') # canvasを作る
+  polygon(a*cos(t)-10+a,b*sin(t),col='white')
+  polygon(a*cos(t)+10-a,b*sin(t),density=10,angle=45,col='red')
+  polygon(3/4*a*cos(t)-10+a,2/3*b*sin(t)+c,density=10,angle=45,col='red')
+  arrows(10-a,b,-10+a,2/3*b+c,length=0.1,code=2)
+  arrows(10-a,-b,-10+a,-2/3*b+c,length=0.1,code=2)
+  text(-10+a,b+1,expression(A),cex=3,pos=3)
+  text(10-a,b+1,expression(B),cex=3,pos=3)
+#+end_src
+
+** 有理数の可算性 (再考)
+- Bernstein の定理を用いた場合
+   - 全ての自然数 \(n\) から有理数の部分集合 \(1/q\) への1対1対応
+      \begin{equation}
+        n\mapsto \frac{1}{q}=\frac{1}{n+1}
+      \end{equation}
+      (有理数としては \(1/q\) の形しか用いない)
+   - 全ての有理数 \(p/q\) から自然数 \(n\) の部分集合への1対1対応
+     \begin{equation}
+       \frac{p}{q}
+       \mapsto n=2^{p}\times 3^{q}
+     \end{equation}
+     (自然数としては2と3の倍数しか用いない)
+     # 	 \begin{equation}
+     # 	   \frac{p}{q}
+     # 	   \mapsto n=\sum_{k=1}^{q-1}(k-1)+p
+     # 	   =\frac{(q-1)(q-2)}{2}+p
+     # 	 \end{equation}
+    
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** 練習問題
+- 整数が可算であることを示せ．
+- 自然数の組 \((m,n)\) が可算であるかどうか論じよ．
+- 1以上の有理数が可算であるかどうか論じよ．
+
+** 整数の可算性
+- 示すべきこと \\
+   自然数と整数の間に1対1の対応づけがある．
+- 構成例
+   - 奇数の自然数: \(n\mapsto z=(n-1)/2\) (非負の整数)
+   - 偶数の自然数: \(n\mapsto z=-n/2\) (負の整数)
+   #   \begin{align}
+   # 	 \text{奇数の自然数: }n
+   # 	 &\mapsto z=(n-1)/2\text{(非負の整数)}\\
+   # 	 \text{偶数の自然数: }n
+   # 	 &\mapsto z=-n/2\text{(負の整数)}
+   #   \end{align}
+- Bernsteinの定理を使った場合も考えてみよ
+# ** 整数の可算性 (続)
+#   :PROPERTIES:
+#   :reveal_background: #fef4f4
+#   :END:
+#    - Bernsteinの定理によれば以下のようにしてもよい
+#      - 自然数 \(n\) から整数 \(z\) の部分集合への対応
+# 	 \begin{equation}
+# 	   n\mapsto z=n
+# 	 \end{equation}
+#      - 整数 \(z\) から自然数 \(n\) の部分集合への対応
+# 	 \begin{align}
+# 	   z\mapsto n
+# 	   &=
+# 	     \begin{cases}
+# 	       5^{z}& z\ge0\\
+# 	       3^{-z}& z<0
+# 	     \end{cases}\\
+# 	   &=(4+\mathrm{sign}(z))^{|z|}
+# 	 \end{align}
+
+** 自然数の組の可算性
+- 以下の表に番号を振ることを考えればよい
+   |    (m,n) | 1     | 2     | 3     | 4     | 5     | \(\cdots\) |
+   |----------+-------+-------+-------+-------+-------+----------|
+   |        / | <     |       |       |       |       |          |
+   |        1 | (1,1) | (1,2) | (1,3) | (1,4) | (1,5) |          |
+   |        2 | (2,1) | (2,2) | (2,3) | (2,4) | (2,5) |          |
+   |        3 | (3,1) | (3,2) | (3,3) | (3,4) | (3,5) |          |
+   |        4 | (4,1) | (4,2) | (4,3) | (4,4) | (4,5) |          |
+   |        5 | (5,1) | (5,2) | (5,3) | (5,4) | (5,5) |          |
+   | \(\vdots\) |       |       |       |       |       |          |
+
+-----
+
+- 例えば斜めに振っていく
+  |    (m,n) |  1 |  2 |  3 |  4 |  5 | \(\cdots\) |
+  |----------+----+----+----+----+----+----------|
+  |        / |  < |    |    |    |    |          |
+  |        1 |  1 |  2 |  4 |  7 | 11 |          |
+  |        2 |  3 |  5 |  8 | 12 | 17 |          |
+  |        3 |  6 |  9 | 13 | 18 | 24 |          |
+  |        4 | 10 | 14 | 19 | 25 |    |          |
+  |        5 | 15 | 20 | 26 |    |    |          |
+  | \(\vdots\) |    |    |    |    |    |          |
+- 規則(数式)は考えてみよ
+
+** 1以上の有理数の可算性
+- 1以上の有理数は
+   (自然数，区間 \([0,1)\) の有理数) 
+   と分解して考えることができる
+- 区間 \([0,1)\) の有理数は番号付けできる
+   (区間 \((0,1)\) に0を加えただけ)ので，
+   (自然数，自然数) に対応づけられる
+- 前問の結果を用いれば明らか
+
+
+* 無理数の非可算性
+# 次に数えられない無限個とは何かを考える．
+
+** 非可算集合
+- 定義
+   #+begin_callout-important
+   可算でないことを
+   *非可算 (unenumerable, uncountable)*
+   という．(不可算と書かれている場合もある)
+   #+end_callout-important
+- 非可算集合の例
+   #+begin_callout-tip
+   - 区間 \((0,1)\) に含まれる無理数
+   - 実数全体
+   #+end_callout-tip
+
+** Cantorの対角線論法
+- 無理数の非可算性の証明 (背理法)
+- 証明の概要 (詳しくは講義資料)
+   #+attr_reveal: :frag (appear)
+   - その1 \\
+      区間 \((0,1)\) に含まれる *無理数の集合は可算* と仮定する．
+   - その2 \\
+      有理数の集合は可算なので，
+      仮定より無理数と有理数の和である実数も可算となる．
+
+-----
+
+- 証明 (つづき)
+   - その3 \\
+      自然数との対応付けを行い，番号順に並べる．
+      \begin{equation}
+        \begin{array}{cc@{\,}c@{\,}c@{\,}c@{\,}c@{\,}c}
+          1:&0.&d^{1}_{1}&d^{1}_{2}&d^{1}_{3}&d^{1}_{4}&\dotsm\\
+          2:&0.&d^{2}_{1}&d^{2}_{2}&d^{2}_{3}&d^{2}_{4}&\dotsm\\
+          3:&0.&d^{3}_{1}&d^{3}_{2}&d^{3}_{3}&d^{3}_{4}&\dotsm\\
+          4:&0.&d^{4}_{1}&d^{4}_{2}&d^{4}_{3}&d^{4}_{4}&\dotsm\\
+          \vdots&&&\vdots
+        \end{array}
+      \end{equation}
+      ただし，有限桁の小数の場合は \(0\) で埋める．
+
+-----
+
+- 証明 (つづき)
+   - その4 \\
+      第n番の数の第n桁目 \(d^{n}_{n}\) とは *異なる数* 
+      \(\tilde{d}^{n}_{n}\not=d^{n}_{n}\)
+      を選び，これらを並べた次の数を考える．
+      \begin{equation}
+        \begin{array}{c@{\,}c@{\,}c@{\,}c@{\,}c@{\,}c}
+          0.&\tilde{d}^{1}_{1}&\tilde{d}^{2}_{2}&\tilde{d}^{3}_{3}&\tilde{d}^{4}_{4}
+          &\dotsm
+        \end{array}
+      \end{equation}
+   - その5 \\
+     区間 \((0,1)\) に含まれるこの数の番号を探す．
+   - その6 \\
+     第n番の数とは第n桁目が *違っている* ので，
+     この数は区間 \((0,1)\) の *全ての実数を並べたはずの表にはない* ．
+
+-----
+
+- 証明 (つづき)
+  - その7 \\
+    番号が振られていない数が存在するので
+    区間 \((0,1)\) の実数が可算である
+    (並べて番号が付けられる)ことに矛盾する．
+  - その8 \\
+    つまり最初の仮定
+    *"無理数の集合は可算"*
+    が間違っていたということ．
+
+** 集合の分類
+- 無限集合を更に分類(可算と非可算)する必要がある
+- *集合の濃度*
+   - この講義で必要な概念は以下の3つ
+      - 有限の濃度 :: 有限個の要素からなる集合
+      - 可算の濃度 :: 自然数，有理数など
+      - 連続の濃度 :: 無理数，実数など
+- より詳しくは位相と集合の本を参照
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** 練習問題
+- 以下の集合の濃度を答えなさい．
+   - 区間 \((0,1)\) に含まれる有理数
+   - 区間 \((0,1)\) に含まれる無理数
+   - 実数 \(\mathbb{R}\) (区間 \((-\infty,\infty)\))
+   - 2つの実数の組 \((x,y)\in\mathbb{R}^{2}\)
+   - 2次元空間で \(xy\) 座標がともに整数となる点の集合
+   - 表が出るまでコインを投げ続ける試行の標本空間
+
+** 解答                                                                 :answer:
+- 以下のとおり
+   - 区間 \((0,1)\) に含まれる有理数 : 可算
+   - 区間 \((0,1)\) に含まれる無理数 : 連続
+   - 実数 \(\mathbb{R}\) (区間 \((-\infty,\infty)\)) : 連続
+   - 2つの実数の組 \((x,y)\in\mathbb{R}^{2}\) : 連続
+   - 2次元空間で \(xy\) 座標がともに整数となる点の集合 : 可算
+   - 表が出るまでコインを投げ続ける試行の標本空間 : 可算
+
+
+* 一般の確率測度
+# 有限試行ではない一般の標本空間を考えた場合に，
+# 確率測度 \(P\) がどんな性質をもたなくてはいけないかを説明する．
+
+** 可測集合
+- 可測集合 (measurable set) ::
+   確率測度 \(P\) で確率の値を測ることができる集合\\
+   (標本点の集合の中で事象として考えてよいもの)
+- 可測 (measurable) ::
+   "集合 \(A\) が可測"とは
+   集合 \(A\) を確率測度 \(P\) で測ることができること
+
+** 集合族
+- 確率測度 \(P\) で確率の値を測ることができる
+   対象全体 (関数 \(P\) の *定義域*) を
+   \(\mathcal{F}\) と書く
+- 定義域 \(\mathcal{F}\) は
+   可測な事象(標本空間の部分集合) \(A\subset\Omega\) の集まり
+- このような"集合の集合"を
+   *集合族 (family of sets)* という
+
+** \(\sigma\)-加法族
+- 定義
+   #+begin_callout-important
+   以下の (\(\sigma.1\))-(\(\sigma.3\)) 
+   の3つの条件を満たす集合族を
+   *\(\sigma\)-加法族 (\(\sigma\)-algebra)*
+   と呼ぶ．
+   \begin{align}
+     (\sigma.1)\quad
+     &\Omega\in\mathcal{F}\\
+     (\sigma.2)\quad
+     &A\in\mathcal{F}
+       \Rightarrow A^c\in\mathcal{F}\\
+     (\sigma.3)\quad
+     &A_n\in\mathcal{F},\; (n=1,2,\dotsc)
+       \Rightarrow \bigcup_{n=1}^\infty A_n\in\mathcal{F}
+   \end{align}
+   #+end_callout-important
+   - (\(\sigma.1\))-(\(\sigma.3\)) は
+      定義域 \(\mathcal{F}\) の満たすべき条件でもある
+  
+** 条件の意味
+- (\(\sigma.1\)) ::
+   標本空間(全事象)は可測である( \(P\) で測ることができる)
+- (\(\sigma.2\)) :: 
+   ある事象が可測なら，その余事象も可測である
+- (\(\sigma.3\)) :: 
+   可測集合の可算(自然数で番号付けできる)無限和も可測である
+
+** 確率測度
+- 定義
+   #+begin_callout-important
+   集合関数 \(P\) は条件(P.1), (P.2)を満たすとき
+   *測度 (measure)*
+   と呼ばれ，
+   さらに(P.3)まで満たすとき
+   *確率測度 (probability measure)*
+   と呼ばれる．
+   また \(P(A)\) を \(A\) の
+   *測度*
+   という．
+   \begin{align}
+     (P.1)\quad
+     &P(A)\ge 0,\; A\in\mathcal{F}\\
+     (P.2)\quad
+     &P\biggl(\sum_{n=1}^\infty A_n\biggr)
+       =\sum_{n=1}^\infty P(A_n),\; A_n\in\mathcal{F}\\
+     (P.3)\quad
+     &P(\Omega)=1
+   \end{align}
+   #+end_callout-important
+   - (P.2)を 
+      *\(\sigma\)-加法性 (\(\sigma\)-additivity)*
+      という
+
+** 確率空間
+- 定義
+   #+begin_callout-important
+   標本空間 \(\Omega\) と確率測度 \(P\) ，
+   および \(P\) の定義域である 
+   \(\sigma\)-加法族
+   \(\mathcal{F}\) の組 
+   \((\Omega,\mathcal{F},P)\) を
+   *確率空間 (probability spcae)*
+   という．
+   #+end_callout-important
+
+
+* Lebesgue 測度
+# 一般の確率測度の中でも
+# 応用上最も重要な測度について説明する．
+
+** ルーレット回しの確率測度
+- 区間 \((0,1]\) からの無作為抽出 \\
+   試行 \(T\) を
+   "区間 \((0,1]\) から無作為に一点抜き出すこと"
+   とする．
+   このとき標本空間は
+   \begin{equation}
+     \Omega=(0,1]
+   \end{equation}
+   であり無限試行となる．
+   確率測度は事象 \(A\) が
+   区間 \([a,b]\), \((a,b)\), \([a,b)\) または \((a,b]\)
+   といった簡単な集合であれば
+   \begin{equation}
+     P(A)=|A|=b-a,\;\text{(\(|A|\)は区間の長さを表す)}
+   \end{equation}
+   とすればよい．
+
+** 確率測度の定義域
+- 確率測度 \(P\) の定義域 \(\mathcal{F}\) は
+   集合演算で作られる
+- *可算個* の区間を組み合わせてつくられる集合
+   \begin{align}
+     \mathcal{F}
+     &=\{\text{可算個の任意の区間の和，差，交，}\\
+     &\qquad\qquad\qquad\text{余集合から作られる集合}\}
+   \end{align}
+- 集合の測度(確率)は (P.2) の性質より
+   排反な区間の長さの和から計算できる
+
+** Lebesgue 測度
+- 定義
+   #+begin_callout-important
+   "区間 \((0,1]\) から無作為に一点抜き出す"試行 \(T\)
+   によって考えられる確率測度 \(P\) を \((0,1]\) 上の
+   *Lebesgue 測度 (Lebesgue measure)*
+   という．
+   また Lebesgue 測度の定義域となる
+   \(\sigma\)-加法族を
+   \(\mathbb{R}\) の
+   *Borel 集合族 (Borel field)*
+   という．
+   #+end_callout-important
+   - Lebesgue 測度は \(\mu\) で表されることが多い
+   - 厳密な定義については Lebesgue 積分の本を参照
+
+** Lebesgue 測度の計算
+- 一点が抜き出される確率
+   #+begin_callout-tip
+   Lebesgue 測度において，
+   \(P\{a\}\)
+   (一点 \(a\) が抜き出される確率)は \(0\) となる．
+
+   例えば \(\{1,1/2,1/3,\dotsc\}\) という可算集合を考えると，
+   \(0\) でないならば
+   \begin{equation}
+     P\left\{\frac{1}{n}\right\}\ge\varepsilon>0
+     \Rightarrow 
+     P\left(\left\{1,\frac{1}{2},\frac{1}{3},\dotsc\right\}\right)
+     =\sum_{n=1}^\infty P\left\{\frac{1}{n}\right\}
+     % \ge\sum_{n=1}^\infty\varepsilon 
+     \to\infty
+   \end{equation}
+   となり矛盾が生じる．
+   #+end_callout-tip
+   # - 可算個の点からなる事象の確率
+   #   #+begin_quote
+   #   Lebesgue 測度において
+   #   可算個の点からなる事象の確率は
+   #   いずれも \(0\) となる．
+   #   #+end_quote
+
+-----
+
+- 抜き出した点が有理数である確率
+   #+begin_callout-tip
+   \begin{align}
+     \mathbb{R}_{(0,1]}&=\{\text{区間\((0,1]\)上の実数全体}\}(=\Omega)\\
+     \mathbb{Q}_{(0,1]}&=\{\text{区間\((0,1]\)上の有理数全体}\}
+   \end{align}
+   と書くことにする．
+   有理数は *可算* であるからその要素に番号が付けられ，
+   \begin{equation}
+     \mathbb{Q}_{(0,1]}=\{q_1,q_2,q_3,\dotsc,q_n,\dotsc\}
+   \end{equation}
+   と書けるので，(P.2)の性質により計算できる．
+   \begin{align}
+     P(\mathbb{Q}_{(0,1]})
+     &=P\left(\{q_1,q_2,q_3,\dotsc,q_n,\dotsc\}\right)\\
+     &=P\{q_1\}+P\{q_2\}+P\{q_3\}+\dotsb+P\{q_n\}+\dotsb\\
+     &=0+0+0+\dotsb+0+\dotsb
+       =0
+   \end{align}
+   #+end_callout-tip
+
+-----
+
+- 抜き出した点が無理数である確率
+  #+begin_callout-tip
+  \begin{equation}
+    \text{(区間\((0,1]\)上の無理数全体)}=\mathbb{R}_{(0,1]}-\mathbb{Q}_{(0,1]}
+  \end{equation}
+  を用いて求められる．
+  \begin{equation}
+    P(\mathbb{R}_{(0,1]}-\mathbb{Q}_{(0,1]})
+    =P(\mathbb{R}_{(0,1]})-P(\mathbb{Q}_{(0,1]})=1-0=1
+  \end{equation}
+  無理数全体は *可算でない* ため有理数のように成分毎の可算無限和では書けず，
+  したがって(P.2)の性質を使って計算することはできない．
+  #+end_callout-tip
+
+-----
+
+- 異なる区間の場合
+  #+begin_callout-note
+  "区間 \((0,5]\) から無作為に一点抜き出す"試行を考えたとき，
+  その標本空間は \(\Omega=(0,5]\) となる．
+  この試行の確率測度は
+  Lebesgue 測度 \(\mu\) を定数倍(正規化)し，
+  \begin{equation}
+    P(A)=\frac{\mu(A)}{\mu(\Omega)}=\frac{\mu(A)}{5},\;A\in\mathcal{F}
+  \end{equation}
+  とすることによって構成できる．
+  #+end_callout-note
+
+** 零集合
+- 定義
+   #+begin_callout-important
+   空集合でない集合 \(A\) で
+   その事象が起こる確率が \(P(A)=0\) となるものがある．
+   こうした集合を *零集合 (null set)*
+   と呼ぶ．
+   #+end_callout-important
+- 以下は等しくないことに注意 (有理数と無理数の例)
+   - 事象 \(A\) の確率が \(0\) である
+   - 事象 \(A\) に含まれる標本点が全く起こらない
+
+** "ほとんど確実"
+- 確率での特殊な言い回し
+   #+begin_callout-important
+   事象
+   \(A=\{\omega|\alpha(\omega)\}\)
+   の確率が1であるとき，
+   *"ほとんど確実に (almost surely)"*
+   あるいは
+   *"条件 \(\alpha(\omega)\) が確率1で成り立つ"*
+   といい，
+   以下のように書く．
+   \begin{equation}
+     \alpha(\omega)\;\text{a.s.}
+   \end{equation}
+   #+end_callout-important
+- 別の表現
+   - 事象 \(A\) の余事象 \(A^c\) は零集合
+   - 条件 \(\alpha\) は成り立たないこともあるが，その確率は0
+
+
+* 演習
+:PROPERTIES:
+:QUARTO_ATTR: {background-color="#fef4f4"}
+:END:
+
+** 練習問題
+*** Buffonの針 (Buffon's needle) の問題を考えよ
+:PROPERTIES:
+:QUARTO_ATTR: {.head-center .fig-tall}
+:END:
+
+#+begin_columns
+#+attr_quarto: :width "45%"
+#+begin_column
+#+begin_fig-tall
+#+begin_src R
+  #| fig-cap: 'Buffonの針'
+  ## Parameterの指定 d:間隔，r:dの範囲，l:針の長さ，n:回数
+  d <- 1
+  r <- 5
+  l <- 0.8
+  n <- 30
+
+  ## 描画領域を指定
+  plot(c(0,r),c(0,r),type="n",ann=FALSE,axes=FALSE)
+  ## abline(h = 0, col = gray(0.9))
+  ## abline(h = r, col = gray(0.9))
+  box()
+
+  ## 平行線を引く
+  for (z in seq(0,r,by=d)) {
+    lines(c(z,z), c(-0.5,r+0.5), col="blue", lty = "solid", lwd = 2)
+  }
+
+  ## 針を投げる
+  for (i in 1:n) {
+    x <- runif(1,min=0,max=r)
+    y <- runif(1,min=0,max=r)
+    t <- runif(1,min=0,max=2*pi)
+    x1 <- x-l/2*cos(t)
+    x2 <- x+l/2*cos(t)
+    y1 <- y-l/2*sin(t)
+    y2 <- y+l/2*sin(t)
+    lines(c(x1,x2),c(y1,y2),
+          col=ifelse(floor(x1)-floor(x2)==0,"green","red"),
+          lty = "solid", lwd = 2)
+  }
+  ## 題
+  title(main="Buffon's needle")
+#+end_src
+#+end_fig-tall
+#+end_column
+
+#+attr_quarto: :width "55%"
+#+begin_column
+2次元平面上に等間隔 \(d\) で平行線が引いてある．
+長さ \(l\) の針をこの平面上にランダムに落としたとき，
+平行線と交わる確率を求めよ．ただし \(l< d\) とする．
+#+end_column
+#+end_columns
+
+** 解答                                                                 :answer:
+- 講義資料20頁の例2.11を参照
+- 講義資料23頁の練習問題(4)-(7)にも目を通しておくと良い
+
+
+* 今回のまとめ
+- 一般の確率空間
+   - 有限集合と無限集合
+   - 集合の濃度 (無限集合は更に分類される)
+      - 可算集合 : 自然数，整数，有理数
+      - 連続集合 : 無理数，実数
+   - 一般の確率測度と \(\sigma\)-加法性の関係
+   - Lebesgue 測度と Borel 集合族 (応用上重要な概念)
+   - "ほとんど確実に成り立つ"
+
+** COMMENT 注意
+- 確認テスト (Moodleの講義2の中)
+   - 確率空間に関する基本問題
+   - 期間と時間制限に注意
+   - 試験の意味を考えて誠実な対応をすること
+   - ネットワーク環境等には自身で配慮すること
+   - 過去問などに取り組んでから受けることをお勧め
+
+    
+* Footnotes                                                          :ignore:

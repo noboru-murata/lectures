@@ -1,0 +1,287 @@
+# 主題の情報．講演の原本の meta.yml から publish.mk (make publish) が作る．
+title: 統計データ解析I
+kind: course
+color: '#8c0324'
+lang: ja
+authors:
+- name: 村田 昇
+abstract: '前半は R 言語の基本的な使い方を解説し，後半は R 言語を利用した数値シミュレーションを行いながら，確率論や推測統計の基礎を学ぶ．
+
+  '
+license: CC-BY-NC-4.0
+publish:
+  notes: false
+  figures_cleared: true
+session_label: 第%d講
+items:
+- kind: report-pdf
+  path: pdfs/note1.pdf
+  label: 講義資料 R の基礎編 (PDF)
+- kind: data
+  path: zips/script1.zip
+  label: R の基礎編のスクリプトとデータ (zip)
+- kind: report-pdf
+  path: pdfs/note2.pdf
+  label: 講義資料 確率と統計編 (PDF)
+- kind: data
+  path: zips/script2.zip
+  label: 確率と統計編のスクリプトとデータ (zip)
+- kind: report-pdf
+  path: pdfs/note3.pdf
+  label: 講義資料 多変量解析編 (PDF．統計データ解析II で使う)
+- kind: data
+  path: zips/script3.zip
+  label: 多変量解析編のスクリプトとデータ (zip)
+- kind: data
+  path: zips/data.zip
+  label: 練習用データ (zip)
+sessions:
+- n: 1
+  title: Rの基本的な操作
+  subtitle: R言語の仕様とRStudioの使い方
+  items:
+  - kind: slides
+    path: slides/lecture01.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture01.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice01.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice01.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture01.R
+    label: 資料の例題 (R)
+- n: 2
+  title: データ構造と操作
+  subtitle: R言語で扱うデータとその演算
+  items:
+  - kind: slides
+    path: slides/lecture02.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture02.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice02.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice02.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture02.R
+    label: 資料の例題 (R)
+- n: 3
+  title: 関数と制御構造
+  subtitle: 関数の定義とプログラムの作成
+  items:
+  - kind: slides
+    path: slides/lecture03.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture03.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice03.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice03.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture03.R
+    label: 資料の例題 (R)
+- n: 4
+  title: データの整理と集計
+  subtitle: データフレームのより進んだ操作
+  items:
+  - kind: slides
+    path: slides/lecture04.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture04.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice04.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice04.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture04.R
+    label: 資料の例題 (R)
+- n: 5
+  title: データの可視化
+  subtitle: 様々なグラフの描画
+  items:
+  - kind: slides
+    path: slides/lecture05.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture05.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice05.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice05.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture05.R
+    label: 資料の例題 (R)
+- n: 6
+  title: 確率シミュレーション
+  subtitle: 乱数を用いた数値実験
+  items:
+  - kind: slides
+    path: slides/lecture06.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture06.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice06.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice06.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture06.R
+    label: 資料の例題 (R)
+- n: 7
+  title: 極限定理
+  subtitle: 大数の法則・中心極限定理・少数の法則
+  items:
+  - kind: slides
+    path: slides/lecture07.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture07.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice07.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice07.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture07.R
+    label: 資料の例題 (R)
+- n: 8
+  title: 確率分布
+  subtitle: いろいろな離散分布と連続分布
+  items:
+  - kind: slides
+    path: slides/lecture08.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture08.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice08.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice08.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture08.R
+    label: 資料の例題 (R)
+- n: 9
+  title: 記述統計量
+  subtitle: 基礎的な記述統計量とデータの集約
+  items:
+  - kind: slides
+    path: slides/lecture09.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture09.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice09.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice09.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture09.R
+    label: 資料の例題 (R)
+- n: 10
+  title: 推定
+  subtitle: 確率分布を特徴づけるパラメタを推測する
+  items:
+  - kind: slides
+    path: slides/lecture10.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture10.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice10.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice10.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture10.R
+    label: 資料の例題 (R)
+- n: 11
+  title: 検定
+  subtitle: 仮説の正当性をデータから検証する
+  items:
+  - kind: slides
+    path: slides/lecture11.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture11.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice11.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice11.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture11.R
+    label: 資料の例題 (R)
+- n: 12
+  title: 分散分析
+  subtitle: 複数のグループ間の違いを検証する
+  items:
+  - kind: slides
+    path: slides/lecture12.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture12.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice12.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice12.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture12.R
+    label: 資料の例題 (R)
+- n: 13
+  title: 回帰分析
+  subtitle: 変数間の関係を推測する
+  items:
+  - kind: slides
+    path: slides/lecture13.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture13.pdf
+    label: ハンドアウト (PDF)
+  - kind: practice
+    path: code/practice13.qmd
+    label: 実習用 (Quarto)
+  - kind: answer
+    path: code/practice13.html
+    label: 解答例 (HTML)
+  - kind: code
+    path: code/lecture13.R
+    label: 資料の例題 (R)
+id: statistical-data-analysis1
+updated: 2026-12-07

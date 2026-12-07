@@ -1,0 +1,133 @@
+# 主題の情報．講演の原本の meta.yml から publish.mk (make publish) が作る．
+title: 確率・統計
+kind: course
+color: '#4d4398'
+lang: ja
+authors:
+- name: 村田 昇
+abstract: '多くの工学分野で必要とされる確率・統計について基本的な考え方を学ぶ．はじめに測度論に基づいた確率論を概説して数学的な枠組に慣れ，その後統計的な手法として推定論と検定論の基礎を学ぶ．
+
+  '
+license: CC-BY-NC-4.0
+publish:
+  notes: false
+  figures_cleared: true
+session_label: 第%d講
+items:
+- kind: report-pdf
+  path: pdfs/probability.pdf
+  label: 講義資料 確率論 (PDF)
+- kind: report-pdf
+  path: pdfs/statistics.pdf
+  label: 講義資料 統計学 (PDF)
+sessions:
+- n: 1
+  title: 有限試行の確率空間
+  items:
+  - kind: slides
+    path: slides/lecture01.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture01.pdf
+    label: ハンドアウト (PDF)
+- n: 2
+  title: 一般の確率空間
+  items:
+  - kind: slides
+    path: slides/lecture02.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture02.pdf
+    label: ハンドアウト (PDF)
+- n: 3
+  title: 確率密度
+  items:
+  - kind: slides
+    path: slides/lecture03.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture03.pdf
+    label: ハンドアウト (PDF)
+- n: 4
+  title: 確率変数
+  items:
+  - kind: slides
+    path: slides/lecture04.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture04.pdf
+    label: ハンドアウト (PDF)
+- n: 5
+  title: 条件付確率と独立性
+  items:
+  - kind: slides
+    path: slides/lecture05.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture05.pdf
+    label: ハンドアウト (PDF)
+- n: 6
+  title: 独立変数の和の性質
+  items:
+  - kind: slides
+    path: slides/lecture06.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture06.pdf
+    label: ハンドアウト (PDF)
+- n: 7
+  title: 母数推定
+  items:
+  - kind: slides
+    path: slides/lecture07.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture07.pdf
+    label: ハンドアウト (PDF)
+- n: 8
+  title: 平均の推定
+  items:
+  - kind: slides
+    path: slides/lecture08.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture08.pdf
+    label: ハンドアウト (PDF)
+- n: 9
+  title: 最尤推定
+  items:
+  - kind: slides
+    path: slides/lecture09.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture09.pdf
+    label: ハンドアウト (PDF)
+- n: 10
+  title: 仮説検定
+  items:
+  - kind: slides
+    path: slides/lecture10.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture10.pdf
+    label: ハンドアウト (PDF)
+- n: 11
+  title: 正規分布に基づく検定
+  items:
+  - kind: slides
+    path: slides/lecture11.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture11.pdf
+    label: ハンドアウト (PDF)
+- n: 12
+  title: 最尤推定に基づく検定
+  items:
+  - kind: slides
+    path: slides/lecture12.html
+    label: スライド
+  - kind: handout
+    path: pdfs/lecture12.pdf
+    label: ハンドアウト (PDF)
+id: probability-statistics
+updated: 2026-12-07
